@@ -161,7 +161,13 @@ export async function renderCover(doc: PDFDocumentProxy, boxW = 296, boxH = 416)
   tctx.fillStyle = '#ffffff';
   tctx.fillRect(0, 0, tmp.width, tmp.height);
   await page.render({ canvas: tmp, viewport: vp }).promise;
+  page.cleanup();
+  return coverFromCanvas(tmp, boxW, boxH);
+}
 
+/** Frame a page already drawn at cover size (PDF or comic) and encode it as WebP. */
+export async function coverFromCanvas(tmp: HTMLCanvasElement, boxW = 296, boxH = 416): Promise<Uint8Array> {
+  const tctx = tmp.getContext('2d', { willReadFrequently: true })!;
   const out = document.createElement('canvas');
   out.width = boxW;
   out.height = boxH;
@@ -169,7 +175,6 @@ export async function renderCover(doc: PDFDocumentProxy, boxW = 296, boxH = 416)
   ctx.fillStyle = edgeColour(tctx, tmp.width, tmp.height);
   ctx.fillRect(0, 0, boxW, boxH);
   ctx.drawImage(tmp, Math.round((boxW - tmp.width) / 2), Math.round((boxH - tmp.height) / 2));
-  page.cleanup();
 
   const blob = await new Promise<Blob>((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/webp', 0.86));
   return new Uint8Array(await blob.arrayBuffer());

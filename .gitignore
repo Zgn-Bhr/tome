@@ -3,6 +3,7 @@ out/
 dist/
 src/ui/public/pdfjs/
 fixtures/pdfs/
+fixtures/comics/
 .DS_Store
 *.log
 .tome-dev/

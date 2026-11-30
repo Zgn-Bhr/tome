@@ -11,6 +11,16 @@ asar: true
 extraResources:
   - from: resources/steam
     to: steam
+  # libarchive (WebAssembly) for CBR, CB7 and CBT comics, loaded from its own
+  # folder at runtime (src/platform/comics.ts): it starts a worker thread from
+  # the file next to it, which can't live inside app.asar.
+  - from: node_modules/libarchive.js
+    to: libarchive
+    filter:
+      - LICENSE
+      - dist/libarchive-node.mjs
+      - dist/worker-bundle-node.mjs
+      - dist/libarchive.wasm
 linux:
   icon: resources/steam/icon.png
   target:

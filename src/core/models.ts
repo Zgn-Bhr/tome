@@ -4,8 +4,11 @@ import type { Box } from './layout/box';
 
 export type BookId = string; // sha1 of (file size + first 1 MiB)
 
-/** `manual`: a game manual downloaded by ES-DE, recognised from its path (core/manuals.ts). */
-export type BookKind = 'book' | 'paper' | 'manual';
+/**
+ * `manual`: a game manual downloaded by ES-DE, recognised from its path (core/manuals.ts).
+ * `comic`: a comic book archive (CBZ, CBR, CB7, CBT), recognised from its extension (core/comics.ts).
+ */
+export type BookKind = 'book' | 'paper' | 'manual' | 'comic';
 export type StageSource = 'outline' | 'headings' | 'even';
 export type PageTheme = 'paper' | 'sepia' | 'night' | 'dim';
 /** `spread`: two pages side by side (core/reader/spread.ts). */
@@ -60,6 +63,8 @@ export interface ReadingState {
   orientation: Orientation;
   /** Two-page view: page 1 stands alone (a cover or title page). Default true. */
   spreadCover?: boolean;
+  /** Right to left (manga). Unset: what the comic's ComicInfo.xml says, else left to right. */
+  rtl?: boolean;
 }
 
 export interface PageProgress {
@@ -112,7 +117,7 @@ export interface TrophyUnlock {
 export interface Collection {
   id: string;
   name: string;
-  smart?: 'papers' | 'books' | 'manuals';
+  smart?: 'papers' | 'books' | 'comics' | 'manuals';
   bookIds: BookId[];
 }
 

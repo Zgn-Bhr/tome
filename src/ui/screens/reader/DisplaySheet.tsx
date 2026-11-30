@@ -24,11 +24,14 @@ export function DisplaySheet({
   fit,
   hasColumns,
   spreadCover,
+  rtl,
+  comic,
   bookOnly,
   onTheme,
   onBookOnly,
   onFit,
   onSpreadCover,
+  onRtl,
   onClose,
 }: {
   theme: PageTheme;
@@ -37,11 +40,16 @@ export function DisplaySheet({
   hasColumns: boolean;
   /** Two pages: page 1 stands alone (this book). */
   spreadCover: boolean;
+  /** Right to left (manga), this book. */
+  rtl: boolean;
+  /** A comic: no auto-crop, and themes don't invert. */
+  comic: boolean;
   bookOnly: boolean;
   onTheme: (t: PageTheme, bookOnly: boolean) => void;
   onBookOnly: (on: boolean) => void;
   onFit: (f: FitMode) => void;
   onSpreadCover: (on: boolean) => void;
+  onRtl: (on: boolean) => void;
   onClose: () => void;
 }) {
   const gutters = useApp((s) => s.settings.gutters);
@@ -50,9 +58,10 @@ export function DisplaySheet({
   const fits = hasColumns ? FITS : FITS.filter((f) => f !== 'column');
   const spread = fit === 'spread';
   // "Cover page alone" only matters in Two pages, so it appears right under Fit then.
+  // Comics are pictures: auto-crop doesn't apply to them.
   const ids = useMemo(
-    () => ['theme', 'bookOnly', 'fit', ...(spread ? ['cover'] : []), 'autoCrop', 'gutters', 'zen', 'done'],
-    [spread],
+    () => ['theme', 'bookOnly', 'fit', ...(spread ? ['cover'] : []), 'rtl', ...(comic ? [] : ['autoCrop']), 'gutters', 'zen', 'done'],
+    [spread, comic],
   );
   const graph = useMemo(() => columnGraph(ids), [ids]);
   const { focused, navigate } = useFocus('display-sheet', graph, 'theme');
@@ -68,6 +77,8 @@ export function DisplaySheet({
         return onFit(cycle(fits, fits.includes(fit) ? fit : 'width', d));
       case 'cover':
         return onSpreadCover(!spreadCover);
+      case 'rtl':
+        return onRtl(!rtl);
       case 'autoCrop':
         return void updateSettings({ autoCrop: !autoCrop });
       case 'gutters':
@@ -89,14 +100,25 @@ export function DisplaySheet({
   });
 
   const all: Record<string, MenuRow> = {
-    theme: { id: 'theme', label: 'Page theme', value: theme.toUpperCase(), ...(theme === 'night' ? { hint: 'Inverts figures too — try Dim for figure-heavy PDFs' } : {}) },
+    theme: {
+      id: 'theme',
+      label: 'Page theme',
+      value: theme.toUpperCase(),
+      ...(theme === 'night' ? { hint: comic ? 'Darkens the art without inverting it' : 'Inverts figures too — try Dim for figure-heavy PDFs' } : {}),
+    },
     bookOnly: { id: 'bookOnly', label: 'Apply to this book only', value: bookOnly ? 'ON' : 'OFF' },
     fit: { id: 'fit', label: 'Fit', value: FIT_LABEL[fit], ...(FIT_HINT[fit] ? { hint: FIT_HINT[fit] } : hasColumns ? { hint: FIT_HINT.column! } : {}) },
     cover: {
       id: 'cover',
       label: 'Cover page alone',
       value: spreadCover ? 'ON' : 'OFF',
-      hint: spreadCover ? 'This book: 1 | 2–3 | 4–5' : 'This book: 1–2 | 3–4',
+      hint: rtl ? (spreadCover ? 'This book: 1 | 3–2 | 5–4' : 'This book: 2–1 | 4–3') : spreadCover ? 'This book: 1 | 2–3 | 4–5' : 'This book: 1–2 | 3–4',
+    },
+    rtl: {
+      id: 'rtl',
+      label: 'Right to left (manga)',
+      value: rtl ? 'ON' : 'OFF',
+      hint: rtl ? 'This book: ← and L1 turn forward' : 'This book: → and R1 turn forward',
     },
     autoCrop: { id: 'autoCrop', label: 'Auto-crop margins', value: autoCrop ? 'ON' : 'OFF', ...(spread ? { hint: 'Two pages always show whole pages' } : {}) },
     gutters: { id: 'gutters', label: 'Gutters', value: gutters.toUpperCase() },

@@ -1,6 +1,7 @@
 // The typed IPC contract shared by the main process and the renderer.
 
 import type { Box } from '../core/layout/box';
+import type { ComicInfo } from '../core/comics';
 import type {
   Book,
   BookKind,
@@ -86,7 +87,7 @@ export interface DirListing {
   path: string;
   parent?: string;
   dirs: DirEntry[];
-  /** PDFs directly inside this folder. */
+  /** PDFs and comics directly inside this folder. */
   pdfCount: number;
   /** Shortcuts: home folders and SD cards. */
   roots: { label: string; path: string }[];
@@ -137,7 +138,11 @@ export interface TomeApi {
   /** Quit and start the installed version. */
   restartToUpdate(): Promise<void>;
   onUpdate(cb: (s: UpdateState) => void): () => void;
+  /** A comic's page count and ComicInfo.xml, or why it can't be opened. Pages are at comicPageUrl. */
+  comicOpen(bookId: string): Promise<ComicOpen>;
 }
+
+export type ComicOpen = { pages: number; info: ComicInfo } | { error: string };
 
 export const IPC = {
   bootstrap: 'tome:bootstrap',
@@ -162,9 +167,12 @@ export const IPC = {
   downloadUpdate: 'tome:downloadUpdate',
   restartToUpdate: 'tome:restartToUpdate',
   update: 'tome:update',
+  comicOpen: 'tome:comicOpen',
 } as const;
 
 /** All app-served resources share one origin so production needs no CORS. */
 export const SCHEME = 'tome';
 export const pdfUrl = (bookId: string) => `${SCHEME}://app/__pdf/${bookId}`;
+/** Page `n` (1-based) of a comic archive, as an image. */
+export const comicPageUrl = (bookId: string, n: number) => `${SCHEME}://app/__comic/${bookId}/${n}`;
 export const thumbUrl = (bookId: string, version: number) => `${SCHEME}://app/__thumb/${bookId}.webp?v=${version}`;

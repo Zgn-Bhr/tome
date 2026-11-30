@@ -6,6 +6,11 @@ export const GAME = {
   dwellMinSec: 4,
   dwellMaxSec: 45,
   dwellNoTextSec: 15,
+  /**
+   * A comic page counts like a short page of text: ~6 s on screen (not the 15 s
+   * of a scanned page) and the matching XP. Pictures are read faster than prose.
+   */
+  comicPageWords: 80,
   idleCapMs: 5 * 60_000,
   coverageToCount: 0.7,
   xpPerPageMin: 2,

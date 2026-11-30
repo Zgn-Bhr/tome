@@ -38,16 +38,18 @@ export interface SpreadPart {
   size: Size;
 }
 
-/** Lay pages side by side at the first page's height, edge to edge. */
-export function spreadLayout(pages: readonly { page: number; size: Size }[]): { size: Size; parts: SpreadPart[] } {
+/**
+ * Lay pages side by side at the first page's height, edge to edge. Right to
+ * left (manga), the first page goes on the right. Parts stay in reading order.
+ */
+export function spreadLayout(pages: readonly { page: number; size: Size }[], rtl = false): { size: Size; parts: SpreadPart[] } {
   const h = pages[0]?.size.h ?? 1;
+  const parts = pages.map(({ page, size }) => ({ page, x: 0, scale: h / size.h, size }));
   let x = 0;
-  const parts = pages.map(({ page, size }) => {
-    const scale = h / size.h;
-    const part = { page, x, scale, size };
-    x += size.w * scale;
-    return part;
-  });
+  for (const part of rtl ? [...parts].reverse() : parts) {
+    part.x = x;
+    x += part.size.w * part.scale;
+  }
   return { size: { w: x, h }, parts };
 }
 

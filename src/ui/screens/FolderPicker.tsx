@@ -110,9 +110,9 @@ export function FolderPicker({ firstRun = false, onClose }: { firstRun?: boolean
       <main style={{ flex: 1, minHeight: 0, display: 'flex', gap: 40, padding: '32px 40px 24px' }}>
         <aside style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <Eyebrow>{firstRun ? 'WELCOME' : 'LIBRARY FOLDERS'}</Eyebrow>
-          <h1 style={{ margin: 0, font: chakra(600, 32, 1.1) }}>Add a folder with PDFs</h1>
+          <h1 style={{ margin: 0, font: chakra(600, 32, 1.1) }}>Add a folder with PDFs or comics</h1>
           <span style={{ fontSize: 15, lineHeight: 1.5, color: C.textMuted }}>
-            {firstRun ? 'Nothing turned up in Documents or Downloads. ' : ''}Tome reads every PDF in the folder you add, including subfolders. Files stay where they are.
+            {firstRun ? 'Nothing turned up in Documents or Downloads. ' : ''}Tome reads every PDF and comic (CBZ, CBR, CB7, CBT) in the folder you add, including subfolders. Files stay where they are.
           </span>
           <span style={{ marginTop: 14, font: chakra(600, 12), letterSpacing: '0.16em', color: C.textDim }}>PLACES</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -137,7 +137,7 @@ export function FolderPicker({ firstRun = false, onClose }: { firstRun?: boolean
               {listing?.path ?? '…'}
             </span>
             <span style={{ flex: 'none', fontSize: 13, color: C.textDim }}>
-              {listing ? `${listing.pdfCount} PDF${listing.pdfCount === 1 ? '' : 's'} here · ${listing.dirs.length} folder${listing.dirs.length === 1 ? '' : 's'}` : ''}
+              {listing ? `${listing.pdfCount} PDF${listing.pdfCount === 1 ? '' : 's'} or comic${listing.pdfCount === 1 ? '' : 's'} here · ${listing.dirs.length} folder${listing.dirs.length === 1 ? '' : 's'}` : ''}
             </span>
           </div>
           <div style={{ flex: 1, minHeight: 0, borderRadius: 18, background: C.surface1, border: `1px solid ${C.line2}`, padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>

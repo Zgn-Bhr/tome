@@ -1,8 +1,8 @@
 {
   "name": "tome",
   "productName": "Tome",
-  "version": "0.9.0",
-  "description": "A controller-first PDF reader for Steam Deck Game Mode",
+  "version": "0.10.0",
+  "description": "Tome Reader: a controller-first PDF and comic reader for Steam Deck Game Mode",
   "private": true,
   "license": "Apache-2.0",
   "author": "ZgnBhr",
@@ -15,6 +15,7 @@
     "start": "electron-vite preview",
     "build": "electron-vite build",
     "fixtures": "electron scripts/make-fixtures.mjs",
+    "fixtures:comics": "electron scripts/make-comic-fixtures.mjs",
     "dev:fixtures": "TOME_LIBRARY_DIRS=fixtures/pdfs TOME_DATA_DIR=.tome-dev electron-vite dev",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "test": "vitest run",
@@ -22,23 +23,25 @@
     "dist:linux": "electron-vite build && electron-builder --linux AppImage --x64",
     "dist:mac": "electron-vite build && electron-builder --mac dir"
   },
-  "dependencies": {},
   "devDependencies": {
     "@fontsource/chakra-petch": "5.3.0",
     "@fontsource/inter": "5.3.0",
     "@fontsource/literata": "5.3.0",
-    "pdfjs-dist": "6.5.438",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
     "@types/node": "24.19.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@types/yauzl": "^3.4.0",
     "@vitejs/plugin-react": "6.1.2",
     "electron": "45.2.3",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
+    "libarchive.js": "^2.0.2",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "typescript": "5.9.3",
     "vite": "8.3.5",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "yauzl": "^3.4.0"
   }
 }

@@ -200,7 +200,7 @@ function EmptyHero() {
   return (
     <section style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10, padding: 32, borderRadius: 20, background: C.surface1, border: `1px solid ${C.line3}` }}>
       <Eyebrow>NO BOOKS YET</Eyebrow>
-      <span style={{ font: chakra(600, 26) }}>Add a folder with PDFs</span>
+      <span style={{ font: chakra(600, 26) }}>Add a folder with PDFs or comics</span>
       <span style={{ fontSize: 14, color: C.textMuted }}>Press Menu, then Library folders.</span>
     </section>
   );

@@ -263,7 +263,7 @@ function ShelfRow({
           {sh.c.name.toUpperCase()}
         </h2>
         <span style={{ fontSize: 13, color: C.textDim }}>
-          {sh.ids.length} {sh.c.smart === 'manuals' ? 'manual' : 'book'}
+          {sh.ids.length} {sh.c.smart === 'manuals' ? 'manual' : sh.c.smart === 'comics' ? 'comic' : 'book'}
           {sh.ids.length === 1 ? '' : 's'}
         </span>
         {smart ? (

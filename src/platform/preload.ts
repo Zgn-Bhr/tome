@@ -35,6 +35,7 @@ const api: TomeApi = {
     ipcRenderer.on('tome:update', listener);
     return () => ipcRenderer.removeListener('tome:update', listener);
   },
+  comicOpen: (id) => ipcRenderer.invoke('tome:comicOpen', id),
 };
 
 contextBridge.exposeInMainWorld('tome', api);

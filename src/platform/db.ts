@@ -7,6 +7,7 @@ import type { BookMetaUpdate, GameBatch } from '../shared/api';
 import type { Box } from '../core/layout/box';
 import { readingDayKey } from '../core/time';
 import { gameManual, manualTitle, systemName } from '../core/manuals';
+import { isComicPath } from '../core/comics';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS books (
@@ -117,7 +118,7 @@ function rowToBook(r: Row): Book {
     title: manual ? manualTitle(String(r.path)) : String(r.title),
     ...(author ? { author } : {}),
     pageCount: Number(r.page_count),
-    kind: manual ? 'manual' : r.kind === 'paper' ? 'paper' : 'book',
+    kind: manual ? 'manual' : isComicPath(String(r.path)) ? 'comic' : r.kind === 'paper' ? 'paper' : 'book',
     hasTextLayer: Number(r.has_text_layer) === 1,
     isTwoColumn: Number(r.is_two_column) === 1,
     addedAt: Number(r.added_at),
@@ -150,7 +151,10 @@ const BOOK_COLUMNS: [string, string][] = [
 ];
 
 /** Reading-state columns added after the first release. */
-const STATE_COLUMNS: [string, string][] = [['spread_cover', 'INTEGER']];
+const STATE_COLUMNS: [string, string][] = [
+  ['spread_cover', 'INTEGER'],
+  ['rtl', 'INTEGER'],
+];
 
 export interface FileRow {
   id: string;
@@ -277,17 +281,19 @@ export class TomeDb {
       ...(str(r.theme_override) ? { themeOverride: str(r.theme_override) as ReadingState['themeOverride'] } : {}),
       orientation: String(r.orientation) as ReadingState['orientation'],
       ...(num(r.spread_cover) !== undefined ? { spreadCover: Number(r.spread_cover) === 1 } : {}),
+      ...(num(r.rtl) !== undefined ? { rtl: Number(r.rtl) === 1 } : {}),
     }));
   }
 
   saveReadingState(s: ReadingState): void {
     this.db
       .prepare(
-        `INSERT INTO reading_state (book_id, page, scroll_y, segment, zoom, fit, fit_chosen, theme_override, orientation, updated_at, spread_cover)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO reading_state (book_id, page, scroll_y, segment, zoom, fit, fit_chosen, theme_override, orientation, updated_at, spread_cover, rtl)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(book_id) DO UPDATE SET page = excluded.page, scroll_y = excluded.scroll_y, segment = excluded.segment,
            zoom = excluded.zoom, fit = excluded.fit, fit_chosen = excluded.fit_chosen, theme_override = excluded.theme_override,
-           orientation = excluded.orientation, updated_at = excluded.updated_at, spread_cover = excluded.spread_cover`,
+           orientation = excluded.orientation, updated_at = excluded.updated_at, spread_cover = excluded.spread_cover,
+           rtl = excluded.rtl`,
       )
       .run(
         s.bookId,
@@ -301,6 +307,7 @@ export class TomeDb {
         s.orientation,
         Date.now(),
         s.spreadCover === undefined ? null : s.spreadCover ? 1 : 0,
+        s.rtl === undefined ? null : s.rtl ? 1 : 0,
       );
   }
 

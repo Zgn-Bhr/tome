@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install or update Tome on a Steam Deck (or any x86_64 Linux) from GitHub.
+# Install or update Tome Reader on a Steam Deck (or any x86_64 Linux) from GitHub.
 #
 #   curl -sL https://zgn-bhr.github.io/tome/install | bash
 #
@@ -103,14 +103,14 @@ case "$APP" in *" "*) exec_line="\"$APP\"" ;; *) exec_line="$APP" ;; esac
 {
   echo "[Desktop Entry]"
   echo "Type=Application"
-  echo "Name=Tome"
-  echo "Comment=Controller-first PDF reader"
+  echo "Name=Tome Reader"
+  echo "Comment=Controller-first PDF and comic reader"
   echo "Exec=$exec_line"
   if [ -f "$ICON" ]; then echo "Icon=$ICON"; fi
   echo "Terminal=false"
   echo "Categories=Office;Viewer;"
 } > "$DESKTOP_FILE"
-say "Added a menu entry (Desktop Mode → Office → Tome)"
+say "Added a menu entry (Desktop Mode → Office → Tome Reader)"
 
 steam_art=0
 if [ "$first_install" -eq 0 ]; then
@@ -119,11 +119,11 @@ if [ "$first_install" -eq 0 ]; then
 elif [ "$add_to_steam" -eq 1 ]; then
   if command -v steamos-add-to-steam >/dev/null 2>&1 && pgrep -x steam >/dev/null 2>&1; then
     # Adding the menu entry (not the bare AppImage) gives the shortcut the name
-    # "Tome" and the icon (verify on device).
+    # "Tome Reader" and the icon (verify on device).
     target="$APP"
     if [ -f "$ICON" ]; then target="$DESKTOP_FILE"; fi
     if steamos-add-to-steam "$target"; then
-      say "Added Tome to Steam. Switch to Game Mode and look under Library → Non-Steam."
+      say "Added Tome Reader to Steam. Switch to Game Mode and look under Library → Non-Steam."
       steam_art=1
     fi
   else

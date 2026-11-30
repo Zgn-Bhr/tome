@@ -155,7 +155,7 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
     if (k === 'update') return updateRow(update, version, Date.now());
     if (k === 'folders')
       return { id: k, label: 'Library folders', value: `${s.folders.length} · ADD`, tag: true, hint: override ? 'Overridden by TOME_LIBRARY_DIRS (development)' : s.folders.join(' · ') };
-    if (k === 'rescan') return { id: k, label: 'Rescan now', hint: 'Look for new, moved and removed PDFs' };
+    if (k === 'rescan') return { id: k, label: 'Rescan now', hint: 'Look for new, moved and removed PDFs and comics' };
     if (k === 'dailyGoal') return { id: k, label: 'Daily goal', value: `${s.dailyGoal} PAGES` };
     if (k === 'grips') {
       const g = s.backGripKeys;

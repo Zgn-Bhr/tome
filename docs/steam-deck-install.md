@@ -1,6 +1,6 @@
-# Installing Tome on a Steam Deck
+# Installing Tome Reader on a Steam Deck
 
-Tome runs as a **non-Steam game**. Adding it to Steam needs Desktop Mode **once**; after that it launches from the Game Mode library like any game (spec §3.1).
+Tome Reader ("Tome" for short) runs as a **non-Steam game**. Adding it to Steam needs Desktop Mode **once**; after that it launches from the Game Mode library like any game (spec §3.1).
 
 Steps marked **(verify on device)** come from general SteamOS knowledge and haven't been checked on real hardware yet.
 
@@ -94,7 +94,8 @@ To set the artwork yourself instead, in Desktop Mode: right-click Tome in the li
 
 Return to Game Mode. Tome is under **Library → Non-Steam**.
 
-- On first launch it scans `~/Documents`, `~/Downloads` and any SD card under `/run/media/…` (verify on device). If it finds no PDFs, it opens the in-app folder picker.
+- On first launch it scans `~/Documents`, `~/Downloads` and any SD card under `/run/media/…` (verify on device) for PDFs and comics. If it finds none, it opens the in-app folder picker.
+- **Comics** (CBZ, CBR, CB7, CBT) show up beside PDFs, with a **Comics** filter and shelf. Manga with a ComicInfo.xml that says right to left open that way; switch any book with **☰ (Menu) → Display → Right to left (manga)**. Right to left, D-pad ← and L1 turn forward.
 - To add more folders later: **☰ (Menu) → Library folders**.
 - **Game manuals from ES-DE** (EmuDeck, RetroDECK) are picked up from `downloaded_media/<system>/manuals/`, including `~/ES-DE`, `~/Emulation/tools` and `~/retrodeck`. They get a shelf per system in **Collections** and a **Manuals** filter in the Library. To leave them out, turn off **☰ (Menu) → Game manuals (ES-DE)**: they're hidden at once and no longer scanned.
 - Tome detects Game Mode (gamescope) and goes fullscreen (verify on device which environment variables gamescope sets). It's also forced fullscreen with the `--fullscreen` launch option.
@@ -105,7 +106,7 @@ The D-pad, sticks, face buttons, shoulders and triggers work out of the box thro
 
 ## Where things are stored
 
-`~/.local/share/tome/` holds `tome.db` (SQLite, WAL), `settings.json`, `update.json` (when updates were last checked), `steam-art.json` (which Steam shortcuts already got Tome's artwork) and `thumbs/`. Your PDFs are never moved or changed.
+`~/.local/share/tome/` holds `tome.db` (SQLite, WAL), `settings.json`, `update.json` (when updates were last checked), `steam-art.json` (which Steam shortcuts already got Tome's artwork) and `thumbs/`. CBR, CB7 and CBT comics are unpacked into `~/.cache/tome/comics/` the first time they open (the last 6 are kept; delete the folder any time). Your PDFs and comics are never moved or changed.
 
 ## Troubleshooting (verify on device)
 

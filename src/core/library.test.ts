@@ -39,9 +39,11 @@ describe('library', () => {
       view(book('e', { kind: 'manual' })),
     ];
     const counts = filterCounts(views);
-    expect(counts).toEqual({ all: 5, reading: 1, unread: 3, cleared: 1, papers: 1, manuals: 1 });
+    expect(counts).toEqual({ all: 5, reading: 1, unread: 3, cleared: 1, papers: 1, comics: 0, manuals: 1 });
     expect(visibleFilters(counts)).toContain('manuals');
     expect(visibleFilters({ ...counts, manuals: 0 })).not.toContain('manuals');
+    expect(visibleFilters(counts)).not.toContain('comics');
+    expect(visibleFilters({ ...counts, comics: 2 })).toContain('comics');
   });
 
   it('keeps game manuals out of the way on Home', () => {
@@ -73,5 +75,6 @@ describe('library', () => {
 
   it('prettifies filenames', () => {
     expect(prettifyFilename('/a/b/review-sleep_regulation.pdf')).toBe('Review sleep regulation');
+    expect(prettifyFilename('/c/Saga_012.CBZ')).toBe('Saga 012');
   });
 });

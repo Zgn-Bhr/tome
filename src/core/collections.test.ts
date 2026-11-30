@@ -38,11 +38,12 @@ describe('collections', () => {
       manual('m3', 'EarthBound', 'snesna'),
       manual('m4', 'Spyro', 'psx'),
     ]);
-    expect(shelves.map((c) => c.name)).toEqual(['Papers', 'Books', 'Game manuals · PlayStation', 'Game manuals · Super Nintendo']);
+    expect(shelves.map((c) => c.name)).toEqual(['Papers', 'Books', 'Comics', 'Game manuals · PlayStation', 'Game manuals · Super Nintendo']);
     expect(shelves[1]!.bookIds).toEqual(['a']);
-    expect(shelves[2]).toMatchObject({ id: 'smart:manuals:PlayStation', smart: 'manuals', bookIds: ['m2', 'm4'] });
+    expect(shelves[2]).toMatchObject({ id: 'smart:comics', smart: 'comics', bookIds: [] });
+    expect(shelves[3]).toMatchObject({ id: 'smart:manuals:PlayStation', smart: 'manuals', bookIds: ['m2', 'm4'] });
     // ES-DE's snes and snesna folders share one shelf.
-    expect(shelves[3]!.bookIds).toEqual(['m3', 'm1']);
+    expect(shelves[4]!.bookIds).toEqual(['m3', 'm1']);
   });
 
   it('toggles membership, newest first', () => {

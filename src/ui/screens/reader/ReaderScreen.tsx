@@ -24,9 +24,11 @@ import { readingDayKey, weekdayIndex } from '../../../core/time';
 import { pdfUrl } from '../../../shared/api';
 import { PdfPasswordError, closePdf, openPdf } from '../../../pdf/document';
 import { hasText, pageContentBox, readPageInk, readPageText, textColumns, type PageText } from '../../../pdf/layout';
-import { PageRenderer, type Rendered } from '../../../pdf/render';
+import { PageRenderer, type PageSource, type Rendered } from '../../../pdf/render';
+import { ComicRenderer } from '../../../comic/render';
+import type { ComicInfo } from '../../../core/comics';
 import { THEME_BG, drawThemed } from '../../../pdf/themes';
-import { indexWithDoc, markOpened, needsLayout, saveReadingState, saveSession, toggleBookmark, updateSettings } from '../../actions';
+import { indexComic, indexWithDoc, markOpened, needsLayout, saveReadingState, saveSession, toggleBookmark, updateSettings } from '../../actions';
 import { api } from '../../api';
 import { useInput, useInputApi } from '../../input/InputProvider';
 import { useNav } from '../../nav';
@@ -83,8 +85,17 @@ interface PageGeom {
   segments: Segment[] | null;
 }
 
+/** comicOpen said why a comic can't be opened (password, no pages, unknown format). */
+class ComicOpenError extends Error {}
+
 interface ReaderState {
-  renderer: PageRenderer | null;
+  renderer: PageSource | null;
+  /** A comic archive: pages are pictures (no text, columns or crop; themes never invert). */
+  comic: boolean;
+  /** Right to left (manga): spreads start on the right and page turns follow the page. */
+  rtl: boolean;
+  /** The reader picked the direction for this book (otherwise ComicInfo.xml decides). */
+  rtlChosen: boolean;
   geom: Map<number, PageGeom>;
   /** Current column segment (Column mode). */
   seg: number;
@@ -141,6 +152,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
   const st = useRef<ReaderState>({
     renderer: null,
+    comic: false,
+    rtl: false,
+    rtlChosen: false,
     geom: new Map(),
     seg: 0,
     pageCount: 0,
@@ -192,7 +206,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   async function spreadFor(page: number): Promise<{ start: number; size: Size; parts: SpreadPart[] }> {
     const pages = spreadPages(page, st.pageCount, st.spreadCover);
     const geoms = await Promise.all(pages.map((n) => geomFor(n)));
-    return { start: pages[0]!, ...spreadLayout(pages.map((n, i) => ({ page: n, size: geoms[i]!.size }))) };
+    return { start: pages[0]!, ...spreadLayout(pages.map((n, i) => ({ page: n, size: geoms[i]!.size })), st.rtl) };
   }
   /**
    * Which page earns reading time (§9.2). In a spread, the left page until it has
@@ -205,7 +219,13 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   };
   const theme = (): PageTheme => st.themeOverride ?? settingsRef.current.pageTheme;
   const pixelRatio = () => scaleRef.current * (window.devicePixelRatio || 1);
-  const fitFor = (size: Size): FitMode => (st.fitChosen ? st.fit : autoFit(size, settingsRef.current.defaultFit, !!bookRef.current?.isTwoColumn));
+  const fitFor = (size: Size): FitMode => {
+    if (st.fitChosen) return st.fit;
+    const def = settingsRef.current.defaultFit;
+    // Comics: a page is a picture, so Auto shows it whole.
+    if (st.comic && def === 'auto') return 'page';
+    return autoFit(size, def, !!bookRef.current?.isTwoColumn);
+  };
   /** Column mode needs the page to have columns; otherwise it reads as Width (§8.5). */
   const fitOn = (n: number, fit: FitMode): FitMode => (fit === 'column' && !st.geom.get(n)?.segments?.length ? 'width' : fit);
   const effFit = (): FitMode => fitOn(st.page, st.fit);
@@ -251,14 +271,14 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     const size = await R.size(n);
     let text: PageText | null = null;
     try {
-      text = await readPageText(await R.page(n), n);
+      text = R instanceof PageRenderer ? await readPageText(await R.page(n), n) : null;
     } catch {
       text = null;
     }
     const own = text && hasText(text) ? pageContentBox(text) : null;
     let segments: Segment[] | null = null;
     if (text && hasText(text)) segments = textColumns(text, own ?? pageBox(size));
-    else if (bookRef.current?.isTwoColumn) {
+    else if (R instanceof PageRenderer && bookRef.current?.isTwoColumn) {
       // Scans: ink analysis on a small render (§8.5 step 2).
       try {
         const ink = await readPageInk(await R.page(n));
@@ -270,7 +290,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     const g: PageGeom = { size, text, own, segments };
     st.geom.set(n, g);
     if (st.geom.size > 80) st.geom.delete(st.geom.keys().next().value as number);
-    gameT.setWords(n, text ? wordsOrNull(text.words, text.chars) : null);
+    gameT.setWords(n, st.comic ? GAME.comicPageWords : text ? wordsOrNull(text.words, text.chars) : null);
     return g;
   }
 
@@ -385,7 +405,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     c.height = r.bitmap.height;
     const ctx = c.getContext('2d', { alpha: false });
     if (!ctx) return;
-    drawThemed(ctx, r.bitmap, t);
+    drawThemed(ctx, r.bitmap, t, 0, 0, c.width, c.height, st.comic);
     const ds = r.scale / pixelRatio();
     c.style.width = `${st.size.w * ds}px`;
     c.style.height = `${st.size.h * ds}px`;
@@ -407,7 +427,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       // Snap the seam to whole pixels so the two halves of a picture meet exactly.
       const x0 = Math.round(p.x * scale);
       const x1 = Math.round((p.x + p.size.w * p.scale) * scale);
-      drawThemed(ctx, b.bitmap, t, x0, 0, x1 - x0, c.height);
+      drawThemed(ctx, b.bitmap, t, x0, 0, x1 - x0, c.height, st.comic);
     });
     const ds = scale / pixelRatio();
     c.style.width = `${st.size.w * ds}px`;
@@ -548,7 +568,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       if (!c) return void bmp.close();
       c.width = bmp.width;
       c.height = bmp.height;
-      drawThemed(c.getContext('2d', { alpha: false })!, bmp, t);
+      drawThemed(c.getContext('2d', { alpha: false })!, bmp, t, 0, 0, c.width, c.height, st.comic);
       bmp.close();
       st.detail = { page, ds: L.ds, theme: t, x0, y0, x1, y1 };
       applyTransform();
@@ -677,7 +697,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     void ensureRender();
     applyTransform();
     if (changed && dir !== 0 && settingsRef.current.pageTransition === 'slide') {
-      animate(slideRef.current, [{ transform: `translateX(${dir * 60}px)`, opacity: 0.35 }, { transform: 'none', opacity: 1 }], 120);
+      // Right to left, the next page comes in from the left.
+      const sx = (st.rtl ? -dir : dir) * 60;
+      animate(slideRef.current, [{ transform: `translateX(${sx}px)`, opacity: 0.35 }, { transform: 'none', opacity: 1 }], 120);
     }
     if (changed) {
       toast.notePageTurn();
@@ -816,6 +838,15 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     rerender();
   }
 
+  /** Display menu: right to left (manga), per book. */
+  function setRtl(on: boolean): void {
+    st.rtl = on;
+    st.rtlChosen = true;
+    if (st.parts) void gotoPage(st.page, 'top', 0);
+    else persistNow();
+    rerender();
+  }
+
   // ── Persistence and sessions (§8.8, §9.8) ───────────────────────────────
 
   function readingState(): ReadingState {
@@ -831,6 +862,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       ...(st.themeOverride ? { themeOverride: st.themeOverride } : {}),
       orientation: 'landscape',
       spreadCover: st.spreadCover,
+      ...(st.rtlChosen ? { rtl: st.rtl } : {}),
     };
   }
 
@@ -920,17 +952,31 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
   useEffect(() => {
     let cancelled = false;
-    let renderer: PageRenderer | null = null;
+    let renderer: PageSource | null = null;
+    const comic = store.get().books[bookId]?.kind === 'comic';
     (async () => {
       try {
         void markOpened(bookId);
-        const doc = await openPdf(pdfUrl(bookId));
-        if (cancelled) return closePdf(doc);
-        renderer = new PageRenderer(doc);
-        st.renderer = renderer;
-        st.pageCount = doc.numPages;
+        let comicInfo: ComicInfo = {};
+        if (comic) {
+          const opened = await api.comicOpen(bookId);
+          if (cancelled) return;
+          if ('error' in opened) throw new ComicOpenError(opened.error);
+          renderer = new ComicRenderer(bookId, opened.pages);
+          comicInfo = opened.info;
+        } else {
+          const doc = await openPdf(pdfUrl(bookId));
+          if (cancelled) return closePdf(doc);
+          renderer = new PageRenderer(doc);
+        }
+        const R = renderer;
+        st.renderer = R;
+        st.comic = comic;
+        st.pageCount = R.pageCount;
         const saved = store.get().states[bookId];
-        const start = clamp(jumpTo ?? saved?.page ?? 1, 1, doc.numPages);
+        st.rtlChosen = saved?.rtl !== undefined;
+        st.rtl = saved?.rtl ?? comicInfo.manga ?? false;
+        const start = clamp(jumpTo ?? saved?.page ?? 1, 1, R.pageCount);
         const g = await geomFor(start);
         if (cancelled) return;
         st.page = start;
@@ -959,18 +1005,23 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
         blank();
         void ensureRender();
         persistNow();
-        void gameT.start(doc.numPages, store.get().stages[bookId] ?? []).then(() => {
+        void gameT.start(R.pageCount, store.get().stages[bookId] ?? []).then(() => {
           if (!cancelled) for (const p of shown()) gameT.reach(p, Date.now());
         });
         const b = store.get().books[bookId];
-        if (b && (needsLayout(b) || !b.thumbAt)) indexWithDoc(bookId, doc).catch((e) => console.warn('index in reader failed', e));
+        if (b && (needsLayout(b) || !b.thumbAt)) {
+          const job = R instanceof ComicRenderer ? indexComic(bookId, { renderer: R, info: comicInfo }) : R instanceof PageRenderer ? indexWithDoc(bookId, R.doc) : null;
+          job?.catch((e) => console.warn('index in reader failed', e));
+        }
       } catch (e) {
         if (cancelled) return;
         console.warn('open failed', e);
         setStatus(
           e instanceof PdfPasswordError
             ? { kind: 'error', title: 'This PDF is password-protected', detail: 'Entering a password with the on-screen keyboard arrives in a later build.' }
-            : { kind: 'error', title: "Can't open this PDF", detail: bookRef.current?.path.split(/[\\/]/).pop() ?? '' },
+            : e instanceof ComicOpenError
+              ? { kind: 'error', title: "Can't open this comic", detail: `${e.message} · ${bookRef.current?.path.split(/[\\/]/).pop() ?? ''}` }
+              : { kind: 'error', title: comic ? "Can't open this comic" : "Can't open this PDF", detail: bookRef.current?.path.split(/[\\/]/).pop() ?? '' },
         );
       }
     })();
@@ -1069,10 +1120,11 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           return;
         }
         switch (e.action) {
+          // Right to left (manga), ←, L1 and L4 go forward: the buttons follow the page.
           case 'page_next':
-            return turn(1);
+            return turn(st.rtl ? -1 : 1);
           case 'page_prev':
-            return turn(-1);
+            return turn(st.rtl ? 1 : -1);
           case 'nav_down':
             return step(1, e.repeat);
           case 'nav_up':
@@ -1262,6 +1314,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           hasColumns={hasColumns()}
           spreadCover={st.spreadCover}
           onSpreadCover={setSpreadCover}
+          rtl={st.rtl}
+          comic={st.comic}
+          onRtl={setRtl}
           bookOnly={st.themeOverride !== undefined}
           onTheme={(th, bookOnly) => {
             if (bookOnly) st.themeOverride = th;

@@ -14,6 +14,6 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["src/ui/**/*", "src/pdf/**/*", "src/core/**/*", "src/shared/**/*"],
+  "include": ["src/ui/**/*", "src/pdf/**/*", "src/comic/**/*", "src/core/**/*", "src/shared/**/*"],
   "exclude": ["src/**/*.test.ts"]
 }

@@ -13,6 +13,7 @@ import { listDir, scanLibrary } from './library';
 import { dataDir, libraryOverride } from './paths';
 import { SettingsStore } from './settings';
 import { cliJob } from './cli';
+import { ComicError, Comics } from './comics';
 import { runSmoke } from './smoke';
 import { appImagePath, applySteamArt } from './steamArt';
 import { Updater } from './updater';
@@ -35,6 +36,7 @@ function wantsFullscreen(): boolean {
 let db: TomeDb;
 let settings: SettingsStore;
 let updater: Updater;
+let comics: Comics;
 let dir: string;
 let win: BrowserWindow | null = null;
 let scanning: Promise<void> | null = null;
@@ -121,6 +123,19 @@ async function servePdf(id: string, range: string | null): Promise<Response> {
   return new Response(body, { status: 200, headers: { ...base, 'Content-Length': String(size) } });
 }
 
+/** "<book id>/<page>" → that page's image from the comic archive. */
+async function serveComicPage(rest: string): Promise<Response> {
+  const m = /^([0-9a-f]{40})\/(\d+)$/.exec(rest);
+  if (!m) return notFound();
+  try {
+    const page = await comics.page(m[1]!, Number(m[2]));
+    if (!page) return notFound();
+    return new Response(new Uint8Array(page.data), { status: 200, headers: { ...CORS, 'Content-Type': page.mime, 'Cache-Control': 'no-store' } });
+  } catch {
+    return notFound();
+  }
+}
+
 async function serveFile(file: string, extra: Record<string, string> = {}): Promise<Response> {
   try {
     const data = await readFile(file);
@@ -138,6 +153,7 @@ function registerProtocol(): void {
     if (url.host !== 'app') return notFound();
     const p = decodeURIComponent(url.pathname);
     if (p.startsWith('/__pdf/')) return servePdf(p.slice('/__pdf/'.length), req.headers.get('range'));
+    if (p.startsWith('/__comic/')) return serveComicPage(p.slice('/__comic/'.length));
     if (p.startsWith('/__thumb/')) {
       const id = p.slice('/__thumb/'.length).replace(/\.webp$/, '');
       return BOOK_ID.test(id) ? serveFile(join(dir, 'thumbs', `${id}.webp`), { 'Cache-Control': 'max-age=31536000' }) : notFound();
@@ -230,6 +246,14 @@ function registerIpc(): void {
   ipcMain.handle(IPC.checkForUpdates, () => updater.check(true));
   ipcMain.handle(IPC.downloadUpdate, () => updater.download());
   ipcMain.handle(IPC.restartToUpdate, () => updater.restart());
+  ipcMain.handle(IPC.comicOpen, async (_e, id: unknown) => {
+    try {
+      return await comics.info(assertId(id));
+    } catch (e) {
+      if (!(e instanceof ComicError)) console.warn('[comics] open failed:', e);
+      return { error: e instanceof ComicError ? e.message : "Can't open this comic" };
+    }
+  });
 }
 
 // ── Window ───────────────────────────────────────────────────────────────
@@ -246,7 +270,7 @@ function createWindow(): void {
     show: false,
     backgroundColor: '#0D1120',
     autoHideMenuBar: true,
-    title: 'Tome',
+    title: 'Tome Reader',
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/preload.cjs'),
       sandbox: true,
@@ -286,6 +310,7 @@ function onReady(): void {
   dir = dataDir();
   db = new TomeDb(join(dir, 'tome.db'));
   settings = new SettingsStore(dir);
+  comics = new Comics(dir, (id) => db.bookPath(id));
   updater = new Updater(dir, (s) => {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC.update, s);
   });
@@ -321,7 +346,10 @@ function start(): void {
   if (!app.requestSingleInstanceLock()) app.quit();
   void app.whenReady().then(onReady);
   app.on('window-all-closed', () => app.quit());
-  app.on('will-quit', () => db?.close());
+  app.on('will-quit', () => {
+    comics?.closeAll();
+    db?.close();
+  });
   process.on('SIGTERM', () => app.quit());
 }
 

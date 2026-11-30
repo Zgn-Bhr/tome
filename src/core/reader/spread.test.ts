@@ -48,6 +48,21 @@ describe('two-page spreads', () => {
     expect(spreadLayout([{ page: 1, size: { w: 400, h: 600 } }]).size).toEqual({ w: 400, h: 600 });
   });
 
+  it('puts the first page on the right when reading right to left', () => {
+    const { size, parts } = spreadLayout(
+      [
+        { page: 2, size: { w: 400, h: 600 } },
+        { page: 3, size: { w: 300, h: 600 } },
+      ],
+      true,
+    );
+    expect(size).toEqual({ w: 700, h: 600 });
+    expect(parts.map((p) => [p.page, p.x])).toEqual([
+      [2, 300],
+      [3, 0],
+    ]);
+  });
+
   it('labels spreads', () => {
     expect(pageLabel([12, 13])).toBe('12–13');
     expect(pageLabel([1])).toBe('1');

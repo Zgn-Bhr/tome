@@ -12,12 +12,27 @@ export interface Rendered {
   page: number;
 }
 
+/**
+ * What the reader draws pages from: a PDF (PageRenderer) or a comic archive
+ * (comic/render.ts). Sizes are in the document's units (PDF points, image pixels).
+ */
+export interface PageSource {
+  readonly pageCount: number;
+  size(n: number): Promise<{ w: number; h: number }>;
+  sizeIfKnown(n: number): { w: number; h: number } | undefined;
+  cached(n: number, scale: number): Rendered | undefined;
+  anyCached(n: number): Rendered | undefined;
+  render(n: number, scale: number, opts?: { cache?: boolean }): Promise<Rendered>;
+  renderRegion(n: number, scale: number, rect: { x: number; y: number; w: number; h: number }): Promise<ImageBitmap>;
+  destroy(): void;
+}
+
 /** Largest bitmap we render for a whole page (device px). Beyond it, detail renders fill in. */
 export const MAX_PAGE_PIXELS = 4096 * 4096;
 /** Room for the current, next and previous view in Two pages (2 bitmaps each), plus a spare. */
 const CACHE_SIZE = 8;
 
-export class PageRenderer {
+export class PageRenderer implements PageSource {
   private pages = new Map<number, Promise<PDFPageProxy>>();
   private sizes = new Map<number, { w: number; h: number }>();
   private cache = new Map<string, Rendered>();

@@ -15,7 +15,10 @@ export function drawThemed(
   dy = 0,
   dw = ctx.canvas.width,
   dh = ctx.canvas.height,
+  /** Comic art: never inverted, and Paper shows the true colours. */
+  art = false,
 ): void {
+  if (art) return drawArt(ctx, bitmap, theme, dx, dy, dw, dh);
   ctx.save();
   ctx.imageSmoothingQuality = 'high';
   if (theme === 'night') ctx.filter = 'invert(1) hue-rotate(180deg)';
@@ -31,6 +34,22 @@ export function drawThemed(
   if (theme === 'night') {
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = NIGHT_LO;
+    ctx.fillRect(dx, dy, dw, dh);
+  }
+  ctx.restore();
+}
+
+/** Comics: Night darkens instead of inverting (art and photos look wrong inverted). */
+function drawArt(ctx: CanvasRenderingContext2D, bitmap: ImageBitmap | HTMLCanvasElement, theme: PageTheme, dx: number, dy: number, dw: number, dh: number): void {
+  ctx.save();
+  ctx.imageSmoothingQuality = 'high';
+  if (theme === 'night') ctx.filter = 'brightness(0.45)';
+  else if (theme === 'dim') ctx.filter = 'brightness(0.6)';
+  ctx.drawImage(bitmap, dx, dy, dw, dh);
+  ctx.filter = 'none';
+  if (theme !== 'paper') {
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = theme === 'sepia' ? '#E9D9BC' : '#FFEFD9';
     ctx.fillRect(dx, dy, dw, dh);
   }
   ctx.restore();

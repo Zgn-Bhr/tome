@@ -105,7 +105,13 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
   const remaining = Math.max(0, book.pageCount - countedN);
   const left = pace !== null && remaining > 0 ? `~${formatDuration(Math.max(60_000, remaining * pace * 1000), 'short')}` : remaining === 0 && book.pageCount ? 'done' : '—';
   const sourceNote =
-    book.stageSource === 'outline' ? "from the PDF's outline" : book.stageSource === 'headings' ? 'from detected section headings' : 'split evenly — no outline found';
+    book.stageSource === 'outline'
+      ? "from the PDF's outline"
+      : book.stageSource === 'headings'
+        ? 'from detected section headings'
+        : book.kind === 'comic'
+          ? 'split evenly'
+          : 'split evenly — no outline found';
 
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
@@ -123,7 +129,9 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
                   {book.author}
                 </span>
               ) : null}
-              <span style={{ fontSize: 13, color: C.textDim }}>PDF · {book.pageCount || '…'} pages</span>
+              <span style={{ fontSize: 13, color: C.textDim }}>
+                {book.kind === 'comic' ? (book.path.split('.').pop() ?? '').toUpperCase() : 'PDF'} · {book.pageCount || '…'} pages
+              </span>
               <div style={{ flex: 1 }} />
               <span style={{ font: chakra(700, 28), color: C.gold }}>{pct}%</span>
               <span style={{ fontSize: 12, color: C.textDim }}>

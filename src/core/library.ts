@@ -2,12 +2,12 @@
 
 import type { Book, BookKind, BookStats, ReadingState } from './models';
 
-export type LibraryFilter = 'all' | 'reading' | 'unread' | 'cleared' | 'papers' | 'manuals';
-export const FILTERS: readonly LibraryFilter[] = ['all', 'reading', 'unread', 'cleared', 'papers', 'manuals'];
+export type LibraryFilter = 'all' | 'reading' | 'unread' | 'cleared' | 'papers' | 'comics' | 'manuals';
+export const FILTERS: readonly LibraryFilter[] = ['all', 'reading', 'unread', 'cleared', 'papers', 'comics', 'manuals'];
 
-/** The filters worth showing: Manuals only when there are game manuals. */
+/** The filters worth showing: Comics and Manuals only when there are any. */
 export function visibleFilters(counts: Record<LibraryFilter, number>): LibraryFilter[] {
-  return FILTERS.filter((f) => f !== 'manuals' || counts.manuals > 0);
+  return FILTERS.filter((f) => (f !== 'manuals' && f !== 'comics') || counts[f] > 0);
 }
 
 export type LibrarySort = 'last_read' | 'title' | 'recently_added' | 'progress';
@@ -20,11 +20,12 @@ export const SORT_LABELS: Record<LibrarySort, string> = {
 };
 
 export const EMPTY_FILTER_HINTS: Record<LibraryFilter, string> = {
-  all: 'Add a folder with PDFs to get started.',
+  all: 'Add a folder with PDFs or comics to get started.',
   reading: 'Open a book to start reading it.',
   unread: 'Every book here has been opened.',
   cleared: 'Finish every stage of a book to clear it.',
   papers: 'Short two-column PDFs with an abstract show up here.',
+  comics: 'Comic book archives (CBZ, CBR, CB7, CBT) show up here.',
   manuals: 'Game manuals that ES-DE downloads show up here.',
 };
 
@@ -54,13 +55,15 @@ export function matchesFilter(v: BookView, f: LibraryFilter): boolean {
       return v.cleared;
     case 'papers':
       return v.book.kind === 'paper';
+    case 'comics':
+      return v.book.kind === 'comic';
     case 'manuals':
       return v.book.kind === 'manual';
   }
 }
 
 export function filterCounts(views: readonly BookView[]): Record<LibraryFilter, number> {
-  const out = { all: 0, reading: 0, unread: 0, cleared: 0, papers: 0, manuals: 0 } as Record<LibraryFilter, number>;
+  const out = { all: 0, reading: 0, unread: 0, cleared: 0, papers: 0, comics: 0, manuals: 0 } as Record<LibraryFilter, number>;
   for (const v of views) for (const f of FILTERS) if (matchesFilter(v, f)) out[f]++;
   return out;
 }
@@ -88,7 +91,7 @@ export function guessKind(pageCount: number, isTwoColumn: boolean, hasPaperHeadi
 /** Title from a filename: "review-sleep_regulation.pdf" → "Review sleep regulation". */
 export function prettifyFilename(path: string): string {
   const base = path.split(/[\\/]/).pop() ?? path;
-  const stem = base.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const stem = base.replace(/\.(pdf|cbz|cbr|cb7|cbt)$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
   return stem ? stem.charAt(0).toUpperCase() + stem.slice(1) : base;
 }
 

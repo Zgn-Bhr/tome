@@ -7,6 +7,7 @@ import { basename, dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import type { Settings } from '../core/models';
 import { prettifyFilename } from '../core/library';
+import { isReadablePath } from '../core/comics';
 import { ESDE_MEDIA_DIRS, MANUALS_DIR, MEDIA_DIR, gameManual, isMediaSystemDir } from '../core/manuals';
 import type { DirListing } from '../shared/api';
 import type { FileRow, TomeDb } from './db';
@@ -58,7 +59,7 @@ async function walk(root: string, depth: number, out: string[], manuals: boolean
       if (name === MEDIA_DIR && !manuals) continue;
       if (systemDir && name !== MANUALS_DIR) continue;
       await walk(p, depth + 1, out, manuals);
-    } else if (ent.isFile() && ent.name.toLowerCase().endsWith('.pdf')) {
+    } else if (ent.isFile() && isReadablePath(ent.name)) {
       out.push(p);
       if (out.length >= MAX_FILES) return;
     }
@@ -129,7 +130,7 @@ export async function listDir(path: string | undefined): Promise<DirListing> {
     for await (const ent of dir) {
       if (ent.name.startsWith('.')) continue;
       if (ent.isDirectory()) listing.dirs.push({ name: ent.name, path: join(target, ent.name) });
-      else if (ent.isFile() && ent.name.toLowerCase().endsWith('.pdf')) listing.pdfCount++;
+      else if (ent.isFile() && isReadablePath(ent.name)) listing.pdfCount++;
     }
     listing.dirs.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   } catch (e) {

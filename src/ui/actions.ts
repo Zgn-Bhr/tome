@@ -9,7 +9,9 @@ import { LAYOUT_VERSION, analyseBook } from '../pdf/analyse';
 import { guessKind } from '../core/library';
 import { pdfUrl, type BookMetaUpdate, type GameBatch } from '../shared/api';
 import { readingDayKey } from '../core/time';
-import { closePdf, openPdf, readMetadata, readOutline, renderCover, type PDFDocumentProxy } from '../pdf/document';
+import { closePdf, coverFromCanvas, openPdf, readMetadata, readOutline, renderCover, type PDFDocumentProxy } from '../pdf/document';
+import { ComicRenderer, comicCoverCanvas } from '../comic/render';
+import { comicTitle, type ComicInfo } from '../core/comics';
 import { api } from './api';
 import { groupBy, store } from './store';
 
@@ -109,7 +111,9 @@ export async function indexPending(): Promise<void> {
 }
 
 async function indexBook(id: string): Promise<void> {
-  if (!store.get().books[id]) return;
+  const book = store.get().books[id];
+  if (!book) return;
+  if (book.kind === 'comic') return indexComic(id);
   const doc = await openPdf(pdfUrl(id));
   try {
     await indexWithDoc(id, doc);
@@ -118,12 +122,64 @@ async function indexBook(id: string): Promise<void> {
   }
 }
 
-/** Index a book using an already-open document (the reader calls this). */
 /** Not yet indexed, or indexed by an older layout analysis (§8.5, §8.6). */
 export function needsLayout(b: Book): boolean {
   return !b.indexedAt || (b.layoutVersion ?? 0) < LAYOUT_VERSION;
 }
 
+/** Stages from an earlier index that already have progress stay (cleared stages are tied to stage numbers). */
+function keepStages(book: Book): boolean {
+  const s = store.get();
+  const hasClears = (ledgerFacts(s.xpEvents).clearedStages.get(book.id)?.size ?? 0) > 0;
+  return !!book.indexedAt && (hasClears || book.stageSource === 'outline') && !!s.stages[book.id]?.length;
+}
+
+/**
+ * Index a comic: page count, title and writer from ComicInfo.xml, even stages
+ * and a cover from page 1. The reader passes its open renderer.
+ */
+export async function indexComic(id: string, open?: { renderer: ComicRenderer; info: ComicInfo }): Promise<void> {
+  const book = store.get().books[id];
+  if (!book) return;
+  let renderer = open?.renderer;
+  let info = open?.info;
+  if (!renderer || !info) {
+    const opened = await api.comicOpen(id);
+    if ('error' in opened) throw new Error(opened.error);
+    renderer = new ComicRenderer(id, opened.pages);
+    info = opened.info;
+  }
+  try {
+    let updated = { ...book };
+    if (needsLayout(book)) {
+      const pageCount = renderer.pageCount;
+      const derived = keepStages(book) ? { stages: store.get().stages[id]!, source: book.stageSource } : deriveStages(id, pageCount, null);
+      const m: BookMetaUpdate = {
+        title: comicTitle(info) ?? book.title,
+        ...(info.writer ? { author: info.writer } : book.author ? { author: book.author } : {}),
+        pageCount,
+        kind: 'comic',
+        hasTextLayer: false,
+        isTwoColumn: false,
+        stageSource: derived.source,
+        layoutVersion: LAYOUT_VERSION,
+      };
+      await api.setBookMeta(id, m, derived.stages);
+      updated = { ...updated, ...m, indexedAt: Date.now() };
+      store.set((st) => ({ books: { ...st.books, [id]: updated }, stages: { ...st.stages, [id]: derived.stages } }));
+    }
+    if (!book.thumbAt) {
+      const webp = await coverFromCanvas(await comicCoverCanvas(renderer, 296, 416));
+      const at = await api.saveThumb(id, webp);
+      updated = { ...updated, thumbAt: at };
+      store.set((s) => ({ books: { ...s.books, [id]: updated } }));
+    }
+  } finally {
+    if (!open) renderer.destroy();
+  }
+}
+
+/** Index a PDF using an already-open document (the reader calls this). */
 export async function indexWithDoc(id: string, doc: PDFDocumentProxy): Promise<void> {
   const book = store.get().books[id];
   if (!book) return;
@@ -136,10 +192,7 @@ export async function indexWithDoc(id: string, doc: PDFDocumentProxy): Promise<v
       const a = await analyseBook(doc, !usable);
       // Re-analysing a book (new layout version) keeps stages the reader may have
       // progress against: cleared stages are tied to stage indices.
-      const s = store.get();
-      const hasClears = (ledgerFacts(s.xpEvents).clearedStages.get(id)?.size ?? 0) > 0;
-      const keep = !!book.indexedAt && (hasClears || book.stageSource === 'outline') && !!s.stages[id]?.length;
-      const derived = keep ? { stages: s.stages[id]!, source: book.stageSource } : deriveStages(id, pageCount, outline, a.headings);
+      const derived = keepStages(book) ? { stages: store.get().stages[id]!, source: book.stageSource } : deriveStages(id, pageCount, outline, a.headings);
       // A game manual keeps the title from its file name and the system as its author
       // (set when the library is read); scraped PDFs rarely have useful metadata.
       const manual = book.kind === 'manual';

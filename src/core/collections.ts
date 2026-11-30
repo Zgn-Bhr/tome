@@ -9,7 +9,7 @@ const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensiti
 
 /**
  * Smart collections are computed, never stored; their ids start with "smart:".
- * Papers, Books, then one "Game manuals · <system>" shelf per ES-DE system, by system name.
+ * Papers, Books, Comics, then one "Game manuals · <system>" shelf per ES-DE system, by system name.
  */
 export function smartCollections(books: readonly Book[]): Collection[] {
   const sorted = [...books].sort((a, b) => byName(a.title, b.title));
@@ -22,6 +22,7 @@ export function smartCollections(books: readonly Book[]): Collection[] {
   return [
     { id: 'smart:papers', name: 'Papers', smart: 'papers', bookIds: sorted.filter((b) => b.kind === 'paper').map((b) => b.id) },
     { id: 'smart:books', name: 'Books', smart: 'books', bookIds: sorted.filter((b) => b.kind === 'book').map((b) => b.id) },
+    { id: 'smart:comics', name: 'Comics', smart: 'comics', bookIds: sorted.filter((b) => b.kind === 'comic').map((b) => b.id) },
     ...[...bySystem.keys()].sort(byName).map(
       (name): Collection => ({ id: `smart:manuals:${name}`, name: `Game manuals · ${name}`, smart: 'manuals', bookIds: bySystem.get(name)! }),
     ),

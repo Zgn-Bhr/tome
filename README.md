@@ -1,8 +1,10 @@
-# Tome
+# Tome Reader
 
-A controller-first PDF reader for Steam Deck Game Mode, with a light game layer (stages, XP, streaks, trophies) around reading. The design source and the full spec live in [tome-design-source/](tome-design-source/); [tome-design-spec.md](tome-design-source/tome-design-spec.md) is the source of truth for behaviour.
+A controller-first PDF and comic reader for Steam Deck Game Mode, with a light game layer (stages, XP, streaks, trophies) around reading. The design source and the full spec live in [tome-design-source/](tome-design-source/); [tome-design-spec.md](tome-design-source/tome-design-spec.md) is the source of truth for behaviour.
 
-Stack: **Electron 45 + React 19 + TypeScript + pdf.js 6**, built with electron-vite. This follows the spec's default runtime (§3.1, option A).
+Stack: **Electron 45 + React 19 + TypeScript + pdf.js 6**, built with electron-vite. This follows the spec's default runtime (§3.1, option A). Comics use **yauzl** (ZIP) and **libarchive.js** (RAR, 7-Zip, tar, in WebAssembly).
+
+The app is called **Tome Reader** (window, menu entry, new Steam shortcuts, download page). Files and folders keep the short name (`Tome.AppImage`, `~/.local/share/tome`, the `tome` repo), so updates and existing Steam shortcuts keep working.
 
 ## Status
 
@@ -70,7 +72,7 @@ Tome is open source under the [Apache License 2.0](LICENSE). You may use, change
 
 Using Tome in research or writing about it? GitHub's **Cite this repository** button (from [CITATION.cff](CITATION.cff)) gives a ready-made citation.
 
-Bundled parts keep their own licenses: pdf.js (Apache-2.0), Electron, React and the other libraries (MIT), and the Chakra Petch, Inter and Literata fonts (SIL Open Font License).
+Bundled parts keep their own licenses: pdf.js (Apache-2.0); Electron, React, yauzl and the other libraries (MIT); libarchive.js (MIT), which contains libarchive (BSD-2-Clause) and the compression libraries it is built with; and the Chakra Petch, Inter and Literata fonts (SIL Open Font License).
 
 ## Support
 
@@ -98,6 +100,7 @@ gh release create v0.1.0 dist/Tome-x86_64.AppImage --title "Tome v0.1.0" --notes
 | `npm run build` | Production bundle in `out/` |
 | `npm start` | Run the production bundle |
 | `npm run fixtures` | Regenerate `fixtures/pdfs/*.pdf` |
+| `npm run fixtures:comics` | Generate `fixtures/comics/` (CBZ, CB7, CBT, a ZIP named .cbr, one manga); needs `zip` and `bsdtar` (macOS has both) |
 | `npm run dist:linux` | Steam Deck AppImage |
 
 The download page lives in `site/` and is published by `.github/workflows/pages.yml` on every push that changes it or the install script.
@@ -115,6 +118,7 @@ src/
   core/       pure TS, no DOM/Node: models, input engine + focus graphs, viewport math,
               stage derivation, game rules, library filters. Unit-tested.
   pdf/        pdf.js wrapper: open, outline, text sampling, covers, LRU page renderer, themes
+  comic/      comic page renderer (same interface as the PDF one) and covers
   platform/   Electron main: window, tome:// protocol (range requests), SQLite, folder scan, IPC
   shared/     the typed IPC contract (api.ts)
   ui/         React: tokens, components, screens, input loop, focus hook
@@ -158,6 +162,14 @@ scripts/      fixture generator, pdf.js asset copy
   - **Page counting:** each page keeps its own coverage. Reading time goes to the left page until it has enough, then to the right one, so a spread can't count two pages in the time of one.
   - **Limits:** zoom works on the spread as one bitmap (capped like a page), without the sharper deep-zoom tiles single pages get.
 - **Steam artwork goes on by itself (owner's request):** M6 asks for capsule, hero and logo art; Tome ships them (plus a wide capsule and an icon, in `resources/steam/`) and puts them on its own shortcut, so nobody has to set them by hand. The install command does it right after adding the shortcut, and Tome does it a few seconds after each launch if the art is missing. Tome finds its shortcut ID in Steam's `shortcuts.vdf` by matching the AppImage path, reads that file only, copies images only into empty slots of `userdata/<id>/config/grid/`, and does each shortcut once (`steam-art.json`), so art people set or cleared themselves stays that way. Steam reads the folder when it starts, so art added while it runs shows after the next restart. The icon is stored inside the shortcut, so new installs get it from the menu entry the install command passes to Steam (`Icon=`), and older shortcuts keep theirs until set by hand.
+- **Comics and manga, asked for by the owner (not in the spec):**
+  - **Formats:** CBZ, CBR, CB7 and CBT are listed beside PDFs, as a fourth kind ("COMIC"), with a **Comics** filter in the Library (when there are any) and a **Comics** smart shelf in Collections. The real format comes from the file's first bytes, so a CBR that is really a ZIP still opens.
+  - **Reading archives:** ZIP is read in place, a page at a time. RAR, 7-Zip and tar are unpacked once by libarchive into a cache (`~/.cache/tome/comics`, the last 6 comics kept), because RAR and 7-Zip are often solid. Archives over 1.5 GB and password-protected ones show an error instead.
+  - **Pages:** images (JPEG, PNG, WebP, GIF, AVIF, BMP) in natural order ("page2" before "page10"), folder by folder; `__MACOSX` and hidden files are skipped. Each page is decoded straight to the size on screen.
+  - **ComicInfo.xml** (when present) gives the title ("Series #12: Title"), the writer as the author line, and the reading direction.
+  - **Right to left (manga):** on when ComicInfo.xml says `YesAndRightToLeft`, and switchable per book in the Display menu (it works for PDFs too). Two pages then put the first page on the right, and page turns follow the page: D-pad ←, L1 and L4 go forward, →, R1 and R4 go back (owner's choice). The slide transition comes from the left.
+  - **Fit and look:** Auto fit shows a comic's whole page; Width, Two pages and zoom work as for PDFs. Column mode and Auto-crop don't apply. Night and Dim darken comic art instead of inverting it, and Paper shows the true colours.
+  - **Counting:** a comic page counts after about 6 s on screen (like a short page of text, 2 XP), not the 15 s a scanned page needs. Stages split a comic evenly.
 - **In-app keyboard:** D-pad and A type, X deletes, Y adds a space, L1/R1 move the cursor, Menu is done, B cancels. Typing on a physical keyboard (or Steam's) also works while it's open: letters type instead of acting as buttons, and Enter means done.
 
 ## Open decisions (spec §16)
