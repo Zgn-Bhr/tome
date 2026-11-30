@@ -8,7 +8,9 @@ export type Action =
   | 'view' | 'menu'
   | 'page_prev' | 'page_next' | 'stage_prev' | 'stage_next'
   | 'zoom_reset'
-  | 'link_back';
+  | 'link_back'
+  /** Reader: show or hide the highlight cursor that the right stick moves. */
+  | 'cursor';
 
 /** Physical controls after Steam Input, in Deck naming. */
 export type Button =
@@ -76,7 +78,8 @@ export const CONTEXT_MAPS: Record<InputContext, Partial<Record<Button, Action>>>
     R4: 'page_next',
     L5: 'stage_prev',
     R5: 'stage_next',
-    L3: 'link_back',
+    // L3 shows the highlight cursor (owner's choice; Back for links will need another button).
+    L3: 'cursor',
     R3: 'zoom_reset',
   },
   overlay: {

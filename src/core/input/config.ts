@@ -11,6 +11,8 @@ export const INPUT = {
   triggerRelease: 0.3,
   scrollMaxPxPerSec: 2400,
   panMaxPxPerSec: 1800,
+  /** The highlight cursor on the right stick (stage px/s at full tilt; the curve keeps small pushes precise). */
+  cursorMaxPxPerSec: 900,
   curveExponent: 1.6,
   zoomRate: 1.6,
   zoomMin: 0.5,

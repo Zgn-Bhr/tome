@@ -99,6 +99,19 @@ describe('InputEngine', () => {
     expect(reader.analog.zoom).toBeCloseTo(1);
   });
 
+  it('moves the highlight cursor with the right stick while it is on (L3), the left stick still scrolling', () => {
+    const eng = new InputEngine();
+    const on = { stickCursor: true, selectTrigger: true };
+    const out = eng.update(frame([], { rx: 1, ry: -1, ly: 1 }), 0, 'reader', 'none', undefined, on).analog;
+    expect(out.cursorX).toBeCloseTo(INPUT.cursorMaxPxPerSec);
+    expect(out.cursorY).toBeCloseTo(-INPUT.cursorMaxPxPerSec);
+    expect(out.scroll).toBeCloseTo(INPUT.scrollMaxPxPerSec); // left stick only
+    expect(out.panX).toBe(0);
+    const off = new InputEngine().update(frame([], { rx: 1 }), 0, 'reader').analog;
+    expect([off.cursorX, off.panX > 0]).toEqual([0, true]);
+    expect(new InputEngine().update(frame(['L3']), 0, 'reader').events[0]?.action).toBe('cursor');
+  });
+
   it('makes R2 the highlight selector while the cursor shows, keeping L2 zoom', () => {
     const eng = new InputEngine();
     const sel = { selectTrigger: true };

@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultFit: 'auto',
   gutters: 'wide',
   autoCrop: true,
+  resetZoomOnTurn: false,
   pageTheme: 'paper',
   pageTransition: 'slide',
   zen: false,

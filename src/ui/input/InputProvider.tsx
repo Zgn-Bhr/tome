@@ -15,6 +15,8 @@ export interface InputHandler {
   onFrame?: (analog: AnalogOutput, dtSec: number, now: number) => void;
   /** Reader: R2 selects text for highlighting right now (the cursor is showing). */
   triggerSelect?: () => boolean;
+  /** Reader: the right stick moves the highlight cursor (L3 turned it on). */
+  stickCursor?: () => boolean;
   /**
    * Text-input mode: while this handler is on top, typed characters (from a
    * keyboard or Steam's own) arrive here instead of acting as buttons.
@@ -193,6 +195,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       const top = stack.current[stack.current.length - 1];
       const out = engine.update(frame, now, top?.handler.current.context ?? 'library', rotation.current, forced, {
         selectTrigger: top?.handler.current.triggerSelect?.() ?? false,
+        stickCursor: top?.handler.current.stickCursor?.() ?? false,
       });
       if (out.active) lastInput.current = now;
       for (const ev of out.events) {

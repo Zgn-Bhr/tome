@@ -27,6 +27,7 @@ const BASE: Record<string, Button> = {
   c: 'R2',
   Tab: 'View',
   m: 'Menu',
+  h: 'L3', // the highlight cursor
 };
 
 /** Build the key → button table, with back-grip keys taken from settings. */

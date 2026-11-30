@@ -18,7 +18,17 @@ import { MenuList, Scrim, type MenuRow } from '../components/Overlay';
 import { useToast } from '../components/Toast';
 
 type EnumKey = 'pageTheme' | 'gutters' | 'defaultFit' | 'pageTransition' | 'gameIntensity';
-type BoolKey = 'zen' | 'haptics' | 'reduceMotion' | 'debugOverlay' | 'rescanOnLaunch' | 'includeSdCards' | 'gameManuals' | 'autoCrop' | 'checkUpdates';
+type BoolKey =
+  | 'zen'
+  | 'haptics'
+  | 'reduceMotion'
+  | 'debugOverlay'
+  | 'rescanOnLaunch'
+  | 'includeSdCards'
+  | 'gameManuals'
+  | 'autoCrop'
+  | 'resetZoomOnTurn'
+  | 'checkUpdates';
 
 const ENUMS: Record<EnumKey, { label: string; options: string[] }> = {
   pageTheme: { label: 'Page theme', options: ['paper', 'sepia', 'night', 'dim'] },
@@ -30,6 +40,7 @@ const ENUMS: Record<EnumKey, { label: string; options: string[] }> = {
 const BOOLS: Record<BoolKey, string> = {
   zen: 'Zen focus mode (hide counter and line)',
   autoCrop: 'Auto-crop margins',
+  resetZoomOnTurn: 'Fit each new page',
   haptics: 'Haptics',
   reduceMotion: 'Reduce motion',
   rescanOnLaunch: 'Rescan on launch',
@@ -49,6 +60,7 @@ const ORDER: (EnumKey | BoolKey | 'update' | 'folders' | 'rescan' | 'dailyGoal' 
   'pageTheme',
   'defaultFit',
   'autoCrop',
+  'resetZoomOnTurn',
   'gutters',
   'pageTransition',
   'zen',
@@ -167,6 +179,13 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
         label: BOOLS.gameManuals,
         value: s.gameManuals ? 'ON' : 'OFF',
         hint: s.gameManuals ? 'Manuals from downloaded_media, shelved by system in Collections' : 'Off: manuals are skipped when scanning and hidden',
+      };
+    if (k === 'resetZoomOnTurn')
+      return {
+        id: k,
+        label: BOOLS.resetZoomOnTurn,
+        value: s.resetZoomOnTurn ? 'ON' : 'OFF',
+        hint: s.resetZoomOnTurn ? 'Turning the page undoes zoom, as if opening the book there' : 'Off: zoom stays as you turn pages',
       };
     if (k === 'defaultFit') return { id: k, label: ENUMS.defaultFit.label, value: s.defaultFit === 'auto' ? 'AUTO' : FIT_LABEL[s.defaultFit] };
     if (k in ENUMS) return { id: k, label: ENUMS[k as EnumKey].label, value: String(s[k as EnumKey]).toUpperCase() };

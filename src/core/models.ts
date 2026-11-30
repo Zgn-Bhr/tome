@@ -143,6 +143,8 @@ export interface Settings {
   defaultFit: DefaultFit;
   gutters: GutterSize;
   autoCrop: boolean;
+  /** Each new page opens fitted, as if the book were opened there: zoom and side-scrolling reset (owner's request). */
+  resetZoomOnTurn: boolean;
   pageTheme: PageTheme;
   pageTransition: PageTransition;
   zen: boolean;

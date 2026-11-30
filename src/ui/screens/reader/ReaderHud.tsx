@@ -162,12 +162,13 @@ export function ReaderHud({
             <ModeChip label="ZOOM" value={`${Math.round(zoom * 100)}%`} />
             <ModeChip label="PAGE" value={PAGE_THEMES[theme].label} />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {(
               [
                 { glyphs: ['L1', 'R1'], label: 'Page' },
                 { glyphs: ['L2', 'R2'], label: 'Zoom' },
                 { glyphs: ['X'], label: 'Bookmark' },
+                ...(book.kind === 'comic' || (book.indexedAt && !book.hasTextLayer) ? [] : [{ glyphs: ['L3'], label: 'Highlight' } as const]),
                 { glyphs: ['Y'], label: 'Stage map' },
                 { glyphs: ['View'], label: 'Fit' },
                 { glyphs: ['Menu'], label: 'Display' },

@@ -152,6 +152,8 @@ interface ReaderState {
   hover: string | null;
   /** R2 was held as the selector on the last frame. */
   selectHeld: boolean;
+  /** L3 turned on the cursor that the right stick moves (for trackpads Steam maps to a joystick). */
+  stickCursor: boolean;
 }
 
 export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: number }) {
@@ -215,6 +217,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     removeArm: null,
     hover: null,
     selectHeld: false,
+    stickCursor: false,
   }).current;
 
   const session = useRef<Session>({ id: crypto.randomUUID(), bookId, startedAt: Date.now(), activeMs: 0, startPage: 1, countedPages: 0 }).current;
@@ -727,6 +730,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     }
     if (token !== st.tokens.nav) return;
     const before = drawnKey();
+    // Settings → Fit each new page: a new page opens fitted, without the old zoom or side-scroll.
+    const refit = target !== st.page && settingsRef.current.resetZoomOnTurn;
     if (target !== st.page || fit !== st.fit) {
       st.sel = null;
       st.removeArm = null;
@@ -744,7 +749,11 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     st.tween = null;
     st.bumpArmed = null;
     st.detail = null;
-    st.v = clampView(regionNow()!, VP, effFit(), gutter(), { zoom: st.v.zoom, panX: st.v.panX, scrollY: land === 'top' ? 0 : Number.MAX_SAFE_INTEGER });
+    st.v = clampView(regionNow()!, VP, effFit(), gutter(), {
+      zoom: refit ? 1 : st.v.zoom,
+      panX: refit ? 0 : st.v.panX,
+      scrollY: land === 'top' ? 0 : Number.MAX_SAFE_INTEGER,
+    });
     void ensureRender();
     applyTransform();
     if (changed && dir !== 0 && settingsRef.current.pageTransition === 'slide') {
@@ -1163,7 +1172,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
   /** Text PDFs only: comics and scans have no words to select. */
   const canHighlight = (): boolean => !st.comic && (!bookRef.current?.indexedAt || !!bookRef.current.hasTextLayer);
-  const cursorOn = (): boolean => !!st.cursor && (performance.now() - st.cursorAt < CURSOR_MS || st.sel?.held === true);
+  const cursorOn = (): boolean => !!st.cursor && (st.stickCursor || performance.now() - st.cursorAt < CURSOR_MS || st.sel?.held === true);
 
   /**
    * The page under a stage point and the point in that page's units. With
@@ -1283,6 +1292,29 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     rerender();
   }
 
+  /** L3: show the cursor in the middle of the screen (or where it is) for the right stick to move; again to hide it. */
+  function toggleStickCursor(): void {
+    if (st.stickCursor) return exitStickCursor();
+    if (!canHighlight()) {
+      toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: st.comic ? 'Comics have no text to highlight' : 'This PDF has no text to highlight' });
+      return;
+    }
+    cursorMoved(st.cursor && cursorOn() ? st.cursor : { x: VP.w / 2, y: VP.h / 2 });
+    st.stickCursor = true;
+    placeCursor();
+    rerender();
+  }
+
+  function exitStickCursor(): void {
+    st.stickCursor = false;
+    st.sel = null;
+    st.removeArm = null;
+    st.hover = null;
+    st.cursorAt = 0;
+    placeCursor();
+    rerender();
+  }
+
   /** A and B answer the highlight prompts first; returns true when it used the action. */
   function highlightAction(action: string): boolean {
     if (st.sel?.held) return action === 'confirm' || action === 'back'; // finish the drag first
@@ -1313,6 +1345,11 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
         rerender();
         return true;
       }
+    }
+    // B leaves the stick cursor before it leaves the book.
+    if (action === 'back' && st.stickCursor) {
+      exitStickCursor();
+      return true;
     }
     return false;
   }
@@ -1346,12 +1383,14 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
   /** What the floating prompt says, if anything. */
   function highlightPrompt(): { title?: string; prompts: Prompt[] } | null {
-    if (st.sel?.held) return { prompts: [{ glyphs: ['RP'], label: 'Move' }, { glyphs: ['R2'], label: 'Release to finish' }] };
+    const move: Prompt = { glyphs: [st.stickCursor ? 'RS' : 'RP'], label: 'Move' };
+    const done: Prompt[] = st.stickCursor ? [{ glyphs: ['L3'], label: 'Done' }] : [];
+    if (st.sel?.held) return { prompts: [move, { glyphs: ['R2'], label: 'Release to finish' }] };
     if (st.sel) return { prompts: [{ glyphs: ['A'], label: 'Highlight' }, { glyphs: ['B'], label: 'Cancel' }] };
     if (st.removeArm) return { title: 'Remove this highlight?', prompts: [{ glyphs: ['A'], label: 'Remove' }, { glyphs: ['B'], label: 'Keep' }] };
     if (!cursorOn() || !canHighlight()) return null;
-    if (st.hover) return { prompts: [{ glyphs: ['A'], label: 'Remove highlight' }] };
-    return { prompts: [{ glyphs: ['R2'], label: 'Hold to highlight' }] };
+    if (st.hover) return { prompts: [{ glyphs: ['A'], label: 'Remove highlight' }, ...done] };
+    return { prompts: [...(st.stickCursor ? [move] : []), { glyphs: ['R2'], label: 'Hold to highlight' }, ...done] };
   }
 
   /** Jump to a page and, for a highlight, scroll it into view. */
@@ -1412,6 +1451,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
             return setOverlay('display');
           case 'zoom_reset':
             return zoomTo(1);
+          case 'cursor':
+            return toggleStickCursor();
           case 'link_back':
             return; // links and history arrive with M5
           case 'back':
@@ -1419,12 +1460,17 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
         }
       },
       triggerSelect: () => status.kind === 'ready' && overlay === null && !hud && canHighlight() && cursorOn(),
+      stickCursor: () => status.kind === 'ready' && overlay === null && !hud && st.stickCursor,
       onFrame: (a, dt, now) => {
         if (status.kind !== 'ready' || !st.size) return;
         if (a.select !== st.selectHeld) {
           st.selectHeld = a.select;
           if (a.select) void startSelection();
           else endSelection();
+        }
+        // L3 cursor: the right stick (or a trackpad Steam maps to it) moves it.
+        if (st.stickCursor && st.cursor && (a.cursorX || a.cursorY)) {
+          cursorMoved({ x: clamp(st.cursor.x + a.cursorX * dt, 0, VP.w), y: clamp(st.cursor.y + a.cursorY * dt, 0, VP.h) });
         }
         let changed = false;
         let zoomed = false;

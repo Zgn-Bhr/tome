@@ -42,6 +42,9 @@ export interface AnalogOutput {
   zoom: number;
   /** R2 is held as the highlight selector (see `selectTrigger`); it doesn't zoom then. */
   select: boolean;
+  /** Highlight cursor velocity from the right stick, px/s (see `stickCursor`). */
+  cursorX: number;
+  cursorY: number;
 }
 
 export interface UpdateOptions {
@@ -50,6 +53,12 @@ export interface UpdateOptions {
    * of zooming in (owner's request). L2 still zooms out.
    */
   selectTrigger?: boolean;
+  /**
+   * The reader's stick cursor is on (L3): the right stick moves the cursor
+   * instead of scrolling and panning; the left stick still does both. This also
+   * covers a right trackpad that Steam Input maps to a joystick.
+   */
+  stickCursor?: boolean;
 }
 
 export interface EngineOutput {
@@ -177,8 +186,11 @@ export class InputEngine {
     const right = rotateVector(frame.rx, frame.ry, rotation);
     const reader = context === 'reader';
     const both = (a: number, b: number, max: number) => (reader ? clampAbs(stickVelocity(a, max) + stickVelocity(b, max), max) : 0);
-    const scroll = both(left.y, right.y, INPUT.scrollMaxPxPerSec);
-    const panX = both(left.x, right.x, INPUT.panMaxPxPerSec);
+    const stickCursor = reader && !!opts.stickCursor;
+    const scroll = both(left.y, stickCursor ? 0 : right.y, INPUT.scrollMaxPxPerSec);
+    const panX = both(left.x, stickCursor ? 0 : right.x, INPUT.panMaxPxPerSec);
+    const cursorX = stickCursor ? stickVelocity(right.x, INPUT.cursorMaxPxPerSec) : 0;
+    const cursorY = stickCursor ? stickVelocity(right.y, INPUT.cursorMaxPxPerSec) : 0;
     const selecting = analogTriggers && !!opts.selectTrigger;
     const zoom = analogTriggers ? (selecting ? 0 : triggerValue(frame.r2)) - triggerValue(frame.l2) : 0;
     const select = selecting && this.triggerDown.R2;
@@ -188,12 +200,14 @@ export class InputEngine {
       scroll !== 0 ||
       panX !== 0 ||
       zoom !== 0 ||
+      cursorX !== 0 ||
+      cursorY !== 0 ||
       Math.hypot(frame.lx, frame.ly) > INPUT.stickDeadzone ||
       Math.hypot(frame.rx, frame.ry) > INPUT.stickDeadzone ||
       frame.l2 > INPUT.triggerDeadzone ||
       frame.r2 > INPUT.triggerDeadzone;
 
-    return { events, analog: { scroll, panX, zoom, select }, active };
+    return { events, analog: { scroll, panX, zoom, select, cursorX, cursorY }, active };
   }
 }
 
