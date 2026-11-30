@@ -32,6 +32,8 @@ export function DisplaySheet({
   onFit,
   onSpreadCover,
   onRtl,
+  marks,
+  onMarks,
   onClose,
 }: {
   theme: PageTheme;
@@ -50,6 +52,9 @@ export function DisplaySheet({
   onFit: (f: FitMode) => void;
   onSpreadCover: (on: boolean) => void;
   onRtl: (on: boolean) => void;
+  /** Bookmarks and highlights in this book; A opens the list. */
+  marks: number;
+  onMarks: () => void;
   onClose: () => void;
 }) {
   const gutters = useApp((s) => s.settings.gutters);
@@ -60,7 +65,7 @@ export function DisplaySheet({
   // "Cover page alone" only matters in Two pages, so it appears right under Fit then.
   // Comics are pictures: auto-crop doesn't apply to them.
   const ids = useMemo(
-    () => ['theme', 'bookOnly', 'fit', ...(spread ? ['cover'] : []), 'rtl', ...(comic ? [] : ['autoCrop']), 'gutters', 'zen', 'done'],
+    () => ['theme', 'bookOnly', 'fit', ...(spread ? ['cover'] : []), 'rtl', ...(comic ? [] : ['autoCrop']), 'gutters', 'zen', 'marks', 'done'],
     [spread, comic],
   );
   const graph = useMemo(() => columnGraph(ids), [ids]);
@@ -94,7 +99,7 @@ export function DisplaySheet({
       if (e.action === 'nav_left') return change(-1);
       if (e.action === 'nav_right') return change(1);
       if (navigate(e.action)) return;
-      if (e.action === 'confirm') return focused === 'done' ? onClose() : change(1);
+      if (e.action === 'confirm') return focused === 'done' ? onClose() : focused === 'marks' ? onMarks() : change(1);
       if (e.action === 'back' || e.action === 'menu') onClose();
     },
   });
@@ -123,6 +128,7 @@ export function DisplaySheet({
     autoCrop: { id: 'autoCrop', label: 'Auto-crop margins', value: autoCrop ? 'ON' : 'OFF', ...(spread ? { hint: 'Two pages always show whole pages' } : {}) },
     gutters: { id: 'gutters', label: 'Gutters', value: gutters.toUpperCase() },
     zen: { id: 'zen', label: 'Zen (hide counter and line)', value: zen ? 'ON' : 'OFF' },
+    marks: { id: 'marks', label: 'Bookmarks & highlights', value: String(marks), tag: true, hint: 'A: list, jump or delete' },
     done: { id: 'done', label: 'Back to reading' },
   };
 

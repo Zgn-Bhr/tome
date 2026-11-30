@@ -2,6 +2,7 @@
 
 import type { Box } from '../core/layout/box';
 import type { ComicInfo } from '../core/comics';
+import type { Highlight } from '../core/highlights';
 import type {
   Book,
   BookKind,
@@ -40,6 +41,7 @@ export interface Bootstrap {
   stages: Stage[];
   readingStates: ReadingState[];
   bookmarks: Bookmark[];
+  highlights: Highlight[];
   stats: BookStats[];
   xpEvents: XpEvent[];
   /** Counted pages per reading day. */
@@ -121,6 +123,8 @@ export interface TomeApi {
   markOpened(bookId: string): Promise<number>;
   addBookmark(bookmark: Bookmark): Promise<void>;
   removeBookmark(id: string): Promise<void>;
+  addHighlight(highlight: Highlight): Promise<void>;
+  removeHighlight(id: string): Promise<void>;
   saveSession(session: Session): Promise<void>;
   pageProgress(bookId: string): Promise<PageProgress[]>;
   recordGame(batch: GameBatch): Promise<void>;
@@ -153,6 +157,8 @@ export const IPC = {
   markOpened: 'tome:markOpened',
   addBookmark: 'tome:addBookmark',
   removeBookmark: 'tome:removeBookmark',
+  addHighlight: 'tome:addHighlight',
+  removeHighlight: 'tome:removeHighlight',
   saveSession: 'tome:saveSession',
   pageProgress: 'tome:pageProgress',
   recordGame: 'tome:recordGame',

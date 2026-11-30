@@ -27,8 +27,10 @@ import { hasText, pageContentBox, readPageInk, readPageText, textColumns, type P
 import { PageRenderer, type PageSource, type Rendered } from '../../../pdf/render';
 import { ComicRenderer } from '../../../comic/render';
 import type { ComicInfo } from '../../../core/comics';
+import { highlightAt, range, selectionRects, selectionText, wordAt, type Highlight, type PageWord } from '../../../core/highlights';
+import { readPageWords } from '../../../pdf/words';
 import { THEME_BG, drawThemed } from '../../../pdf/themes';
-import { indexComic, indexWithDoc, markOpened, needsLayout, saveReadingState, saveSession, toggleBookmark, updateSettings } from '../../actions';
+import { addHighlight, indexComic, indexWithDoc, markOpened, removeHighlight, needsLayout, saveReadingState, saveSession, toggleBookmark, updateSettings } from '../../actions';
 import { api } from '../../api';
 import { useInput, useInputApi } from '../../input/InputProvider';
 import { useNav } from '../../nav';
@@ -41,6 +43,9 @@ import { PromptBar } from '../../components/Glyph';
 import { Spinner } from '../../components/Icons';
 import { GoToPage } from '../GoToPage';
 import { ReaderHud } from './ReaderHud';
+import { CursorMark, FloatingPrompts, HighlightMarks, type MarkBox } from './HighlightLayer';
+import { BookmarksOverlay } from '../BookmarksOverlay';
+import type { Prompt } from '../../components/Glyph';
 import { DisplaySheet } from './DisplaySheet';
 import { StageMapOverlay } from './StageMapOverlay';
 import { ReaderGame } from './readerGame';
@@ -53,7 +58,19 @@ const PREFETCH_MS = 100;
 const SCROLL_TWEEN_MS = 140;
 const EMPTY_STAGES: Stage[] = [];
 
-type Overlay = null | 'display' | 'stagemap' | 'goto';
+type Overlay = null | 'display' | 'stagemap' | 'goto' | 'marks';
+/** The trackpad cursor stays (and R2 selects) this long after it last moved. */
+const CURSOR_MS = 4000;
+const EMPTY_HIGHLIGHTS: Highlight[] = [];
+
+/** A text selection being made (R2 held) or waiting for A / B. */
+interface Selection {
+  page: number;
+  words: PageWord[];
+  anchor: number;
+  focus: number;
+  held: boolean;
+}
 type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; title: string; detail: string };
 
 interface Drawn {
@@ -117,12 +134,24 @@ interface ReaderState {
   drawn: Drawn | null;
   detail: Detail | null;
   tokens: { render: number; detail: number; nav: number };
-  timers: { settle?: number; detail?: number; prefetch?: number; persist?: number };
+  timers: { settle?: number; detail?: number; prefetch?: number; persist?: number; cursor?: number };
   tween: { from: number; to: number; start: number; dur: number } | null;
   bumpArmed: -1 | 1 | null;
   lastMoveAt: number;
   pointer: { x: number; y: number; at: number } | null;
   drag: { x: number; y: number; id: number } | null;
+  /** Highlighting: the trackpad cursor (stage px) and when it last moved. */
+  cursor: { x: number; y: number } | null;
+  cursorAt: number;
+  /** Words per page, read when highlighting needs them. */
+  words: Map<number, Promise<PageWord[]>>;
+  sel: Selection | null;
+  /** A highlight waiting for A to remove it. */
+  removeArm: Highlight | null;
+  /** The highlight under the cursor. */
+  hover: string | null;
+  /** R2 was held as the selector on the last frame. */
+  selectHeld: boolean;
 }
 
 export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: number }) {
@@ -134,6 +163,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const book = useApp((s) => s.books[bookId]);
   const stages = useApp((s) => s.stages[bookId]) ?? EMPTY_STAGES;
   const bookmarks = useApp((s) => s.bookmarks[bookId]);
+  const highlights = useApp((s) => s.highlights[bookId]) ?? EMPTY_HIGHLIGHTS;
   const settings = useApp((s) => s.settings);
 
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
@@ -149,6 +179,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const bumpRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
+  const marksRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
 
   const st = useRef<ReaderState>({
     renderer: null,
@@ -176,6 +208,13 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     lastMoveAt: 0,
     pointer: null,
     drag: null,
+    cursor: null,
+    cursorAt: 0,
+    words: new Map(),
+    sel: null,
+    removeArm: null,
+    hover: null,
+    selectHeld: false,
   }).current;
 
   const session = useRef<Session>({ id: crypto.randomUUID(), bookId, startedAt: Date.now(), activeMs: 0, startPage: 1, countedPages: 0 }).current;
@@ -311,6 +350,13 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     el.style.transform = `translate3d(${L.x}px, ${L.y}px, 0) scale(${k})`;
     base.style.left = `${-R.x0 * d}px`;
     base.style.top = `${-R.y0 * d}px`;
+    const marks = marksRef.current;
+    if (marks && st.size) {
+      marks.style.left = base.style.left;
+      marks.style.top = base.style.top;
+      marks.style.width = `${st.size.w * d}px`;
+      marks.style.height = `${st.size.h * d}px`;
+    }
     const det = detailRef.current;
     const showDetail = !st.parts && !!st.detail && st.detail.page === st.page && Math.abs(st.detail.ds - L.ds) < 1e-6 && st.detail.theme === theme();
     if (det) {
@@ -681,6 +727,11 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     }
     if (token !== st.tokens.nav) return;
     const before = drawnKey();
+    if (target !== st.page || fit !== st.fit) {
+      st.sel = null;
+      st.removeArm = null;
+      st.hover = null;
+    }
     st.page = target;
     st.parts = sp?.parts ?? null;
     st.size = sp?.size ?? g.size;
@@ -1105,6 +1156,215 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.gutters, settings.pageTheme, settings.defaultFit, settings.autoCrop, stageScale, book?.cropOdd, book?.cropEven, book?.isTwoColumn]);
 
+  // ── Highlights (owner's request) ─────────────────────────────────────────
+  // Touch the right trackpad: a cursor appears and, while it shows, R2 selects
+  // instead of zooming. Hold R2 and move over the text (snapping to words),
+  // release, then A highlights and B cancels. A on a highlight asks to remove it.
+
+  /** Text PDFs only: comics and scans have no words to select. */
+  const canHighlight = (): boolean => !st.comic && (!bookRef.current?.indexedAt || !!bookRef.current.hasTextLayer);
+  const cursorOn = (): boolean => !!st.cursor && (performance.now() - st.cursorAt < CURSOR_MS || st.sel?.held === true);
+
+  /**
+   * The page under a stage point and the point in that page's units. With
+   * `page`, the point is given on that page even when it lies outside it.
+   */
+  function pagePoint(p: { x: number; y: number }, page?: number): { page: number; x: number; y: number } | null {
+    const L = currentLayout();
+    if (!L || !st.size) return null;
+    const u = (p.x - L.ox) / L.ds;
+    const v = (p.y - L.oy) / L.ds;
+    if (!st.parts) return { page: page ?? st.page, x: u, y: v };
+    const byX = [...st.parts].sort((a, b) => a.x - b.x);
+    const part = page !== undefined ? st.parts.find((q) => q.page === page) : (byX.find((q) => u < q.x + q.size.w * q.scale) ?? byX[byX.length - 1]);
+    return part ? { page: part.page, x: (u - part.x) / part.scale, y: v / part.scale } : null;
+  }
+
+  function wordsFor(page: number): Promise<PageWord[]> {
+    let w = st.words.get(page);
+    if (!w) {
+      const R = st.renderer;
+      w = R instanceof PageRenderer ? R.page(page).then(readPageWords).catch(() => []) : Promise.resolve([]);
+      st.words.set(page, w);
+      if (st.words.size > 12) st.words.delete(st.words.keys().next().value as number);
+    }
+    return w;
+  }
+
+  function hoverHighlight(): Highlight | null {
+    if (!st.cursor) return null;
+    const p = pagePoint(st.cursor);
+    return p ? highlightAt(store.get().highlights[bookId] ?? [], p.page, p) : null;
+  }
+
+  /** Show, move or hide the cursor (no React render: it follows every trackpad move). */
+  function placeCursor(): void {
+    const el = cursorRef.current;
+    const on = cursorOn() && canHighlight();
+    if (el) {
+      el.style.display = on ? 'block' : 'none';
+      if (st.cursor) el.style.transform = `translate(${st.cursor.x}px, ${st.cursor.y}px)`;
+    }
+    if (viewportRef.current) viewportRef.current.style.cursor = on ? 'none' : '';
+  }
+
+  function armCursorTimer(): void {
+    clearTimeout(st.timers.cursor);
+    st.timers.cursor = window.setTimeout(() => {
+      if (cursorOn()) return armCursorTimer();
+      st.hover = null;
+      placeCursor();
+      rerender();
+    }, CURSOR_MS + 50);
+  }
+
+  /** The trackpad moved the pointer. */
+  function cursorMoved(p: { x: number; y: number }): void {
+    const was = cursorOn();
+    st.cursor = p;
+    st.cursorAt = performance.now();
+    placeCursor();
+    armCursorTimer();
+    if (!canHighlight()) return;
+    if (!was) {
+      for (const n of shown()) void wordsFor(n); // ready before R2 goes down
+      rerender();
+    }
+    const s = st.sel;
+    if (s?.held) {
+      const q = pagePoint(p, s.page);
+      const i = q ? wordAt(s.words, q, true) : null;
+      if (i !== null && i !== s.focus) {
+        s.focus = i;
+        rerender();
+      }
+    }
+    const hover = !st.sel ? (hoverHighlight()?.id ?? null) : null;
+    if (hover !== st.hover) {
+      st.hover = hover;
+      rerender();
+    }
+  }
+
+  async function startSelection(): Promise<void> {
+    if (!st.cursor) return;
+    st.removeArm = null;
+    const p = pagePoint(st.cursor);
+    if (!p) return;
+    const words = await wordsFor(p.page);
+    if (!words.length) {
+      toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: 'No text to highlight on this page' });
+      return;
+    }
+    const i = wordAt(words, p, true)!;
+    // R2 may already be up again if the words took a moment: then it's a one-word selection.
+    st.sel = { page: p.page, words, anchor: i, focus: i, held: st.selectHeld };
+    st.hover = null;
+    input.rumble('tick');
+    rerender();
+  }
+
+  function endSelection(): void {
+    if (!st.sel) return;
+    st.sel.held = false;
+    armCursorTimer();
+    rerender();
+  }
+
+  function saveSelection(): void {
+    const s = st.sel;
+    if (!s) return;
+    const [a, b] = range(s.anchor, s.focus);
+    st.sel = null;
+    const h: Highlight = { id: crypto.randomUUID(), bookId, page: s.page, rects: selectionRects(s.words, a, b), text: selectionText(s.words, a, b), createdAt: Date.now() };
+    void addHighlight(h);
+    input.rumble('tick');
+    toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: `Saved on p. ${s.page}` });
+    rerender();
+  }
+
+  /** A and B answer the highlight prompts first; returns true when it used the action. */
+  function highlightAction(action: string): boolean {
+    if (st.sel?.held) return action === 'confirm' || action === 'back'; // finish the drag first
+    if (st.sel) {
+      if (action === 'confirm') return saveSelection(), true;
+      if (action === 'back') {
+        st.sel = null;
+        rerender();
+        return true;
+      }
+      st.sel = null; // anything else drops the selection and goes on
+      rerender();
+    }
+    if (st.removeArm) {
+      const h = st.removeArm;
+      st.removeArm = null;
+      if (action === 'confirm') {
+        void removeHighlight(bookId, h.id);
+        toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: 'Highlight removed' });
+      }
+      rerender();
+      if (action === 'confirm' || action === 'back') return true;
+    }
+    if (action === 'confirm' && cursorOn() && canHighlight()) {
+      const h = hoverHighlight();
+      if (h) {
+        st.removeArm = h;
+        rerender();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Highlights (and the selection) on the shown page(s), in the drawn page's or spread's units. */
+  function markBoxes(): MarkBox[] {
+    if (!st.size) return [];
+    const toUnits = (page: number, b: { x0: number; y0: number; x1: number; y1: number }) => {
+      if (!st.parts) return page === st.page ? b : null;
+      const part = st.parts.find((q) => q.page === page);
+      return part ? { x0: part.x + b.x0 * part.scale, y0: b.y0 * part.scale, x1: part.x + b.x1 * part.scale, y1: b.y1 * part.scale } : null;
+    };
+    const out: MarkBox[] = [];
+    for (const h of highlights) {
+      const kind = st.removeArm?.id === h.id ? 'remove' : st.hover === h.id ? 'hover' : 'highlight';
+      h.rects.forEach((r, i) => {
+        const box = toUnits(h.page, r);
+        if (box) out.push({ key: `${h.id}:${i}`, box, kind });
+      });
+    }
+    const s = st.sel;
+    if (s) {
+      const [a, b] = range(s.anchor, s.focus);
+      selectionRects(s.words, a, b).forEach((r, i) => {
+        const box = toUnits(s.page, r);
+        if (box) out.push({ key: `sel:${i}`, box, kind: 'selection' });
+      });
+    }
+    return out;
+  }
+
+  /** What the floating prompt says, if anything. */
+  function highlightPrompt(): { title?: string; prompts: Prompt[] } | null {
+    if (st.sel?.held) return { prompts: [{ glyphs: ['RP'], label: 'Move' }, { glyphs: ['R2'], label: 'Release to finish' }] };
+    if (st.sel) return { prompts: [{ glyphs: ['A'], label: 'Highlight' }, { glyphs: ['B'], label: 'Cancel' }] };
+    if (st.removeArm) return { title: 'Remove this highlight?', prompts: [{ glyphs: ['A'], label: 'Remove' }, { glyphs: ['B'], label: 'Keep' }] };
+    if (!cursorOn() || !canHighlight()) return null;
+    if (st.hover) return { prompts: [{ glyphs: ['A'], label: 'Remove highlight' }] };
+    return { prompts: [{ glyphs: ['R2'], label: 'Hold to highlight' }] };
+  }
+
+  /** Jump to a page and, for a highlight, scroll it into view. */
+  async function jumpToMark(page: number, y?: number): Promise<void> {
+    await gotoPage(page, 'top', 0);
+    if (y === undefined) return;
+    const L = currentLayout();
+    if (!L) return;
+    const part = st.parts?.find((q) => q.page === page);
+    const sy = L.oy + y * (part ? part.scale : 1) * L.ds;
+    setView({ ...st.v, scrollY: st.v.scrollY + sy - VP.h * 0.3 });
+  }
+
   // ── Input ───────────────────────────────────────────────────────────────
 
   useInput(
@@ -1119,6 +1379,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           if (e.action === 'back') nav.pop();
           return;
         }
+        if (highlightAction(e.action)) return;
         switch (e.action) {
           // Right to left (manga), ←, L1 and L4 go forward: the buttons follow the page.
           case 'page_next':
@@ -1157,8 +1418,14 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
             return leave();
         }
       },
+      triggerSelect: () => status.kind === 'ready' && overlay === null && !hud && canHighlight() && cursorOn(),
       onFrame: (a, dt, now) => {
         if (status.kind !== 'ready' || !st.size) return;
+        if (a.select !== st.selectHeld) {
+          st.selectHeld = a.select;
+          if (a.select) void startSelection();
+          else endSelection();
+        }
         let changed = false;
         let zoomed = false;
         if (st.tween) {
@@ -1212,6 +1479,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const onPointerMove = (e: React.PointerEvent) => {
     const p = toStage(e.clientX, e.clientY);
     st.pointer = { ...p, at: performance.now() };
+    // The right trackpad (a mouse in Steam Input) drives the highlight cursor; touch doesn't.
+    if (e.pointerType === 'mouse' && !st.drag && status.kind === 'ready' && overlay === null) cursorMoved(p);
     if (st.drag && st.drag.id === e.pointerId) {
       const dx = p.x - st.drag.x;
       const dy = p.y - st.drag.y;
@@ -1260,10 +1529,19 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
             >
               <canvas ref={baseRef} style={{ position: 'absolute', display: 'block' }} />
               <canvas ref={detailRef} style={{ position: 'absolute', display: 'none' }} />
+              <HighlightMarks ref={marksRef} marks={status.kind === 'ready' ? markBoxes() : []} size={st.size} theme={t} />
             </div>
           </div>
         </div>
       </div>
+
+      <CursorMark ref={cursorRef} />
+      {status.kind === 'ready' && overlay === null && !hud
+        ? (() => {
+            const hp = highlightPrompt();
+            return hp ? <FloatingPrompts {...hp} top={!!st.cursor && st.cursor.y > VP.h * 0.55} /> : null;
+          })()
+        : null}
 
       {showChrome ? (
         <>
@@ -1317,6 +1595,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           rtl={st.rtl}
           comic={st.comic}
           onRtl={setRtl}
+          marks={(bookmarks?.length ?? 0) + highlights.length}
+          onMarks={() => setOverlay('marks')}
           bookOnly={st.themeOverride !== undefined}
           onTheme={(th, bookOnly) => {
             if (bookOnly) st.themeOverride = th;
@@ -1364,6 +1644,16 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
             void gotoPage(p, 'top', 0);
           }}
           onClose={() => setOverlay('stagemap')}
+        />
+      ) : null}
+      {overlay === 'marks' ? (
+        <BookmarksOverlay
+          bookId={bookId}
+          onJump={(p, y) => {
+            setOverlay(null);
+            void jumpToMark(p, y);
+          }}
+          onClose={() => setOverlay('display')}
         />
       ) : null}
     </div>

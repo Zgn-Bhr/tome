@@ -40,6 +40,16 @@ export interface AnalogOutput {
   panX: number;
   /** Signed zoom drive, -1..1 (R2 − L2 after deadzone). */
   zoom: number;
+  /** R2 is held as the highlight selector (see `selectTrigger`); it doesn't zoom then. */
+  select: boolean;
+}
+
+export interface UpdateOptions {
+  /**
+   * The reader's cursor is showing: R2 selects text for highlighting instead
+   * of zooming in (owner's request). L2 still zooms out.
+   */
+  selectTrigger?: boolean;
 }
 
 export interface EngineOutput {
@@ -94,7 +104,14 @@ export class InputEngine {
    * source (keyboard). They count as fresh presses even if the engine never saw
    * them released, so quick double taps between two polls aren't lost.
    */
-  update(frame: PadFrame, now: number, context: InputContext, rotation: Rotation = 'none', forced: ReadonlySet<Button> = NO_BUTTONS): EngineOutput {
+  update(
+    frame: PadFrame,
+    now: number,
+    context: InputContext,
+    rotation: Rotation = 'none',
+    forced: ReadonlySet<Button> = NO_BUTTONS,
+    opts: UpdateOptions = {},
+  ): EngineOutput {
     const events: ActionEvent[] = [];
     const map = CONTEXT_MAPS[context];
     const pressed = new Set<Button>();
@@ -162,7 +179,9 @@ export class InputEngine {
     const both = (a: number, b: number, max: number) => (reader ? clampAbs(stickVelocity(a, max) + stickVelocity(b, max), max) : 0);
     const scroll = both(left.y, right.y, INPUT.scrollMaxPxPerSec);
     const panX = both(left.x, right.x, INPUT.panMaxPxPerSec);
-    const zoom = analogTriggers ? triggerValue(frame.r2) - triggerValue(frame.l2) : 0;
+    const selecting = analogTriggers && !!opts.selectTrigger;
+    const zoom = analogTriggers ? (selecting ? 0 : triggerValue(frame.r2)) - triggerValue(frame.l2) : 0;
+    const select = selecting && this.triggerDown.R2;
 
     const active =
       pressed.size > 0 ||
@@ -174,7 +193,7 @@ export class InputEngine {
       frame.l2 > INPUT.triggerDeadzone ||
       frame.r2 > INPUT.triggerDeadzone;
 
-    return { events, analog: { scroll, panX, zoom }, active };
+    return { events, analog: { scroll, panX, zoom, select }, active };
   }
 }
 

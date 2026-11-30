@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 import { Readable } from 'node:stream';
 import type { Bookmark, Collection, ReadingState, Session, Settings, Stage } from '../core/models';
+import type { Highlight } from '../core/highlights';
 import { IPC, SCHEME, type AppEnv, type Bootstrap, type BookMetaUpdate, type GameBatch, type PowerEvent } from '../shared/api';
 import { TomeDb } from './db';
 import { listDir, scanLibrary } from './library';
@@ -184,6 +185,7 @@ function registerIpc(): void {
       stages: db.stages(),
       readingStates: db.readingStates(),
       bookmarks: db.bookmarks(),
+      highlights: db.highlights(),
       stats: db.bookStats(),
       xpEvents: db.xpEvents(),
       pagesByDay: db.pagesByDay(),
@@ -233,6 +235,12 @@ function registerIpc(): void {
     db.addBookmark(b);
   });
   ipcMain.handle(IPC.removeBookmark, (_e, id: string) => db.removeBookmark(String(id)));
+  ipcMain.handle(IPC.addHighlight, (_e, h: Highlight) => {
+    assertId(h?.bookId);
+    if (typeof h.id !== 'string' || !Number.isInteger(h.page) || !Array.isArray(h.rects) || typeof h.text !== 'string') throw new Error('bad highlight');
+    db.addHighlight({ id: h.id.slice(0, 64), bookId: h.bookId, page: h.page, rects: h.rects.slice(0, 200), text: h.text.slice(0, 20_000), createdAt: Number(h.createdAt) || Date.now() });
+  });
+  ipcMain.handle(IPC.removeHighlight, (_e, id: unknown) => db.removeHighlight(String(id)));
   ipcMain.handle(IPC.saveSession, (_e, s: Session) => {
     assertId(s.bookId);
     db.saveSession(s);

@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Book, BookStats, Bookmark, Collection, ReadingState, Settings, Stage, TrophyUnlock, XpEvent } from '../core/models';
+import type { Highlight } from '../core/highlights';
 import { DEFAULT_SETTINGS } from '../core/settings';
 import { progressOf, type BookView } from '../core/library';
 import { ledgerFacts, type LedgerFacts } from '../core/gamification/engine';
@@ -16,6 +17,8 @@ export interface AppState {
   stages: Record<string, Stage[]>;
   states: Record<string, ReadingState>;
   bookmarks: Record<string, Bookmark[]>;
+  /** Per book, by page then creation time. */
+  highlights: Record<string, Highlight[]>;
   stats: Record<string, BookStats>;
   xpEvents: XpEvent[];
   pagesByDay: Map<string, number>;
@@ -42,6 +45,7 @@ let state: AppState = {
   stages: {},
   states: {},
   bookmarks: {},
+  highlights: {},
   stats: {},
   xpEvents: [],
   pagesByDay: new Map(),

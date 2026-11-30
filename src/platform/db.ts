@@ -8,6 +8,7 @@ import type { Box } from '../core/layout/box';
 import { readingDayKey } from '../core/time';
 import { gameManual, manualTitle, systemName } from '../core/manuals';
 import { isComicPath } from '../core/comics';
+import type { Highlight } from '../core/highlights';
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS books (
@@ -65,6 +66,14 @@ CREATE TABLE IF NOT EXISTS bookmarks (
   book_id TEXT NOT NULL,
   page INTEGER NOT NULL,
   scroll_y REAL NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS highlights (
+  id TEXT PRIMARY KEY,
+  book_id TEXT NOT NULL,
+  page INTEGER NOT NULL,
+  rects TEXT NOT NULL,
+  text TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -329,6 +338,31 @@ export class TomeDb {
 
   removeBookmark(id: string): void {
     this.db.prepare('DELETE FROM bookmarks WHERE id = ?').run(id);
+  }
+
+  highlights(): Highlight[] {
+    const out: Highlight[] = [];
+    for (const r of this.db.prepare('SELECT * FROM highlights ORDER BY book_id, page, created_at').all() as Row[]) {
+      let rects: Box[];
+      try {
+        rects = (JSON.parse(String(r.rects)) as Box[]).filter((b) => [b.x0, b.y0, b.x1, b.y1].every((n) => typeof n === 'number' && Number.isFinite(n)));
+      } catch {
+        continue;
+      }
+      if (!rects.length) continue;
+      out.push({ id: String(r.id), bookId: String(r.book_id), page: Number(r.page), rects, text: String(r.text), createdAt: Number(r.created_at) });
+    }
+    return out;
+  }
+
+  addHighlight(h: Highlight): void {
+    this.db
+      .prepare('INSERT OR REPLACE INTO highlights (id, book_id, page, rects, text, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(h.id, h.bookId, h.page, JSON.stringify(h.rects), h.text, h.createdAt);
+  }
+
+  removeHighlight(id: string): void {
+    this.db.prepare('DELETE FROM highlights WHERE id = ?').run(id);
   }
 
   saveSession(s: Session): void {

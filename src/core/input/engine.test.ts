@@ -99,6 +99,20 @@ describe('InputEngine', () => {
     expect(reader.analog.zoom).toBeCloseTo(1);
   });
 
+  it('makes R2 the highlight selector while the cursor shows, keeping L2 zoom', () => {
+    const eng = new InputEngine();
+    const sel = { selectTrigger: true };
+    const held = eng.update(frame([], { r2: 1 }), 0, 'reader', 'none', undefined, sel);
+    expect(held.analog.select).toBe(true);
+    expect(held.analog.zoom).toBe(0);
+    expect(held.events).toHaveLength(0);
+    expect(eng.update(frame([], { r2: 0 }), 16, 'reader', 'none', undefined, sel).analog.select).toBe(false);
+    expect(eng.update(frame([], { l2: 1 }), 32, 'reader', 'none', undefined, sel).analog.zoom).toBeCloseTo(-1);
+    // Without the cursor, R2 zooms as before and never selects.
+    const plain = new InputEngine().update(frame([], { r2: 1 }), 0, 'reader');
+    expect([plain.analog.select, plain.analog.zoom > 0.9]).toEqual([false, true]);
+  });
+
   it('applies trigger hysteresis', () => {
     const eng = new InputEngine();
     expect(eng.update(frame([], { l2: 0.6 }), 0, 'library').events).toHaveLength(1);

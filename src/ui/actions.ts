@@ -12,6 +12,7 @@ import { readingDayKey } from '../core/time';
 import { closePdf, coverFromCanvas, openPdf, readMetadata, readOutline, renderCover, type PDFDocumentProxy } from '../pdf/document';
 import { ComicRenderer, comicCoverCanvas } from '../comic/render';
 import { comicTitle, type ComicInfo } from '../core/comics';
+import type { Highlight } from '../core/highlights';
 import { api } from './api';
 import { groupBy, store } from './store';
 
@@ -26,6 +27,7 @@ export async function bootstrap(): Promise<void> {
     stages: groupBy(b.stages, (s) => s.bookId),
     states: Object.fromEntries(b.readingStates.map((s) => [s.bookId, s])),
     bookmarks: groupBy(b.bookmarks, (x) => x.bookId),
+    highlights: groupBy(b.highlights, (x) => x.bookId),
     stats: Object.fromEntries(b.stats.map((s) => [s.bookId, s])),
     xpEvents: b.xpEvents,
     pagesByDay: new Map(b.pagesByDay),
@@ -260,6 +262,18 @@ export async function toggleBookmark(bookId: string, page: number, scrollY: numb
   store.set((s) => ({ bookmarks: { ...s.bookmarks, [bookId]: [...list, b].sort((x, y) => x.page - y.page) } }));
   await api.addBookmark(b);
   return true;
+}
+
+const byPage = (a: Highlight, b: Highlight) => a.page - b.page || a.createdAt - b.createdAt;
+
+export async function addHighlight(h: Highlight): Promise<void> {
+  store.set((s) => ({ highlights: { ...s.highlights, [h.bookId]: [...(s.highlights[h.bookId] ?? []), h].sort(byPage) } }));
+  await api.addHighlight(h);
+}
+
+export async function removeHighlight(bookId: string, id: string): Promise<void> {
+  store.set((s) => ({ highlights: { ...s.highlights, [bookId]: (s.highlights[bookId] ?? []).filter((h) => h.id !== id) } }));
+  await api.removeHighlight(id);
 }
 
 export async function removeBookmark(bookId: string, id: string): Promise<void> {

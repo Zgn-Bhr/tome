@@ -50,6 +50,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
   const state = useApp((s) => s.states[bookId]);
   const stats = useApp((s) => s.stats[bookId]);
   const bookmarks = useApp((s) => s.bookmarks[bookId]);
+  const highlightCount = useApp((s) => s.highlights[bookId]?.length ?? 0);
   const game = useGame();
   const bookGame = useBookGame(bookId);
   const pace = usePace(bookId);
@@ -144,7 +145,9 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
               [stats ? formatDuration(stats.activeMs) : '0 m', 'time read'],
               [left, 'left at your pace'],
               [String(stats?.sessions ?? 0), 'sessions'],
-              [String(bookmarks?.length ?? 0), 'bookmarks'],
+              highlightCount
+                ? [`${bookmarks?.length ?? 0} · ${highlightCount}`, 'bookmarks · highlights']
+                : [String(bookmarks?.length ?? 0), 'bookmarks'],
             ].map(([v, l]) => (
               <div key={l} style={{ padding: 14, borderRadius: 14, background: C.surface1, border: `1px solid ${C.line2}` }}>
                 <StatTile value={v!} label={l!} />
@@ -183,7 +186,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
           { glyphs: ['Dpad'], label: 'Choose stage' },
           { glyphs: ['A'], label: 'Jump here' },
           { glyphs: ['Y'], label: 'Go to page' },
-          { glyphs: ['X'], label: 'Bookmarks' },
+          { glyphs: ['X'], label: highlightCount ? 'Bookmarks & highlights' : 'Bookmarks' },
           { glyphs: ['B'], label: 'Back' },
         ]}
       />

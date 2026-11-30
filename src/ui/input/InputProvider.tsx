@@ -13,6 +13,8 @@ export interface InputHandler {
   onAction: (e: ActionEvent) => void;
   /** Called every frame with analog values while this handler is on top. */
   onFrame?: (analog: AnalogOutput, dtSec: number, now: number) => void;
+  /** Reader: R2 selects text for highlighting right now (the cursor is showing). */
+  triggerSelect?: () => boolean;
   /**
    * Text-input mode: while this handler is on top, typed characters (from a
    * keyboard or Steam's own) arrive here instead of acting as buttons.
@@ -189,7 +191,9 @@ export function InputProvider({ children }: { children: ReactNode }) {
       const kb: PadFrame = { ...EMPTY_FRAME, buttons: kbButtons, l2: held.has('L2') ? 1 : 0, r2: held.has('R2') ? 1 : 0 };
       const frame = mergeFrames(gp ? padFrame(gp) : EMPTY_FRAME, kb);
       const top = stack.current[stack.current.length - 1];
-      const out = engine.update(frame, now, top?.handler.current.context ?? 'library', rotation.current, forced);
+      const out = engine.update(frame, now, top?.handler.current.context ?? 'library', rotation.current, forced, {
+        selectTrigger: top?.handler.current.triggerSelect?.() ?? false,
+      });
       if (out.active) lastInput.current = now;
       for (const ev of out.events) {
         const h = stack.current[stack.current.length - 1];

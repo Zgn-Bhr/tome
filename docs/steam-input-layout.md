@@ -12,7 +12,7 @@ Standard gamepad input has no back grips or trackpads, so Tome listens for **key
 | **L4** | Keyboard **Page Up** | Previous page |
 | **R5** | Keyboard **]** | Next stage |
 | **L5** | Keyboard **[** | Previous stage |
-| **Right trackpad** | Mouse (*As Joystick Mouse* / *Mouse*) | Pointer: dragging pans, and clicking will follow links (M5) |
+| **Right trackpad** | Mouse (*As Joystick Mouse* / *Mouse*) | Pointer: dragging pans, and clicking will follow links (M5). Touching it in a PDF shows the highlight cursor; while it shows, **R2** selects text instead of zooming |
 | **Left trackpad** | **Scroll Wheel** | Scrolls the page (with momentum from Steam) |
 
 In tate (portrait) mode the prompts advertise the grips on the lower side: Tate-L shows **L4 next · L5 back**, Tate-R shows **R4 · R5** (tate arrives in M5).

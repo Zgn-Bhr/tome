@@ -1,7 +1,7 @@
 {
   "name": "tome",
   "productName": "Tome",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Tome Reader: a controller-first PDF and comic reader for Steam Deck Game Mode",
   "private": true,
   "license": "Apache-2.0",
