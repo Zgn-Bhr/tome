@@ -45,8 +45,9 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
         aria-label="Theme"
         style={{
           position: 'absolute',
-          left: 40,
-          right: 40,
+          // 1200 wide as on the Deck, centred on a wider screen.
+          left: 'max(40px, calc(50% - 600px))',
+          right: 'max(40px, calc(50% - 600px))',
           top: 40,
           bottom: 40,
           padding: '26px 28px 0',

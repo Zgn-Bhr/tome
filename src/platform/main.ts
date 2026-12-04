@@ -268,9 +268,11 @@ function registerIpc(): void {
 
 function createWindow(): void {
   const fullscreen = wantsFullscreen();
+  // TOME_WINDOW_SIZE=1600x900 (development): try a docked screen's shape on a desktop.
+  const [ww, wh] = (process.env.TOME_WINDOW_SIZE ?? '').split('x').map(Number);
   win = new BrowserWindow({
-    width: 1280,
-    height: 800,
+    width: ww || 1280,
+    height: wh || 800,
     useContentSize: true,
     minWidth: 640,
     minHeight: 400,

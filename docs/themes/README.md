@@ -7,7 +7,7 @@ THEMES.md          ← the spec: architecture, variant recipes, per-theme notes,
 themes.json        ← all values (colours, fonts, shapes, effects, Japanese labels) — source of truth
 images/            ← 2× renders (2560×1600) of each theme sheet; right half = Home in that theme
   00-default-home.png
-  01-nice-city.png
+  01-ocean-drive.png
   02-phosphor-green.png
   02-phosphor-amber.png
   03-neon-noir.png

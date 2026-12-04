@@ -3,7 +3,7 @@ import { COLOR_ROLES, THEME_IDS, resolveTheme, themeVars } from './index';
 
 describe('themes', () => {
   it('lists the eight themes and resolves each one fully', () => {
-    expect(THEME_IDS).toEqual(['default', 'nice-city', 'phosphor', 'neon-noir', 'true-black', 'clay', 'dark-clay', 'super-16']);
+    expect(THEME_IDS).toEqual(['default', 'ocean-drive', 'phosphor', 'neon-noir', 'true-black', 'clay', 'dark-clay', 'super-16']);
     for (const id of THEME_IDS) {
       const t = resolveTheme(id);
       const vars = themeVars(t);
@@ -51,5 +51,22 @@ describe('themes', () => {
     expect(v['--focus-width']).toBe('2px');
     const d = themeVars(resolveTheme('default'));
     expect([d['--font-label'], d['--font-heading'], d['--focus-width'], d['--panel-shadow']]).toEqual(["'Chakra Petch', sans-serif", "'Chakra Petch', sans-serif", '3px', 'none']);
+  });
+});
+
+describe('theme fonts', () => {
+  it('has every Super 16 Japanese label in the one DotGothic16 file the app bundles', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('node_modules/@fontsource/dotgothic16/400.css', 'utf8');
+    const block = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1]!).find((b) => b.includes('dotgothic16-119-400-normal.woff2'))!;
+    const ranges = /unicode-range:\s*([^;]+);/.exec(block)![1]!.split(',').map((r) => {
+      const [a, b] = r.trim().replace('U+', '').split('-');
+      return [parseInt(a!, 16), parseInt(b ?? a!, 16)] as const;
+    });
+    const labels = resolveTheme('super-16').extra.labelsJa as Record<string, string>;
+    for (const ch of new Set([...Object.values(labels).join('')])) {
+      const cp = ch.codePointAt(0)!;
+      expect(ranges.some(([lo, hi]) => cp >= lo && cp <= hi), `${ch} U+${cp.toString(16)}`).toBe(true);
+    }
   });
 });

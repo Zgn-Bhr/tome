@@ -41,13 +41,14 @@ export function Cover({
     opacity: book.available ? 1 : 0.4,
   };
   return (
-    <div className={`focusable${lift ? ' lift' : ''}${focused ? ' is-focused' : ''} ${className}`} style={style}>
+    <div className={`focusable cover${lift ? ' lift' : ''}${focused ? ' is-focused' : ''} ${className}`} style={style}>
       <div style={{ position: 'absolute', inset: 0, borderRadius: radius, overflow: 'hidden' }}>
         {book.thumbAt && book.thumbAt > 0 ? (
           <img
             src={thumbUrl(book.id, book.thumbAt)}
             alt=""
             draggable={false}
+            className={book.kind === 'comic' ? 'cover-img cover-art' : 'cover-img'}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         ) : (

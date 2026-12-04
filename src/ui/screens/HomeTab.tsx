@@ -12,13 +12,15 @@ import { useNav } from '../nav';
 import { useApp, useBookGame, useBookViews } from '../store';
 import { useGame } from '../game';
 import { C, chakra, heading } from '../tokens';
+import { useStageSize } from '../components/Scaler';
+import { shelfCovers } from '../../core/layout/wide';
 import { Button, PromptBar, type Prompt } from '../components/Glyph';
 import { Bar, Eyebrow, Hex, Ring, SegmentedProgress, WeekDots, stageSegments } from '../components/Game';
 import { Cover } from '../components/Cover';
+import { HeroArt, Ja } from '../components/ThemeArt';
+import { useTheme } from '../theme';
 import { CalendarCheck, Check, Flame, Trophy } from '../components/Icons';
 import type { TabProps } from './LibraryScreen';
-
-const SHELF = 7;
 
 export function HomeTab({ cycleTab, goTab }: TabProps) {
   const views = useBookViews();
@@ -30,18 +32,21 @@ export function HomeTab({ cycleTab, goTab }: TabProps) {
   const hero: BookView | undefined = continuing ?? startCandidate(views) ?? sortViews(views, 'last_read')[0];
   // A cleared book can still be the hero when nothing else is in progress or unread.
   const mode: HeroMode = continuing ? 'continue' : hero?.cleared ? 'again' : 'start';
-  const shelf = useMemo(() => recentlyAdded(views, SHELF), [views]);
+  // 7 covers on the Deck; more on a wider screen.
+  const shelfN = shelfCovers(useStageSize().w);
+  const shelf = useMemo(() => recentlyAdded(views, shelfN), [views, shelfN]);
 
   const graph = useMemo(() => {
     const covers = shelf.map((v) => `c:${v.book.id}`);
     let g: FocusGraph = mergeGraphs(hero ? { hero: { right: 'quest' } } : {}, { quest: { down: 'trophy', ...(hero ? { left: 'hero' } : {}) } }, { trophy: { up: 'quest', ...(hero ? { left: 'hero' } : {}) } }, rowGraph(covers));
     if (covers.length) {
       if (hero) g = link(g, 'hero', 'down', covers[0]!);
-      g = link(g, 'trophy', 'down', covers[Math.min(5, covers.length - 1)]!);
+      // The trophy card sits above the second-to-last cover slot.
+      g = link(g, 'trophy', 'down', covers[Math.min(shelfN - 2, covers.length - 1)]!);
       for (const c of covers) g = link(g, c, 'up', hero ? 'hero' : 'quest');
     }
     return g;
-  }, [shelf, hero]);
+  }, [shelf, hero, shelfN]);
 
   const { focused, setFocused, navigate } = useFocus('home', graph, hero ? 'hero' : 'quest');
   const focusedBook = focused === 'hero' ? hero?.book.id : focused.startsWith('c:') ? focused.slice(2) : undefined;
@@ -116,6 +121,7 @@ export function HomeTab({ cycleTab, goTab }: TabProps) {
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <h2 className="label" style={{ margin: 0, font: heading(600, 18), letterSpacing: '0.08em' }}>
               Recently added
+              <Ja k="new" size={13} style={{ marginLeft: 10 }} />
             </h2>
             <span style={{ fontSize: 13, color: C.textDim }}>
               {shelf.length} of {views.length} · <span style={{ color: C.textMuted }}>R2</span> all books
@@ -154,15 +160,21 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
           `${bookmarks?.length ?? 0} bookmark${bookmarks?.length === 1 ? '' : 's'}`,
         ]
       : [book.pageCount ? `${book.pageCount} pages` : null, `added ${relativeDay(book.addedAt, Date.now())}`];
+  const heroArt = useTheme().effects.some((e) => e.type === 'retroSun' || e.type === 'palmSilhouette' || e.type === 'hudBrackets');
   return (
     <section
       aria-label="Continue reading"
-      className={`focusable${focused ? ' is-focused' : ''}`}
-      style={{ flex: 1, minWidth: 0, display: 'flex', gap: 28, padding: 22, borderRadius: 20, background: C.surface1, border: `1px solid ${C.line3}` }}
+      className={`focusable panel hero${focused ? ' is-focused' : ''}`}
+      // Positioned only when the theme draws art in it: a positioned hero would paint over Home's glow.
+      style={{ position: heroArt ? 'relative' : undefined, flex: 1, minWidth: 0, display: 'flex', gap: 28, padding: 22, borderRadius: 20, background: C.surface1, border: `1px solid ${C.line3}` }}
     >
+      <HeroArt />
       <Cover book={book} width={180} height={254} lift={false} />
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <Eyebrow color={mode === 'again' ? C.goldText : C.cyan}>{mode === 'continue' ? 'Continue reading' : mode === 'again' ? 'Cleared · read again' : 'Start reading'}</Eyebrow>
+      <div className="hero-text" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <Eyebrow hero color={mode === 'again' ? C.goldText : C.cyan}>
+          {mode === 'continue' ? 'Continue reading' : mode === 'again' ? 'Cleared · read again' : 'Start reading'}
+          <Ja k="continue" style={{ marginLeft: 10 }} />
+        </Eyebrow>
         <h1 className="clamp2" style={{ margin: '10px 0 0', font: heading(600, 32, 1.1), color: C.textPrimary }}>
           {book.title}
         </h1>
@@ -214,7 +226,7 @@ function QuestCard({ focused }: { focused: boolean }) {
   return (
     <section
       aria-label="Daily quest"
-      className={`focusable${focused ? ' is-focused' : ''}`}
+      className={`focusable card${focused ? ' is-focused' : ''}`}
       style={{ flex: 1, borderRadius: 18, background: C.surface1, border: `1px solid ${C.line2}`, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
@@ -222,6 +234,7 @@ function QuestCard({ focused }: { focused: boolean }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
           <Eyebrow color={C.goldText} size={12}>
             Daily quest
+            <Ja k="today" style={{ marginLeft: 8 }} />
           </Eyebrow>
           <span style={{ fontSize: 18, fontWeight: 600 }}>Read {g.dailyGoal} pages</span>
           <span style={{ fontSize: 13, color: C.textMuted }}>
@@ -248,7 +261,7 @@ function TrophyCard({ focused }: { focused: boolean }) {
   return (
     <section
       aria-label="Next trophy"
-      className={`focusable${focused ? ' is-focused' : ''}`}
+      className={`focusable card${focused ? ' is-focused' : ''}`}
       style={{ flex: 1, borderRadius: 18, background: C.surface1, border: `1px solid ${C.line2}`, padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>

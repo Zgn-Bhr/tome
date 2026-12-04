@@ -17,6 +17,7 @@ export function Dialog({ title, children, prompts, width = 520 }: { title: strin
       <div
         role="dialog"
         aria-label={title}
+        className="panel"
         style={{
           position: 'absolute',
           left: '50%',

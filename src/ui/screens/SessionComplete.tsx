@@ -91,6 +91,7 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: scrim(0.86) }} />
       <section
         aria-label="Session summary"
+        className="panel"
         style={{
           position: 'absolute',
           left: 160,

@@ -149,3 +149,323 @@ body.pointer-hidden * {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ── Theme variants (docs/themes/THEMES.md §2) ──────────────────────────────
+   Keyed on the theme's axes (data-panel, data-focus, data-glyphs, data-motion,
+   data-effects) set by ui/theme.ts, never on a theme id. The default theme
+   (rounded panels, ring focus) is untouched by everything below. */
+
+/* Hero eyebrow: a script face in some themes (fontRoles.heroEyebrow). */
+.hero-eyebrow {
+  font-size: var(--hero-eyebrow-size) !important;
+  text-transform: var(--hero-eyebrow-case) !important;
+}
+
+/* Corner radii follow the theme in themes that set their own (§2.1). */
+:root:not([data-theme='default']) .panel {
+  border-radius: var(--radius-panel) !important;
+}
+:root:not([data-theme='default']) .card {
+  border-radius: var(--radius-card) !important;
+}
+:root:not([data-theme='default']) .btn {
+  border-radius: var(--radius-button) !important;
+}
+:root:not([data-theme='default']) .cover,
+:root:not([data-theme='default']) .cover > div:first-child {
+  border-radius: var(--radius-cover) !important;
+}
+:root:not([data-theme='default']) :is(.panel, .card):not(.is-focused) {
+  box-shadow: var(--panel-shadow);
+}
+
+/* Terminal panels (Phosphor): square, a muted hairline and two corner ticks. */
+:root[data-panel='terminal'] :is(.panel, .card) {
+  border-radius: 0 !important;
+  border: 1px solid var(--color-textMuted) !important;
+}
+:root[data-panel='terminal'] :is(.panel, .card):not([style*='position: absolute']) {
+  position: relative;
+}
+:root[data-panel='terminal'] :is(.panel, .card)::before,
+:root[data-panel='terminal'] :is(.panel, .card)::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+}
+:root[data-panel='terminal'] :is(.panel, .card)::before {
+  top: -1px;
+  left: -1px;
+  border-top: 3px solid var(--color-text);
+  border-left: 3px solid var(--color-text);
+}
+:root[data-panel='terminal'] :is(.panel, .card)::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 3px solid var(--color-text);
+  border-bottom: 3px solid var(--color-text);
+}
+
+/* Chamfered panels (Neon Noir): the fill and hairline are drawn by two clipped
+   layers behind the content, so focus glows and children aren't clipped. */
+:root[data-panel='chamfer'] :is(.panel, .card) {
+  --cut: 14px;
+  border-radius: 0 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  isolation: isolate;
+}
+:root[data-panel='chamfer'] :is(.panel, .card):not([style*='position: absolute']) {
+  position: relative;
+}
+:root[data-panel='chamfer'] :is(.panel, .card)::before,
+:root[data-panel='chamfer'] :is(.panel, .card)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+:root[data-panel='chamfer'] :is(.panel, .card)::before {
+  inset: -1px;
+  background: var(--color-lineStrong);
+}
+:root[data-panel='chamfer'] :is(.panel, .card)::after {
+  inset: 0;
+  background: var(--color-surface);
+}
+:root[data-panel='chamfer'] .btn {
+  border-radius: 0 !important;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+:root[data-panel='chamfer'] .btn-secondary {
+  background: transparent !important;
+  border: 1.5px solid var(--color-focus) !important;
+  color: var(--color-focus) !important;
+}
+
+/* Pixel frames (Super 16): no rounding, a notched 4 px frame. */
+:root[data-panel='pixel'] :is(.panel, .card) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 -4px 0 var(--color-lineStrong),
+    0 4px 0 var(--color-lineStrong),
+    -4px 0 0 var(--color-lineStrong),
+    4px 0 0 var(--color-lineStrong) !important;
+}
+:root[data-panel='pixel'] .btn {
+  border: 0 !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28) !important;
+}
+:root[data-panel='pixel'] .btn-secondary {
+  background: var(--color-surfaceRaised) !important;
+}
+
+/* Terminal buttons (Phosphor): square, the primary inverse, the secondary an outline. */
+:root[data-panel='terminal'] .btn {
+  border-radius: 0 !important;
+}
+:root[data-panel='terminal'] .btn-secondary {
+  background: transparent !important;
+  border: 1px solid var(--color-textSecondary) !important;
+}
+
+/* Ocean Drive: a gradient primary button and a glowing outlined secondary. */
+:root[data-glyphs='outline'][data-focus='neonDouble'] .btn-primary {
+  background: var(--gradient-primaryButton, var(--color-reward)) !important;
+}
+:root[data-glyphs='outline'][data-focus='neonDouble'] .btn-secondary {
+  background: transparent !important;
+  border: 2px solid var(--color-focus) !important;
+  color: var(--color-focus) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-focus) 45%, transparent);
+}
+
+/* Focus styles (§2.2). */
+:root[data-focus='neonDouble'] .focusable.is-focused {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 5px var(--color-bg),
+    0 0 0 7px var(--color-reward),
+    0 0 24px 6px color-mix(in srgb, var(--color-focus) 45%, transparent);
+}
+:root[data-focus='chamferBracket'] .focusable.is-focused {
+  outline-color: transparent;
+  box-shadow:
+    0 0 0 2px var(--color-focus),
+    0 0 22px color-mix(in srgb, var(--color-focus) 50%, transparent);
+}
+:root[data-focus='chamferBracket'] .focusable.cover.is-focused::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--color-focus), var(--color-focus)) top left / 12px 2px,
+    linear-gradient(var(--color-focus), var(--color-focus)) top left / 2px 12px,
+    linear-gradient(var(--color-focus), var(--color-focus)) bottom right / 12px 2px,
+    linear-gradient(var(--color-focus), var(--color-focus)) bottom right / 2px 12px;
+  background-repeat: no-repeat;
+}
+:root[data-focus='inverse'] .focusable.is-focused:not(.cover, .panel, .card) {
+  outline-color: transparent;
+  background: var(--color-focus) !important;
+  box-shadow: 0 0 18px var(--color-focusHalo);
+}
+:root[data-focus='inverse'] .focusable.is-focused:not(.cover, .panel, .card),
+:root[data-focus='inverse'] .focusable.is-focused:not(.cover, .panel, .card) * {
+  color: var(--color-onFocus) !important;
+}
+/* Whole panels would be a slab of light in inverse video: they take a bright frame instead. */
+:root[data-focus='inverse'] .focusable.is-focused:is(.panel, .card) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 18px var(--color-focusHalo);
+}
+/* The active tab is inverse video too, on its label. */
+:root[data-focus='inverse'] .tab-active {
+  box-shadow: none !important;
+}
+:root[data-focus='inverse'] .tab-active > .label {
+  background: var(--color-focus);
+  color: var(--color-onFocus);
+  padding: 3px 6px;
+  box-shadow: 0 0 12px var(--color-focusHalo);
+}
+:root[data-focus='inverse'] .focusable.cover.is-focused {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 18px var(--color-focusHalo);
+}
+:root[data-focus='pixelNotch'] .focusable.is-focused {
+  outline-color: transparent;
+  box-shadow:
+    0 -4px 0 var(--color-focus),
+    0 4px 0 var(--color-focus),
+    -4px 0 0 var(--color-focus),
+    4px 0 0 var(--color-focus) !important;
+}
+:root[data-focus='pixelNotch'] .focusable.is-focused:not([style*='position: absolute']) {
+  position: relative;
+}
+:root[data-focus='pixelNotch'] .focusable.cover.is-focused::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  border: 8px solid transparent;
+  border-top-color: var(--color-focus);
+  transform: translateX(-50%);
+  animation: cursor-bob 1s steps(1) infinite;
+  pointer-events: none;
+}
+@keyframes cursor-bob {
+  50% {
+    translate: 0 2px;
+  }
+}
+/* Covers lift on focus except where a cursor or inverse video shows it. */
+:root:is([data-focus='inverse'], [data-focus='pixelNotch']) .focusable.lift.is-focused {
+  transform: none;
+}
+
+/* Casing (§2.6). */
+:root[data-casing='uppercase-all'] #root {
+  text-transform: uppercase;
+}
+:root[data-casing^='uppercase-display'] .btn .label {
+  text-transform: none;
+  letter-spacing: normal !important;
+}
+
+/* Text effects on the wordmark (§1.4): neon glow, RGB split, bloom. */
+:root:not([data-effects='off']) .wordmark {
+  text-shadow: var(--wordmark-shadow, none);
+}
+
+/* Neon Noir's hairline grid behind the screens. */
+:root[data-grid]:not([data-effects='off']) .screen {
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px) !important;
+  background-size: var(--grid-size) var(--grid-size) !important;
+}
+/* Room for the hero art (Ocean Drive's sun) next to the hero's text. */
+.hero-text {
+  padding-right: var(--hero-art-space, 0px);
+}
+/* Hero cards with their own gradient (Ocean Drive). */
+:root:not([data-theme='default']) .hero {
+  background-image: var(--gradient-heroCard, none);
+}
+
+/* Phosphor's duotone covers (SVG filters the effects layer defines). Pages
+   turn into phosphor ink on the dark screen, as in the reader; comic art keeps
+   its light and dark the right way round. */
+:root[data-duotone] .cover-img {
+  filter: url(#tome-duotone-ink);
+}
+:root[data-duotone] .cover-img.cover-art {
+  filter: url(#tome-duotone);
+}
+
+/* Press Start 2P runs wide: pixel themes set eyebrows smaller and tighter. */
+:root[data-panel='pixel'] {
+  --eyebrow-scale: 0.85;
+  --eyebrow-track: 0.3;
+}
+
+/* Super 16's chrome: dark grey header and prompt bar with light text, the four-colour stripe. */
+:root[data-chrome] header.burnin,
+:root[data-chrome] footer.burnin {
+  --c-textPrimary: var(--chrome-text);
+  --c-textSecondary: var(--chrome-text);
+  --c-textMuted: var(--chrome-muted);
+  --c-textDim: var(--chrome-muted);
+  color: var(--chrome-text);
+  background-color: var(--chrome-bg) !important;
+  border-color: transparent !important;
+}
+:root[data-chrome] header.burnin {
+  background-image: var(--chrome-stripe);
+  background-size: 100% 4px;
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+
+/* Motion presets (§2.7). */
+:root[data-motion='stepped'] .focusable {
+  transition-timing-function: steps(3);
+}
+:root[data-motion='neon']:not([data-effects='off']):not([data-effects='reduced']) .focusable.is-focused {
+  animation: neon-flicker 120ms linear 1;
+}
+@keyframes neon-flicker {
+  0%,
+  40% {
+    opacity: 0.6;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+:root[data-motion='glitch']:not([data-effects='off']):not([data-effects='reduced']) .toast {
+  animation: glitch-in 120ms steps(2) 1 !important;
+}
+@keyframes glitch-in {
+  0% {
+    translate: -6px 0;
+    text-shadow: -3px 0 #ff2a6d, 3px 0 #05d9e8;
+  }
+  50% {
+    translate: 4px 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}

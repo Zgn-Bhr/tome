@@ -101,6 +101,12 @@ Return to Game Mode. Tome is under **Library → Non-Steam**.
 - **Highlights** (PDFs with text): click **L3** (the left stick) and a cursor appears in the middle of the screen; move it with the **right stick** (or the right trackpad). If your right trackpad is set to **As Mouse**, just touching it shows the cursor too. Point at where the text starts, **hold R2**, move to the end and let go, then press **A** to highlight (**B** cancels). **L3** or **B** hides the cursor. Point at a highlight and press **A** to remove it. **☰ (Menu) → Display → Bookmarks & highlights** (or **X** on Book details) lists them; **A** jumps there. R2 zooms again once the cursor hides (4 s after the trackpad was last touched). Highlights are kept in Tome's database, not in the PDF.
 - Tome detects Game Mode (gamescope) and goes fullscreen (verify on device which environment variables gamescope sets). It's also forced fullscreen with the `--fullscreen` launch option.
 
+## Docked: a TV or monitor
+
+Tome scales to any screen and uses all of it. On a 16:9 TV or a 21:9 monitor the menus spread out instead of showing bars: shelves and the Library grid get more covers per row, and the stage map more stages per row. The **reader fills the whole screen**: a 16:9 TV shows more of the page, and text set to fit the width comes out bigger. The page is drawn at the screen's real resolution, so it stays sharp.
+
+For that, Steam has to give Tome the TV's resolution. In Game Mode, Steam may run a non-Steam shortcut at the Deck's 1280×800 and stretch the picture, which looks soft on a big screen. If it does, open **Tome Reader → ⚙ → Properties** and set the game resolution to **Native** (verify on device: older SteamOS versions didn't offer this for non-Steam shortcuts, and the setting's name and place have moved between versions). Restart Tome after changing it.
+
 ## 5. Controls
 
 The D-pad, sticks, face buttons, shoulders and triggers work out of the box through Steam Input's virtual gamepad. The **back grips (L4/L5/R4/R5) and the trackpads** need bindings in the Steam Input layout: see [steam-input-layout.md](steam-input-layout.md).
@@ -120,4 +126,5 @@ The D-pad, sticks, face buttons, shoulders and triggers work out of the box thro
 | Update says "Can't write next to the AppImage" | The folder holding the AppImage must be writable; move it to `~/Applications` (or reinstall with the command above). |
 | After **Restart now**, Tome doesn't come back | Start it again from the Library; the new version is already installed. |
 | No artwork on the Steam shortcut | Start Tome once, then restart Steam (switch to Desktop Mode and back). If it's still missing, run `~/Applications/Tome.AppImage --steam-art` in Konsole: it says what it found. Delete `~/.local/share/tome/steam-art.json` first if you cleared the art earlier and want it back. |
+| Docked, the picture looks soft or stretched | Set Tome's game resolution to **Native** (Properties), then restart it: see *Docked: a TV or monitor*. |
 | Wrong position after suspend | Report it with the page you were on. Position is saved on every page change, every 10 s and on suspend. |

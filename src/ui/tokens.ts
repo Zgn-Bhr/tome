@@ -31,6 +31,7 @@ export const PAGE_THEMES = {
   black: { bg: '#000000', label: 'Black' },
   ivory: { bg: '#FAF9F5', label: 'Ivory' },
   warmNight: { bg: '#1F1E1D', label: 'Warm night' },
+  phosphor: { bg: '#04140A', label: 'Phosphor' },
 } as const;
 
 /** Display and UI fonts follow the theme; Literata (reading) and mono stay. */

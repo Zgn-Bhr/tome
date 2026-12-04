@@ -1,7 +1,8 @@
 // Game-layer components: hex badges, ring, week dots, level block, streak,
 // segmented progress and stat tiles (§10.4).
 
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import type { Theme } from '../../core/themes';
 import type { Stage } from '../../core/models';
 import type { WeekDotState } from '../../core/gamification/streak';
 import type { LevelInfo } from '../../core/gamification/levels';
@@ -138,16 +139,40 @@ export function SegmentedProgress({ segments, height = 10, gap = 4, radius = 3 }
   return (
     <div aria-hidden="true" style={{ display: 'flex', gap }}>
       {segments.map((s, i) => (
-        <Segment key={i} s={s} height={height} radius={radius} />
+        <Segment key={i} s={s} height={height} radius={radius} index={i} />
       ))}
     </div>
   );
 }
 
-export function Segment({ s, height, radius, flex = 1 }: { s: SegmentState; height: number; radius: number; flex?: number }) {
+/** Ocean Drive's sunset ramp (docs/themes §2.3): cleared stages step through it. */
+export function rampColors(t: Theme): string[] {
+  const a = t.accents;
+  return [a.sun ?? '#FFD34E', '#FFB146', a.sunset ?? '#FF8A3D', '#FF6A72', t.colors.reward ?? '#FF4FA8', a.violet ?? '#9B3BD6'];
+}
+
+export function Segment({ s, height, radius, flex = 1, index = 0 }: { s: SegmentState; height: number; radius: number; flex?: number; index?: number }) {
+  const theme = useTheme();
+  const style = theme.shape.progressStyle;
   // segmentOutline (True Black, docs/themes §2.3): stages still ahead are outlines, not fills.
-  const outline = useTheme().shape.progressStyle === 'segmentOutline' && (s.kind === 'future' || s.kind === 'current');
-  const bg = s.kind === 'cleared' ? C.gold : s.kind === 'final' ? C.goldBorder : outline ? 'transparent' : C.track;
+  const outline = style === 'segmentOutline' && (s.kind === 'future' || s.kind === 'current');
+  let bg = s.kind === 'cleared' ? C.gold : s.kind === 'final' ? C.goldBorder : outline ? 'transparent' : C.track;
+  let extra: CSSProperties = outline ? { boxShadow: `inset 0 0 0 1px ${C.futureOutline}` } : {};
+  if (style === 'segmentRamp' && s.kind === 'cleared') {
+    const ramp = rampColors(theme);
+    bg = ramp[index % ramp.length]!;
+  } else if (style === 'block') {
+    // Phosphor: squares; cleared filled, current a 2 px outline in text, future a 1 px dim outline.
+    extra = { borderRadius: 0 };
+    if (s.kind === 'current') extra.boxShadow = `inset 0 0 0 2px ${C.textPrimary}`;
+    if (s.kind === 'future') extra.boxShadow = `inset 0 0 0 1px ${C.textDim}`;
+    if (s.kind !== 'cleared') bg = 'transparent';
+  } else if (style === 'skew') {
+    extra = { borderRadius: 0, transform: 'skewX(-30deg)' };
+  } else if (style === 'pixel') {
+    // Super 16: square-cornered, 8 px, a 2 px darker base.
+    extra = { borderRadius: 0, height: Math.min(height, 8), boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.15)' };
+  }
   return (
     <div
       style={{
@@ -157,7 +182,7 @@ export function Segment({ s, height, radius, flex = 1 }: { s: SegmentState; heig
         borderRadius: radius,
         background: bg,
         overflow: 'hidden',
-        ...(outline ? { boxShadow: `inset 0 0 0 1px ${C.futureOutline}` } : {}),
+        ...extra,
       }}
     >
       {s.kind === 'current' ? <div style={{ width: `${Math.round(s.fraction * 100)}%`, height: '100%', background: C.cyan }} /> : null}
@@ -194,9 +219,30 @@ export function StatTile({ value, label, large = false }: { value: string; label
   );
 }
 
-export function Eyebrow({ children, color = C.cyan, size = 13, spacing = '0.16em' }: { children: ReactNode; color?: string; size?: number; spacing?: string }) {
+export function Eyebrow({
+  children,
+  color = C.cyan,
+  size = 13,
+  spacing = '0.16em',
+  hero = false,
+}: {
+  children: ReactNode;
+  color?: string;
+  size?: number;
+  spacing?: string;
+  /** The Home hero's eyebrow: some themes set it in a script face (fontRoles.heroEyebrow). */
+  hero?: boolean;
+}) {
   return (
-    <span className="label" style={{ font: chakra(600, size), letterSpacing: spacing, color }}>
+    // Wide pixel faces (Super 16) set eyebrows a little smaller and tighter: --eyebrow-scale, --eyebrow-track.
+    <span
+      className={hero ? 'label hero-eyebrow' : 'label'}
+      style={{
+        font: `600 calc(${size}px * var(--eyebrow-scale, 1))/1 var(--font-${hero ? 'heroEyebrow' : 'eyebrow'})`,
+        letterSpacing: `calc(${spacing} * var(--eyebrow-track, 1))`,
+        color,
+      }}
+    >
       {children}
     </span>
   );

@@ -21,6 +21,8 @@ import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookGame, useBookViews } from '../store';
 import { C, FONT, cap, chakra, glow, heading } from '../tokens';
+import { useStageSize } from '../components/Scaler';
+import { libraryCols } from '../../core/layout/wide';
 import { Button, Glyph, PromptBar } from '../components/Glyph';
 import { Bar, Eyebrow, SegmentedProgress, StatTile, stageSegments } from '../components/Game';
 import { Cover } from '../components/Cover';
@@ -28,7 +30,6 @@ import { TwoColumn } from '../components/Icons';
 import { Dialog, MenuList } from '../components/Overlay';
 import type { TabProps } from './LibraryScreen';
 
-const COLS = 5;
 const ROW_PITCH = 200 + 8 + 16 + 8 + 4 + 26; // cover + gap + title + gap + bar + row gap
 const GRID_VIEW_H = 800 - 76 - 60 - 24 - 36 - 22;
 
@@ -55,7 +56,8 @@ export function LibraryTab({ cycleTab, goTab, openSort }: TabProps & { openSort:
   }, [filters, filter]);
   const shown = useMemo(() => sortViews(views.filter((v) => matchesFilter(v, filter)), sort), [views, filter, sort]);
   const ids = useMemo(() => shown.map((v) => v.book.id), [shown]);
-  const graph = useMemo(() => gridGraph(ids, COLS), [ids]);
+  const cols = libraryCols(useStageSize().w);
+  const graph = useMemo(() => gridGraph(ids, cols), [ids, cols]);
   const { focused, setFocused, navigate } = useFocus(`library:${filter}`, graph, ids[0]);
   const focusedView = shown.find((v) => v.book.id === focused);
 
@@ -100,9 +102,9 @@ export function LibraryTab({ cycleTab, goTab, openSort }: TabProps & { openSort:
   );
 
   // Keep the focused row plus one row of look-ahead visible (§6.6).
-  const row = Math.max(0, ids.indexOf(focused)) / COLS;
+  const row = Math.max(0, ids.indexOf(focused)) / cols;
   const focusRow = Math.floor(row);
-  const rows = Math.ceil(ids.length / COLS);
+  const rows = Math.ceil(ids.length / cols);
   const offset = useRef(0);
   const wantBottom = (Math.min(rows - 1, focusRow + 1) + 1) * ROW_PITCH - 26;
   let next = offset.current;
@@ -140,7 +142,7 @@ export function LibraryTab({ cycleTab, goTab, openSort }: TabProps & { openSort:
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
                   columnGap: 22,
                   rowGap: 26,
                   transform: `translateY(${-offset.current}px)`,
@@ -219,6 +221,7 @@ function SelectedPanel({ v }: { v: BookView }) {
   return (
     <aside
       aria-label="Selected book"
+      className="panel"
       style={{ position: 'relative', width: 340, flex: 'none', marginBottom: 24, borderRadius: 20, background: C.surface1, border: `1px solid ${C.line3}`, padding: 24, display: 'flex', flexDirection: 'column' }}
     >
       <Eyebrow size={12}>

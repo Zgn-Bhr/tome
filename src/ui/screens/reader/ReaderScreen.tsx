@@ -37,7 +37,7 @@ import { useNav } from '../../nav';
 import { store, useApp, useBookGame } from '../../store';
 import { useGame } from '../../game';
 import { C, STAGE_H, STAGE_W, chakra, cssColor, heading, shade } from '../../tokens';
-import { useStageScale } from '../../components/Scaler';
+import { useStageScale, useStageSize } from '../../components/Scaler';
 import { useToast } from '../../components/Toast';
 import { PromptBar } from '../../components/Glyph';
 import { Spinner } from '../../components/Icons';
@@ -51,6 +51,11 @@ import { StageMapOverlay } from './StageMapOverlay';
 import { ReaderGame } from './readerGame';
 import type { SessionSummary } from '../SessionComplete';
 
+/**
+ * The reader's viewport in stage px: 1280×800 on the Deck; on a docked screen
+ * of another shape, the whole window (Scaler). One reader is open at a time,
+ * so it's module state, updated on each render.
+ */
 const VP: Size = { w: STAGE_W, h: STAGE_H };
 const SETTLE_MS = 160;
 const DETAIL_MS = 200;
@@ -161,6 +166,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const input = useInputApi();
   const toast = useToast();
   const stageScale = useStageScale();
+  const stage = useStageSize();
+  VP.w = stage.w;
+  VP.h = stage.h;
   const game = useGame();
   const book = useApp((s) => s.books[bookId]);
   const stages = useApp((s) => s.stages[bookId]) ?? EMPTY_STAGES;
@@ -1163,7 +1171,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     void ensureRender();
     rerender();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.gutters, settings.pageTheme, settings.defaultFit, settings.autoCrop, stageScale, book?.cropOdd, book?.cropEven, book?.isTwoColumn]);
+  }, [settings.gutters, settings.pageTheme, settings.defaultFit, settings.autoCrop, stageScale, stage, book?.cropOdd, book?.cropEven, book?.isTwoColumn]);
 
   // ── Highlights (owner's request) ─────────────────────────────────────────
   // Touch the right trackpad: a cursor appears and, while it shows, R2 selects
@@ -1591,7 +1599,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
       {showChrome ? (
         <>
-          <div aria-hidden="true" style={{ position: 'absolute', right: 46, top: 320, width: 4, height: 160, borderRadius: 2, background: C.readerTrack, overflow: 'hidden' }}>
+          <div aria-hidden="true" style={{ position: 'absolute', right: 46, top: (VP.h - 160) / 2, width: 4, height: 160, borderRadius: 2, background: C.readerTrack, overflow: 'hidden' }}>
             <div ref={thumbRef} style={{ width: 4, height: 70, borderRadius: 2, background: C.glyphOutline }} />
           </div>
           <span className="burnin" style={{ position: 'absolute', right: 28, bottom: 18, font: chakra(600, 14), letterSpacing: '0.06em', color: C.textDim }}>

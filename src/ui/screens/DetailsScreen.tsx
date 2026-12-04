@@ -14,6 +14,8 @@ import { useNav } from '../nav';
 import { useApp, useBookGame } from '../store';
 import { useGame } from '../game';
 import { C, chakra, heading } from '../tokens';
+import { useStageSize } from '../components/Scaler';
+import { detailsMapWidth } from '../../core/layout/wide';
 import { BreadcrumbHeader } from '../components/Header';
 import { Button, PromptBar } from '../components/Glyph';
 import { Bar, Eyebrow, Hex, StatTile } from '../components/Game';
@@ -60,7 +62,9 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
   const page = state?.page ?? 1;
   const current = opened ? stageForPage(stages, page) : undefined;
   const ids = useMemo(() => stages.map((s) => String(s.index)), [stages]);
-  const graph = useMemo(() => serpentineGraph(ids, geometry(stages.length).perRow), [ids, stages.length]);
+  // The map spreads over the width: more stages per row on a wider screen.
+  const mapW = detailsMapWidth(useStageSize().w);
+  const graph = useMemo(() => serpentineGraph(ids, geometry(stages.length, mapW).perRow), [ids, stages.length, mapW]);
   const { focused, setFocused, navigate } = useFocus(`details:${bookId}`, graph, String(current?.index ?? 0));
   const focusedStage = stages[Number(focused)] ?? stages[0];
 
@@ -115,7 +119,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
           : 'split evenly — no outline found';
 
   return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
+    <div className="screen" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
       <BreadcrumbHeader trail={['Home', book.title]} />
       <main style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', gap: 40, padding: '28px 40px 24px' }}>
         <aside aria-label="Book" style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -170,7 +174,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
             </h2>
             <span style={{ fontSize: 13, color: C.textDim }}>{stages.length ? `${stages.length} stages · ${sourceNote}` : 'Reading the outline…'}</span>
           </div>
-          {stages.length ? <StageMap stages={stages} currentIndex={current?.index ?? -1} cleared={bookGame.clearedStages} focusedIndex={Number(focused)} /> : <div style={{ height: 434 }} />}
+          {stages.length ? <StageMap stages={stages} currentIndex={current?.index ?? -1} cleared={bookGame.clearedStages} focusedIndex={Number(focused)} width={mapW} /> : <div style={{ height: 434 }} />}
           <div style={{ flex: 1 }} />
           {focusedStage ? (
             <StageCard

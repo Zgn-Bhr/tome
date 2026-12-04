@@ -7,7 +7,7 @@ This pack adds selectable UI themes to Tome. There are eight themes in total: th
 | # | Theme | id | Mode | Reference image |
 |---|---|---|---|---|
 | 0 | Night Library (current default) | `default` | dark | `images/00-default-home.png` |
-| 1 | Nice City — 80s Miami neon | `nice-city` | dark | `images/01-nice-city.png` |
+| 1 | Ocean Drive '86 — 80s Miami neon (working name "Nice City") | `ocean-drive` | dark | `images/01-ocean-drive.png` |
 | 2 | Phosphor — retro wrist terminal (Green / Amber) | `phosphor` | dark | `images/02-phosphor-*.png` |
 | 3 | Neon Noir — cyberpunk HUD | `neon-noir` | dark | `images/03-neon-noir.png` |
 | 4 | True Black — for OLED screens | `true-black` | dark | `images/04-true-black.png` |
@@ -52,7 +52,7 @@ Components never reference a colour directly. They read **roles** (`colorRoles` 
 ### 1.2 Theme provider
 
 1. A build step (`scripts/build-themes.ts`) reads `themes.json` and writes:
-   - `themes.css`, with one block per theme/variant: `:root[data-theme="nice-city"] { --color-bg: #160B2C; … }`, plus `--radius-*`, `--font-display`, `--font-ui`, `--font-data`, `--font-jp`;
+   - `themes.css`, with one block per theme/variant: `:root[data-theme="ocean-drive"] { --color-bg: #160B2C; … }`, plus `--radius-*`, `--font-display`, `--font-ui`, `--font-data`, `--font-jp`;
    - `themes.generated.ts`: typed theme objects with `shape`, `glyphs`, `effects`, `casing`, `motion` and `pageTheme`.
 2. `ThemeProvider` sets `data-theme` (and `data-variant` for Phosphor) on the root element, and exposes `useTheme()` for the variant axes in §2.
 3. Switching themes is instant: no reload, no layout change. Focus stays where it was.
@@ -128,7 +128,7 @@ All focus styles animate in over 120 ms (Reduced effects: a fade only). Covers a
 
 - **ring** (default, Clay, Dark Clay): `outline: 3px solid var(--color-focus); outline-offset: 3px` plus halo `0 0 0 8px var(--color-focusHalo)` when the halo isn't null. Clay and Dark Clay use 2 px and no halo.
 - **ringNoHalo** (True Black): 2 px outline, offset 3, no glow. Large glows on OLED read as smear.
-- **neonDouble** (Nice City): `outline: 2px solid cyan; outline-offset: 2px; box-shadow: 0 0 0 5px var(--color-bg), 0 0 0 7px var(--color-reward), 0 0 24px 6px rgba(52,230,240,.45)`. That gives a cyan tube, a gap, then a pink tube. It flickers once on arrival (two frames at 60 % within 120 ms; not with Reduced effects).
+- **neonDouble** (Ocean Drive): `outline: 2px solid cyan; outline-offset: 2px; box-shadow: 0 0 0 5px var(--color-bg), 0 0 0 7px var(--color-reward), 0 0 24px 6px rgba(52,230,240,.45)`. That gives a cyan tube, a gap, then a pink tube. It flickers once on arrival (two frames at 60 % within 120 ms; not with Reduced effects).
 - **inverse** (Phosphor): the focused element swaps to `background: var(--color-focus); color: var(--color-onFocus)` with bloom `0 0 18px var(--color-focusHalo)`, plus an outer 2 px outline offset 3 for covers. Tabs, buttons and list rows all use inverse video.
 - **chamferBracket** (Neon Noir): `box-shadow: 0 0 0 2px cyan, 0 0 22px rgba(5,217,232,.5)`, corner brackets outside the item, and a 2 px cyan scan line sweeping the focused cover once (600 ms).
 - **pixelNotch** (Super 16): the pixel frame from §2.1 in `--color-focus`, plus an 8 px triangle cursor centred above the item. The cursor bobs 2 px every 500 ms (stepped).
@@ -136,7 +136,7 @@ All focus styles animate in over 120 ms (Reduced effects: a fade only). Covers a
 ### 2.3 Progress (segmented stage bars, scrubber, plain bars)
 
 - **segment:** as spec §10.4.
-- **segmentRamp** (Nice City): cleared segments step through the sunset ramp (`#FFD34E → #FFB146 → #FF8A3D → #FF6A72 → #FF4FA8 …`). Continuous bars use `gradients.sunsetRamp`.
+- **segmentRamp** (Ocean Drive): cleared segments step through the sunset ramp (`#FFD34E → #FFB146 → #FF8A3D → #FF6A72 → #FF4FA8 …`). Continuous bars use `gradients.sunsetRamp`.
 - **segmentOutline** (True Black): future segments are 1 px outlines, not fills.
 - **block** (Phosphor): squares, cleared = filled, current = 2 px outline in `text`, future = 1 px outline in `textDim`.
 - **skew** (Neon Noir): segments `transform: skewX(-30deg)`, 4 px gap.
@@ -147,7 +147,7 @@ All focus styles animate in over 120 ms (Reduced effects: a fade only). Covers a
 | Style | Cleared | Current | Future | Final |
 |---|---|---|---|---|
 | default | gold circle + check | cyan ring | outlined circle | outlined hex + trophy |
-| Nice City | circle in its ramp colour + check, pink glow | cyan ring with glow | `lineStrong` outline | **retro sun** (striped gradient disc) |
+| Ocean Drive | circle in its ramp colour + check, pink glow | cyan ring with glow | `lineStrong` outline | **retro sun** (striped gradient disc) |
 | Phosphor | filled square | 3 px outlined square + bloom | 1 px dim square | double-bordered square with `*` |
 | Neon Noir | magenta diamond | cyan outlined diamond + glow | line-colour diamond | double diamond |
 | True Black | as default | as default, no halo | outline only | as default |
@@ -159,7 +159,7 @@ Connectors follow the same colours: cleared solid, future dotted or dashed.
 ### 2.5 Button glyphs
 
 - **filled** (default): spec §10.4.
-- **outline** (Nice City, True Black): transparent fill with a `glyphBorder` outline (2 px in Nice City with glow, 1 px in True Black) and a `glyphText` letter.
+- **outline** (Ocean Drive, True Black): transparent fill with a `glyphBorder` outline (2 px in Ocean Drive with glow, 1 px in True Black) and a `glyphText` letter.
 - **brackets** (Phosphor): text glyphs such as `[A]`, `[L1]`, `[R2]`. The primary action is inverse (`[A] RESUME` on a bright fill).
 - **chamfer** (Neon Noir): chamfered squares (8 px) with a 1.5 px cyan border. Shoulders and triggers are `skewX(-12deg)` blocks with a 2 px cyan underline.
 - **filled-bordered** (Clay, Dark Clay): `glyphBg` circle with a 1 px `glyphBorder`.
@@ -191,7 +191,7 @@ All presets keep the spec §10.5 durations unless stated, and all collapse to �
 
 All values are in `themes.json`. These notes are what the JSON can't say.
 
-### 3.1 Nice City
+### 3.1 Ocean Drive '86 (was Nice City)
 - Monoton is a display face only (≥20 px, uppercase, never for body). Yellowtail is for eyebrows only, ≥18 px.
 - The retro sun and palm sit inside the Home hero card, behind the text column, top-right and bottom-right. Keep the title clear of the sun (title ≤20 px in the hero, or move the sun).
 - Primary buttons use `gradients.primaryButton`, with `onReward` text.
@@ -230,7 +230,7 @@ All values are in `themes.json`. These notes are what the JSON can't say.
 ## 4. Accessibility
 
 - Every text colour listed in `themes.json` was checked against its background at ≥4.5:1. A few of the closer pairs:
-  - Nice City `textDim` on `surface`: 6.6:1
+  - Ocean Drive `textDim` on `surface`: 6.6:1
   - Neon Noir `textDim` on `surface`: 5.7:1
   - Phosphor `textDim` on `surface`: 5.7:1 (green), 6.3:1 (amber)
   - True Black `textDim` on `bg`: 5.1:1
@@ -248,7 +248,7 @@ All values are in `themes.json`. These notes are what the JSON can't say.
 The themes take their mood from games, an era and a brand. They must not copy them.
 
 - **No logos, characters, mascots or a game's own menu structure** in any theme: no game logos or title lettering, no mascot illustrations, no game-specific tab names, no Claude/Anthropic marks.
-- **Theme names:** "Phosphor", "Neon Noir", "True Black", "Clay", "Dark Clay" and "Super 16" are generic. **"Nice City" is the owner's working name.** A one-letter change from a game's name still points directly at that game, so treat it as private-use only. **Ask the owner before any public release** whether to rename it (e.g. "Ocean Drive '86"). Keep display names in one place (`themes.json`), so renaming touches nothing else.
+- **Theme names:** "Phosphor", "Neon Noir", "True Black", "Clay", "Dark Clay" and "Super 16" are generic. The owner's working name "Nice City" pointed at a game, so the theme ships as **"Ocean Drive '86"** (id `ocean-drive`), the name suggested here; the owner chose it on 4 Dec 2026. Display names live in one place (`themes.json`).
 - Fonts are open-licence; ship their licence files.
 
 ---
@@ -258,7 +258,7 @@ The themes take their mood from games, an era and a brand. They must not copy th
 1. **Theme infrastructure:** build script → `themes.css` + types; `ThemeProvider`; roles wired through every existing component; Appearance settings with live switching. Ship with **default** only and confirm nothing changed visually.
 2. **Token-only themes:** True Black (+ burn-in protection), Clay, Dark Clay (+ sentence casing, `rewardText`).
 3. **Neon Noir:** chamfer panels, skew progress, diamond nodes, chamfer glyphs, grid, RGB split, hazard warnings.
-4. **Nice City:** ramp progress, neon double focus, outline glyphs, hero sun and palm, text glow.
+4. **Ocean Drive '86:** ramp progress, neon double focus, outline glyphs, hero sun and palm, text glow.
 5. **Phosphor:** inverse focus, bracket glyphs, block progress, scanlines and vignette, duotone covers and page, Green/Amber variant.
 6. **Super 16:** pixel frames and focus cursor, per-letter glyph colours, coins and star, ridges and stripe, Japanese labels (+ font subsetting).
 7. **Page themes:** `black`, `ivory`, `warmNight`, `phosphor`.
@@ -276,7 +276,7 @@ The themes take their mood from games, an era and a brand. They must not copy th
 
 | # | Question | Default used |
 |---|---|---|
-| 1 | Rename "Nice City" before a public release? | Keep it; flag it at release time |
+| 1 | Rename "Nice City" before a public release? | Renamed to Ocean Drive '86 (owner, 4 Dec 2026) |
 | 2 | Super 16: colour glyphs by letter or by physical position? | By letter |
 | 3 | Phosphor: use the phosphor duotone page by default, or Paper? | Phosphor duotone, with a per-book override |
 | 4 | Offer True Black automatically on the OLED model? | Suggest once on first run |

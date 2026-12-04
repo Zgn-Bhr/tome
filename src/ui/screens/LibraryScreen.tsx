@@ -27,10 +27,12 @@ export function LibraryScreen({ route }: { route: Extract<Route, { name: 'librar
   // The theme's "radialGlow" effect at the top of Home (themes.json effects).
   const theme = useTheme();
   const effects = useApp((s) => s.settings.appearance.effects);
-  const homeGlow =
-    effects === 'off' ? undefined : (theme.effects.find((e) => e.type === 'radialGlow' && String(e.where ?? '').startsWith('home'))?.color as string | undefined);
+  const glowAt = (where: string) =>
+    effects === 'off' ? undefined : (theme.effects.find((e) => e.type === 'radialGlow' && String(e.where ?? '').startsWith(where))?.color as string | undefined);
+  const homeGlow = glowAt('home');
+  const cornerGlow = glowAt('bottom left');
   return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
+    <div className="screen" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
       {route.tab === 'home' && homeGlow ? (
         <div
           aria-hidden="true"
@@ -41,6 +43,21 @@ export function LibraryScreen({ route }: { route: Extract<Route, { name: 'librar
             right: 0,
             height: 420,
             background: `radial-gradient(ellipse 55% 100% at 28% 0%, ${homeGlow}, ${clear(homeGlow)} 70%)`,
+            pointerEvents: 'none',
+            opacity: effects === 'reduced' ? 0.5 : 1,
+          }}
+        />
+      ) : null}
+      {route.tab === 'home' && cornerGlow ? (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: 0,
+            bottom: 0,
+            width: 760,
+            height: 520,
+            background: `radial-gradient(ellipse at 0% 100%, ${cornerGlow}, ${clear(cornerGlow)} 70%)`,
             pointerEvents: 'none',
             opacity: effects === 'reduced' ? 0.5 : 1,
           }}

@@ -3,7 +3,8 @@
 //
 // Two methods: "multiply" tints a light page (paper, sepia, ivory); "invert"
 // flips luminance and maps black → page colour, white → ink colour (night,
-// black, warm night). Dim darkens without inverting.
+// black, warm night, phosphor). Dim darkens without inverting. Phosphor's
+// colours follow its Green / Amber variant (setPhosphorPage).
 
 import type { PageTheme } from '../core/models';
 
@@ -12,6 +13,7 @@ const INVERT: Partial<Record<PageTheme, { lo: string; span: string }>> = {
   night: { lo: '#171A22', span: '#C1B8A2' }, // → #D8D2C4
   black: { lo: '#000000', span: '#D8D2C4' }, // True Black: a pure black page
   warmNight: { lo: '#1F1E1D', span: '#C9C8BF' }, // Dark Clay: warm greys → #E8E6DC
+  phosphor: { lo: '#04140A', span: '#58EB85' }, // Phosphor Green: → #5CFF8F (setPhosphorPage)
 };
 /** Multiplying themes: the page colour. */
 const TINT: Partial<Record<PageTheme, string>> = { paper: '#F4EEE1', sepia: '#E9D9BC', ivory: '#FAF9F5', dim: '#FFEFD9' };
@@ -73,4 +75,14 @@ export const THEME_BG: Record<PageTheme, string> = {
   black: '#000000',
   ivory: '#FAF9F5',
   warmNight: '#1F1E1D',
+  phosphor: '#04140A',
 };
+
+/** Phosphor's duotone page: the theme background, and its phosphor colour as ink. */
+export function setPhosphorPage(bg: string, ink: string): void {
+  const ch = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const lo = ch(bg);
+  const span = ch(ink).map((v, i) => Math.max(0, v - lo[i]!));
+  INVERT.phosphor = { lo: bg, span: `#${span.map((v) => v.toString(16).padStart(2, '0')).join('')}` };
+  THEME_BG.phosphor = bg;
+}

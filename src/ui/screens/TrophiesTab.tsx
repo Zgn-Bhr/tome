@@ -12,13 +12,14 @@ import { useNav } from '../nav';
 import { useApp, useBookViews, useLedgerFacts } from '../store';
 import { useGame } from '../game';
 import { C, chakra, glow, heading } from '../tokens';
+import { useStageSize } from '../components/Scaler';
+import { trophyCols } from '../../core/layout/wide';
 import { PromptBar } from '../components/Glyph';
 import { Bar, Eyebrow, Hex } from '../components/Game';
 import { Dialog } from '../components/Overlay';
 import { TrophyGlyph } from '../components/TrophyGlyph';
 import type { TabProps } from './LibraryScreen';
 
-const COLS = 4;
 const CARD_H = 104;
 const ROW_GAP = 16;
 const HEADER_H = 24 + 14;
@@ -42,6 +43,7 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
   const game = useGame();
   const facts = useLedgerFacts();
   const views = useBookViews();
+  const cols = trophyCols(useStageSize().w);
   const unlocks = useApp((s) => s.trophies);
   const counted = useApp((s) => s.counted);
   const stages = useApp((s) => s.stages);
@@ -100,10 +102,10 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
 
   const rows = useMemo(() => {
     const out: Item[][] = [];
-    for (let i = 0; i < global.length; i += COLS) out.push(global.slice(i, i + COLS));
+    for (let i = 0; i < global.length; i += cols) out.push(global.slice(i, i + cols));
     for (const b of books) out.push(b.items);
     return out;
-  }, [global, books]);
+  }, [global, books, cols]);
   const graph = useMemo(() => rowsGraph(rows.map((r) => r.map((it) => it.id))), [rows]);
   const { focused, navigate } = useFocus('trophies', graph, rows[0]?.[0]?.id);
   const all = useMemo(() => rows.flat(), [rows]);
@@ -150,7 +152,7 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
 
   // Keep the focused row in view, with some context above it.
   const rowIdx = rows.findIndex((r) => r.some((it) => it.id === focused));
-  const globalRows = Math.ceil(global.length / COLS);
+  const globalRows = Math.ceil(global.length / cols);
   const rowTop = (i: number) =>
     HEADER_H + (i < globalRows ? i * (CARD_H + ROW_GAP) : globalRows * (CARD_H + ROW_GAP) + SECTION_GAP + HEADER_H + (i - globalRows) * (CARD_H + ROW_GAP));
   const totalH = rowTop(rows.length) + 40;
@@ -162,7 +164,7 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
       <main style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden', padding: '28px 40px 0' }}>
         <div style={{ transform: `translateY(${-offset}px)`, transition: 'transform 180ms ease-out' }}>
           <SectionHeader title="Global" note={`${globalUnlocked} / ${global.length} unlocked`} />
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gap: ROW_GAP }}>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: ROW_GAP }}>
             {global.map((it) => (
               <Card key={it.id} it={it} focused={it.id === focused} />
             ))}
@@ -218,7 +220,7 @@ function Card({ it, focused }: { it: Item; focused: boolean }) {
   const done = !!it.unlockedAt;
   return (
     <div
-      className={`focusable${focused ? ' is-focused' : ''}`}
+      className={`focusable card${focused ? ' is-focused' : ''}`}
       style={{
         height: CARD_H,
         display: 'flex',

@@ -105,7 +105,7 @@ export function FolderPicker({ firstRun = false, onClose }: { firstRun?: boolean
     <div style={{ position: 'absolute', inset: 0, zIndex: firstRun ? 0 : 60, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
       <header style={{ height: 76, flex: 'none', display: 'flex', alignItems: 'center', gap: 12, padding: '0 40px', borderBottom: `1px solid ${C.line1}` }}>
         <BookLogo />
-        <span className="label" style={{ font: heading(700, 22), letterSpacing: '0.18em' }}>
+        <span className="label wordmark" style={{ font: '700 22px/1 var(--font-wordmark)', letterSpacing: '0.18em' }}>
           Tome
         </span>
       </header>

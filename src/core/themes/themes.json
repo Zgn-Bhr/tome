@@ -25,14 +25,46 @@
     "glyphBorder": "Button glyph outline"
   },
   "pageThemes": {
-    "paper":     { "page": "#F4EEE1", "ink": "multiply", "method": "multiply rendered page with page colour" },
-    "sepia":     { "page": "#E9D9BC", "ink": "multiply", "method": "multiply rendered page with page colour" },
-    "night":     { "page": "#171A22", "ink": "#D8D2C4", "method": "invert + hue-rotate(180deg), then map black→page, white→ink" },
-    "dim":       { "page": null, "ink": null, "method": "brightness 0.6 with a slight warm tint, no inversion (safe for figures)" },
-    "black":     { "page": "#000000", "ink": "#D8D2C4", "method": "as night, with a pure black page (True Black)" },
-    "ivory":     { "page": "#FAF9F5", "ink": "multiply", "method": "multiply with ivory (Clay)" },
-    "warmNight": { "page": "#1F1E1D", "ink": "#E8E6DC", "method": "as night, warm greys (Dark Clay)" },
-    "phosphor":  { "page": "theme.bg", "ink": "theme.text", "method": "duotone: luminance 0→ink, 1→page, i.e. dark text becomes bright phosphor on a dark page" }
+    "paper": {
+      "page": "#F4EEE1",
+      "ink": "multiply",
+      "method": "multiply rendered page with page colour"
+    },
+    "sepia": {
+      "page": "#E9D9BC",
+      "ink": "multiply",
+      "method": "multiply rendered page with page colour"
+    },
+    "night": {
+      "page": "#171A22",
+      "ink": "#D8D2C4",
+      "method": "invert + hue-rotate(180deg), then map black→page, white→ink"
+    },
+    "dim": {
+      "page": null,
+      "ink": null,
+      "method": "brightness 0.6 with a slight warm tint, no inversion (safe for figures)"
+    },
+    "black": {
+      "page": "#000000",
+      "ink": "#D8D2C4",
+      "method": "as night, with a pure black page (True Black)"
+    },
+    "ivory": {
+      "page": "#FAF9F5",
+      "ink": "multiply",
+      "method": "multiply with ivory (Clay)"
+    },
+    "warmNight": {
+      "page": "#1F1E1D",
+      "ink": "#E8E6DC",
+      "method": "as night, warm greys (Dark Clay)"
+    },
+    "phosphor": {
+      "page": "theme.bg",
+      "ink": "theme.text",
+      "method": "duotone: luminance 0→ink, 1→page, i.e. dark text becomes bright phosphor on a dark page"
+    }
   },
   "themes": [
     {
@@ -42,42 +74,116 @@
       "reference": "images/00-default-home.png",
       "source": "source/Main.dc.html",
       "colors": {
-        "bg": "#0D1120", "bgReader": "#07090F", "bgFooter": "#0A0E1A",
-        "surface": "#161C31", "surfaceRaised": "#181E34",
-        "line": "#232B4A", "lineStrong": "#2A3356", "track": "#262E4E",
-        "text": "#EEF1F8", "textSecondary": "#C5CBE0", "textMuted": "#A6AECB", "textDim": "#8890AD",
-        "reward": "#F5B947", "onReward": "#1A1405", "rewardText": "#F5B947",
-        "focus": "#58C7E6", "onFocus": "#0D1120", "focusHalo": "rgba(88,199,230,0.16)",
-        "glyphBg": "#2B3354", "glyphText": "#F2F4FA", "glyphBorder": "transparent"
+        "bg": "#0D1120",
+        "bgReader": "#07090F",
+        "bgFooter": "#0A0E1A",
+        "surface": "#161C31",
+        "surfaceRaised": "#181E34",
+        "line": "#232B4A",
+        "lineStrong": "#2A3356",
+        "track": "#262E4E",
+        "text": "#EEF1F8",
+        "textSecondary": "#C5CBE0",
+        "textMuted": "#A6AECB",
+        "textDim": "#8890AD",
+        "reward": "#F5B947",
+        "onReward": "#1A1405",
+        "rewardText": "#F5B947",
+        "focus": "#58C7E6",
+        "onFocus": "#0D1120",
+        "focusHalo": "rgba(88,199,230,0.16)",
+        "glyphBg": "#2B3354",
+        "glyphText": "#F2F4FA",
+        "glyphBorder": "transparent"
       },
       "fonts": {
-        "display": { "family": "Chakra Petch", "weights": [500, 600, 700], "npm": "@fontsource/chakra-petch", "use": "headings, numbers, tabs, uppercase eyebrows (.08–.16em tracking)" },
-        "ui": { "family": "Inter", "weights": [400, 500, 600, 700], "npm": "@fontsource/inter" }
+        "display": {
+          "family": "Chakra Petch",
+          "weights": [
+            500,
+            600,
+            700
+          ],
+          "npm": "@fontsource/chakra-petch",
+          "use": "headings, numbers, tabs, uppercase eyebrows (.08–.16em tracking)"
+        },
+        "ui": {
+          "family": "Inter",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ],
+          "npm": "@fontsource/inter"
+        }
       },
-      "shape": { "radius": { "screen": 0, "panel": 20, "card": 18, "tile": 14, "cover": 10, "chip": 18, "button": 23 }, "panelStyle": "rounded", "focusStyle": "ring", "progressStyle": "segment", "nodeStyle": "circle", "finalNode": "hex" },
-      "glyphs": { "style": "filled" },
-      "effects": [ { "type": "radialGlow", "where": "home top", "color": "rgba(88,199,230,0.09)" } ],
+      "shape": {
+        "radius": {
+          "screen": 0,
+          "panel": 20,
+          "card": 18,
+          "tile": 14,
+          "cover": 10,
+          "chip": 18,
+          "button": 23
+        },
+        "panelStyle": "rounded",
+        "focusStyle": "ring",
+        "progressStyle": "segment",
+        "nodeStyle": "circle",
+        "finalNode": "hex"
+      },
+      "glyphs": {
+        "style": "filled"
+      },
+      "effects": [
+        {
+          "type": "radialGlow",
+          "where": "home top",
+          "color": "rgba(88,199,230,0.09)"
+        }
+      ],
       "pageTheme": "paper",
       "casing": "uppercase-labels",
       "motion": "standard"
     },
     {
-      "id": "nice-city",
-      "name": "Nice City",
-      "nameNote": "Owner's working name. Rename before any public release (see THEMES.md, Naming).",
+      "id": "ocean-drive",
+      "name": "Ocean Drive '86",
       "mode": "dark",
-      "reference": "images/01-nice-city.png",
-      "source": "source/ThemeNiceCity.dc.html",
+      "reference": "images/01-ocean-drive.png",
+      "source": "source/ThemeOceanDrive.dc.html",
       "colors": {
-        "bg": "#160B2C", "bgReader": "#0E0720", "bgFooter": "#12082A",
-        "surface": "#23123F", "surfaceRaised": "#2E1852",
-        "line": "#2E1852", "lineStrong": "#46286F", "track": "#3A2160",
-        "text": "#FFF1FA", "textSecondary": "#D2BCE6", "textMuted": "#D2BCE6", "textDim": "#AE97CB",
-        "reward": "#FF4FA8", "onReward": "#1A0716", "rewardText": "#FF4FA8",
-        "focus": "#34E6F0", "onFocus": "#160B2C", "focusHalo": "rgba(52,230,240,0.45)",
-        "glyphBg": "transparent", "glyphText": "#34E6F0", "glyphBorder": "#34E6F0"
+        "bg": "#160B2C",
+        "bgReader": "#0E0720",
+        "bgFooter": "#12082A",
+        "surface": "#23123F",
+        "surfaceRaised": "#2E1852",
+        "line": "#2E1852",
+        "lineStrong": "#46286F",
+        "track": "#3A2160",
+        "text": "#FFF1FA",
+        "textSecondary": "#D2BCE6",
+        "textMuted": "#D2BCE6",
+        "textDim": "#AE97CB",
+        "reward": "#FF4FA8",
+        "onReward": "#1A0716",
+        "rewardText": "#FF4FA8",
+        "focus": "#34E6F0",
+        "onFocus": "#160B2C",
+        "focusHalo": "rgba(52,230,240,0.45)",
+        "glyphBg": "transparent",
+        "glyphText": "#34E6F0",
+        "glyphBorder": "#34E6F0"
       },
-      "accents": { "sunset": "#FF8A3D", "sun": "#FFD34E", "violet": "#9B3BD6", "palm": "#0B0518", "sunStripe": "#2A1549" },
+      "accents": {
+        "sunset": "#FF8A3D",
+        "sun": "#FFD34E",
+        "violet": "#9B3BD6",
+        "palm": "#0B0518",
+        "sunStripe": "#2A1549"
+      },
       "gradients": {
         "sunsetRamp": "linear-gradient(90deg,#FFD34E,#FF8A3D 35%,#FF4FA8 70%,#9B3BD6)",
         "primaryButton": "linear-gradient(90deg,#FF8A3D,#FF4FA8)",
@@ -85,17 +191,80 @@
         "levelBadge": "linear-gradient(135deg,#FFD34E,#FF4FA8)"
       },
       "fonts": {
-        "display": { "family": "Monoton", "weights": [400], "npm": "@fontsource/monoton", "use": "titles only, ≥20px, uppercase" },
-        "accent": { "family": "Yellowtail", "weights": [400], "npm": "@fontsource/yellowtail", "use": "eyebrows such as 'Continue reading', ≥18px" },
-        "ui": { "family": "Rubik", "weights": [400, 500, 600, 700], "npm": "@fontsource/rubik" }
+        "display": {
+          "family": "Monoton",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/monoton",
+          "use": "titles only, ≥20px, uppercase"
+        },
+        "accent": {
+          "family": "Yellowtail",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/yellowtail",
+          "use": "eyebrows such as 'Continue reading', ≥18px"
+        },
+        "ui": {
+          "family": "Rubik",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ],
+          "npm": "@fontsource/rubik"
+        }
       },
-      "shape": { "radius": { "screen": 14, "panel": 14, "card": 14, "tile": 10, "cover": 6, "chip": 16, "button": 16 }, "panelStyle": "rounded", "focusStyle": "neonDouble", "progressStyle": "segmentRamp", "nodeStyle": "circle", "finalNode": "sun" },
-      "glyphs": { "style": "outline", "glow": "0 0 10px rgba(52,230,240,0.45)" },
+      "fontRoles": {
+        "wordmark": "display",
+        "heading": "ui",
+        "label": "ui",
+        "eyebrow": "ui",
+        "heroEyebrow": "accent"
+      },
+      "shape": {
+        "radius": {
+          "screen": 14,
+          "panel": 14,
+          "card": 14,
+          "tile": 10,
+          "cover": 6,
+          "chip": 16,
+          "button": 16
+        },
+        "panelStyle": "rounded",
+        "focusStyle": "neonDouble",
+        "progressStyle": "segmentRamp",
+        "nodeStyle": "circle",
+        "finalNode": "sun"
+      },
+      "glyphs": {
+        "style": "outline",
+        "glow": "0 0 10px rgba(52,230,240,0.45)"
+      },
       "effects": [
-        { "type": "neonTextGlow", "where": "display text", "shadow": "0 0 4px #FF4FA8, 0 0 14px rgba(255,79,168,0.85), 0 0 34px rgba(255,79,168,0.5)" },
-        { "type": "retroSun", "where": "hero card, top right", "size": 96 },
-        { "type": "palmSilhouette", "where": "hero card, bottom right" },
-        { "type": "radialGlow", "where": "bottom left", "color": "rgba(255,79,168,0.22)" }
+        {
+          "type": "neonTextGlow",
+          "where": "display text",
+          "shadow": "0 0 4px #FF4FA8, 0 0 14px rgba(255,79,168,0.85), 0 0 34px rgba(255,79,168,0.5)"
+        },
+        {
+          "type": "retroSun",
+          "where": "hero card, top right",
+          "size": 96
+        },
+        {
+          "type": "palmSilhouette",
+          "where": "hero card, bottom right"
+        },
+        {
+          "type": "radialGlow",
+          "where": "bottom left",
+          "color": "rgba(255,79,168,0.22)"
+        }
       ],
       "pageTheme": "paper",
       "casing": "uppercase-labels",
@@ -111,41 +280,125 @@
         "green": {
           "reference": "images/02-phosphor-green.png",
           "colors": {
-            "bg": "#04140A", "bgReader": "#04140A", "bgFooter": "#04140A",
-            "surface": "#072012", "surfaceRaised": "#072012",
-            "line": "#0E3B1F", "lineStrong": "#36C46A", "track": "#0E3B1F",
-            "text": "#5CFF8F", "textSecondary": "#36C46A", "textMuted": "#36C46A", "textDim": "#2BAA5C",
-            "reward": "#5CFF8F", "onReward": "#04140A", "rewardText": "#5CFF8F",
-            "focus": "#5CFF8F", "onFocus": "#04140A", "focusHalo": "rgba(92,255,143,0.55)",
-            "glyphBg": "transparent", "glyphText": "#5CFF8F", "glyphBorder": "transparent"
+            "bg": "#04140A",
+            "bgReader": "#04140A",
+            "bgFooter": "#04140A",
+            "surface": "#072012",
+            "surfaceRaised": "#072012",
+            "line": "#0E3B1F",
+            "lineStrong": "#36C46A",
+            "track": "#0E3B1F",
+            "text": "#5CFF8F",
+            "textSecondary": "#36C46A",
+            "textMuted": "#36C46A",
+            "textDim": "#2BAA5C",
+            "reward": "#5CFF8F",
+            "onReward": "#04140A",
+            "rewardText": "#5CFF8F",
+            "focus": "#5CFF8F",
+            "onFocus": "#04140A",
+            "focusHalo": "rgba(92,255,143,0.55)",
+            "glyphBg": "transparent",
+            "glyphText": "#5CFF8F",
+            "glyphBorder": "transparent"
           }
         },
         "amber": {
           "reference": "images/02-phosphor-amber.png",
           "colors": {
-            "bg": "#140C02", "bgReader": "#140C02", "bgFooter": "#140C02",
-            "surface": "#1C1204", "surfaceRaised": "#1C1204",
-            "line": "#3D2808", "lineStrong": "#E0A030", "track": "#3D2808",
-            "text": "#FFC04D", "textSecondary": "#E0A030", "textMuted": "#E0A030", "textDim": "#C48C2C",
-            "reward": "#FFC04D", "onReward": "#140C02", "rewardText": "#FFC04D",
-            "focus": "#FFC04D", "onFocus": "#140C02", "focusHalo": "rgba(255,192,77,0.55)",
-            "glyphBg": "transparent", "glyphText": "#FFC04D", "glyphBorder": "transparent"
+            "bg": "#140C02",
+            "bgReader": "#140C02",
+            "bgFooter": "#140C02",
+            "surface": "#1C1204",
+            "surfaceRaised": "#1C1204",
+            "line": "#3D2808",
+            "lineStrong": "#E0A030",
+            "track": "#3D2808",
+            "text": "#FFC04D",
+            "textSecondary": "#E0A030",
+            "textMuted": "#E0A030",
+            "textDim": "#C48C2C",
+            "reward": "#FFC04D",
+            "onReward": "#140C02",
+            "rewardText": "#FFC04D",
+            "focus": "#FFC04D",
+            "onFocus": "#140C02",
+            "focusHalo": "rgba(255,192,77,0.55)",
+            "glyphBg": "transparent",
+            "glyphText": "#FFC04D",
+            "glyphBorder": "transparent"
           }
         }
       },
       "defaultVariant": "green",
       "fonts": {
-        "display": { "family": "VT323", "weights": [400], "npm": "@fontsource/vt323", "use": "titles and numbers, ≥20px" },
-        "ui": { "family": "Share Tech Mono", "weights": [400], "npm": "@fontsource/share-tech-mono", "use": "everything else, uppercase" }
+        "display": {
+          "family": "VT323",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/vt323",
+          "use": "titles and numbers, ≥20px"
+        },
+        "ui": {
+          "family": "Share Tech Mono",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/share-tech-mono",
+          "use": "everything else, uppercase"
+        }
       },
-      "shape": { "radius": { "screen": 22, "panel": 0, "card": 0, "tile": 0, "cover": 0, "chip": 0, "button": 0 }, "panelStyle": "terminal", "focusStyle": "inverse", "progressStyle": "block", "nodeStyle": "square", "finalNode": "doubleSquare" },
-      "glyphs": { "style": "brackets", "format": "[A]" },
+      "fontRoles": {
+        "wordmark": "display",
+        "heading": "display",
+        "label": "ui",
+        "eyebrow": "ui",
+        "heroEyebrow": "ui"
+      },
+      "shape": {
+        "radius": {
+          "screen": 22,
+          "panel": 0,
+          "card": 0,
+          "tile": 0,
+          "cover": 0,
+          "chip": 0,
+          "button": 0
+        },
+        "panelStyle": "terminal",
+        "focusStyle": "inverse",
+        "progressStyle": "block",
+        "nodeStyle": "square",
+        "finalNode": "doubleSquare"
+      },
+      "glyphs": {
+        "style": "brackets",
+        "format": "[A]"
+      },
       "effects": [
-        { "type": "scanlines", "where": "screen", "css": "repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 1px, transparent 1px 3px)" },
-        { "type": "crtVignette", "css": "inset 0 0 90px rgba(0,0,0,0.75)" },
-        { "type": "bloom", "where": "display text and focus fills", "shadow": "0 0 8px focusHalo" },
-        { "type": "blinkingCursor", "period": "1s steps(1)" },
-        { "type": "duotoneCovers", "map": "luminance 0→line, 1→text" }
+        {
+          "type": "scanlines",
+          "where": "screen",
+          "css": "repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 1px, transparent 1px 3px)"
+        },
+        {
+          "type": "crtVignette",
+          "css": "inset 0 0 90px rgba(0,0,0,0.75)"
+        },
+        {
+          "type": "bloom",
+          "where": "display text and focus fills",
+          "shadow": "0 0 8px focusHalo"
+        },
+        {
+          "type": "blinkingCursor",
+          "period": "1s steps(1)"
+        },
+        {
+          "type": "duotoneCovers",
+          "map": "luminance 0→line, 1→text"
+        }
       ],
       "pageTheme": "phosphor",
       "casing": "uppercase-all",
@@ -158,28 +411,109 @@
       "reference": "images/03-neon-noir.png",
       "source": "source/ThemeNeonNoir.dc.html",
       "colors": {
-        "bg": "#07070D", "bgReader": "#050509", "bgFooter": "#0A0A14",
-        "surface": "#0F1020", "surfaceRaised": "#161731",
-        "line": "#2A2C55", "lineStrong": "#2A2C55", "track": "#161731",
-        "text": "#E9F6FF", "textSecondary": "#9AB3C8", "textMuted": "#9AB3C8", "textDim": "#7890AA",
-        "reward": "#FF2A6D", "onReward": "#07070D", "rewardText": "#FF2A6D",
-        "focus": "#05D9E8", "onFocus": "#07070D", "focusHalo": "rgba(5,217,232,0.5)",
-        "glyphBg": "#0F1020", "glyphText": "#05D9E8", "glyphBorder": "#05D9E8"
+        "bg": "#07070D",
+        "bgReader": "#050509",
+        "bgFooter": "#0A0A14",
+        "surface": "#0F1020",
+        "surfaceRaised": "#161731",
+        "line": "#2A2C55",
+        "lineStrong": "#2A2C55",
+        "track": "#161731",
+        "text": "#E9F6FF",
+        "textSecondary": "#9AB3C8",
+        "textMuted": "#9AB3C8",
+        "textDim": "#7890AA",
+        "reward": "#FF2A6D",
+        "onReward": "#07070D",
+        "rewardText": "#FF2A6D",
+        "focus": "#05D9E8",
+        "onFocus": "#07070D",
+        "focusHalo": "rgba(5,217,232,0.5)",
+        "glyphBg": "#0F1020",
+        "glyphText": "#05D9E8",
+        "glyphBorder": "#05D9E8"
       },
-      "accents": { "hazard": "#F5D300", "deepTeal": "#005678" },
+      "accents": {
+        "hazard": "#F5D300",
+        "deepTeal": "#005678"
+      },
       "fonts": {
-        "display": { "family": "Oxanium", "weights": [600, 700], "npm": "@fontsource/oxanium" },
-        "ui": { "family": "Rajdhani", "weights": [500, 600, 700], "npm": "@fontsource/rajdhani", "use": "narrow face: keep ≥14px" },
-        "data": { "family": "Share Tech Mono", "weights": [400], "npm": "@fontsource/share-tech-mono", "use": "readouts such as SYS//READ, CONTINUE_READING" }
+        "display": {
+          "family": "Oxanium",
+          "weights": [
+            600,
+            700
+          ],
+          "npm": "@fontsource/oxanium"
+        },
+        "ui": {
+          "family": "Rajdhani",
+          "weights": [
+            500,
+            600,
+            700
+          ],
+          "npm": "@fontsource/rajdhani",
+          "use": "narrow face: keep ≥14px"
+        },
+        "data": {
+          "family": "Share Tech Mono",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/share-tech-mono",
+          "use": "readouts such as SYS//READ, CONTINUE_READING"
+        }
       },
-      "shape": { "chamfer": { "screen": 22, "panel": 14, "cover": 8, "button": 8, "glyph": 8 }, "panelStyle": "chamfer", "focusStyle": "chamferBracket", "progressStyle": "skew", "nodeStyle": "diamond", "finalNode": "doubleDiamond" },
-      "glyphs": { "style": "chamfer", "shoulders": "skewX(-12deg) with 2px focus underline" },
+      "fontRoles": {
+        "wordmark": "display",
+        "heading": "display",
+        "label": "ui",
+        "eyebrow": "data",
+        "heroEyebrow": "data"
+      },
+      "shape": {
+        "chamfer": {
+          "screen": 22,
+          "panel": 14,
+          "cover": 8,
+          "button": 8,
+          "glyph": 8
+        },
+        "panelStyle": "chamfer",
+        "focusStyle": "chamferBracket",
+        "progressStyle": "skew",
+        "nodeStyle": "diamond",
+        "finalNode": "doubleDiamond"
+      },
+      "glyphs": {
+        "style": "chamfer",
+        "shoulders": "skewX(-12deg) with 2px focus underline"
+      },
       "effects": [
-        { "type": "hairlineGrid", "size": 40, "color": "rgba(42,44,85,0.35)" },
-        { "type": "rgbSplit", "where": "display text", "shadow": "-3px 0 #FF2A6D, 3px 0 #05D9E8" },
-        { "type": "hudBrackets", "where": "hero card and focused cover corners" },
-        { "type": "hazardStripes", "where": "warnings only (streak at risk, low battery)", "css": "repeating-linear-gradient(-45deg,#F5D300 0 4px,#07070D 4px 8px)" },
-        { "type": "focusScanLine", "where": "focused cover" }
+        {
+          "type": "hairlineGrid",
+          "size": 40,
+          "color": "rgba(42,44,85,0.35)"
+        },
+        {
+          "type": "rgbSplit",
+          "where": "display text",
+          "shadow": "-3px 0 #FF2A6D, 3px 0 #05D9E8"
+        },
+        {
+          "type": "hudBrackets",
+          "where": "hero card and focused cover corners"
+        },
+        {
+          "type": "hazardStripes",
+          "where": "warnings only (streak at risk, low battery)",
+          "css": "repeating-linear-gradient(-45deg,#F5D300 0 4px,#07070D 4px 8px)"
+        },
+        {
+          "type": "focusScanLine",
+          "where": "focused cover"
+        }
       ],
       "pageTheme": "night",
       "casing": "uppercase-labels",
@@ -192,22 +526,67 @@
       "reference": "images/04-true-black.png",
       "source": "source/ThemeOLED.dc.html",
       "colors": {
-        "bg": "#000000", "bgReader": "#000000", "bgFooter": "#000000",
-        "surface": "#000000", "surfaceRaised": "#0B0B0C",
-        "line": "#1A1A1D", "lineStrong": "#26262A", "track": "#1E1E22",
-        "text": "#E6E6E6", "textSecondary": "#C8C8CC", "textMuted": "#A0A0A6", "textDim": "#7C7C84",
-        "reward": "#F5B947", "onReward": "#1A1405", "rewardText": "#F5B947",
-        "focus": "#58C7E6", "onFocus": "#000000", "focusHalo": null,
-        "glyphBg": "transparent", "glyphText": "#E6E6E6", "glyphBorder": "#4A4A52"
+        "bg": "#000000",
+        "bgReader": "#000000",
+        "bgFooter": "#000000",
+        "surface": "#000000",
+        "surfaceRaised": "#0B0B0C",
+        "line": "#1A1A1D",
+        "lineStrong": "#26262A",
+        "track": "#1E1E22",
+        "text": "#E6E6E6",
+        "textSecondary": "#C8C8CC",
+        "textMuted": "#A0A0A6",
+        "textDim": "#7C7C84",
+        "reward": "#F5B947",
+        "onReward": "#1A1405",
+        "rewardText": "#F5B947",
+        "focus": "#58C7E6",
+        "onFocus": "#000000",
+        "focusHalo": null,
+        "glyphBg": "transparent",
+        "glyphText": "#E6E6E6",
+        "glyphBorder": "#4A4A52"
       },
-      "accents": { "futureOutline": "#2E2E33", "secondaryButtonBorder": "#3A3A40" },
+      "accents": {
+        "futureOutline": "#2E2E33",
+        "secondaryButtonBorder": "#3A3A40"
+      },
       "fonts": "same as default",
-      "shape": { "radius": "same as default", "panelStyle": "outline", "focusStyle": "ringNoHalo", "progressStyle": "segmentOutline", "nodeStyle": "circle", "finalNode": "hex" },
-      "glyphs": { "style": "outline" },
+      "shape": {
+        "radius": "same as default",
+        "panelStyle": "outline",
+        "focusStyle": "ringNoHalo",
+        "progressStyle": "segmentOutline",
+        "nodeStyle": "circle",
+        "finalNode": "hex"
+      },
+      "glyphs": {
+        "style": "outline"
+      },
       "effects": [
-        { "type": "idleDim", "targets": ["header", "footer", "readerOverlays"], "afterMs": 10000, "opacity": 0.4 },
-        { "type": "pixelShift", "targets": ["header", "footer"], "intervalMs": 180000, "maxPx": 1 },
-        { "type": "noLargeGradients" }
+        {
+          "type": "idleDim",
+          "targets": [
+            "header",
+            "footer",
+            "readerOverlays"
+          ],
+          "afterMs": 10000,
+          "opacity": 0.4
+        },
+        {
+          "type": "pixelShift",
+          "targets": [
+            "header",
+            "footer"
+          ],
+          "intervalMs": 180000,
+          "maxPx": 1
+        },
+        {
+          "type": "noLargeGradients"
+        }
       ],
       "pageTheme": "black",
       "casing": "uppercase-labels",
@@ -220,21 +599,80 @@
       "reference": "images/05-clay.png",
       "source": "source/ThemeClay.dc.html",
       "colors": {
-        "bg": "#FAF9F5", "bgReader": "#F0EEE6", "bgFooter": "#F5F4ED",
-        "surface": "#FFFFFF", "surfaceRaised": "#FFFFFF",
-        "line": "#E8E6DC", "lineStrong": "#D1CFC5", "track": "#E3DACC",
-        "text": "#141413", "textSecondary": "#3D3D3A", "textMuted": "#5E5D59", "textDim": "#73726C",
-        "reward": "#D97757", "onReward": "#141413", "rewardText": "#A9512F",
-        "focus": "#141413", "onFocus": "#FAF9F5", "focusHalo": null,
-        "glyphBg": "#FFFFFF", "glyphText": "#141413", "glyphBorder": "#D1CFC5"
+        "bg": "#FAF9F5",
+        "bgReader": "#F0EEE6",
+        "bgFooter": "#F5F4ED",
+        "surface": "#FFFFFF",
+        "surfaceRaised": "#FFFFFF",
+        "line": "#E8E6DC",
+        "lineStrong": "#D1CFC5",
+        "track": "#E3DACC",
+        "text": "#141413",
+        "textSecondary": "#3D3D3A",
+        "textMuted": "#5E5D59",
+        "textDim": "#73726C",
+        "reward": "#D97757",
+        "onReward": "#141413",
+        "rewardText": "#A9512F",
+        "focus": "#141413",
+        "onFocus": "#FAF9F5",
+        "focusHalo": null,
+        "glyphBg": "#FFFFFF",
+        "glyphText": "#141413",
+        "glyphBorder": "#D1CFC5"
       },
-      "accents": { "futureDot": "#F0EEE6" },
+      "accents": {
+        "futureDot": "#F0EEE6"
+      },
       "fonts": {
-        "display": { "family": "Source Serif 4", "weights": [400, 500], "npm": "@fontsource/source-serif-4", "use": "headings and book titles, sentence case, no tracking" },
-        "ui": { "family": "DM Sans", "weights": [400, 500, 600, 700], "npm": "@fontsource/dm-sans" }
+        "display": {
+          "family": "Source Serif 4",
+          "weights": [
+            400,
+            500
+          ],
+          "npm": "@fontsource/source-serif-4",
+          "use": "headings and book titles, sentence case, no tracking"
+        },
+        "ui": {
+          "family": "DM Sans",
+          "weights": [
+            400,
+            500,
+            600,
+            700
+          ],
+          "npm": "@fontsource/dm-sans"
+        }
       },
-      "shape": { "radius": { "screen": 16, "panel": 16, "card": 16, "tile": 12, "cover": 6, "chip": 16, "button": 16 }, "panelStyle": "rounded", "cardShadow": "0 1px 2px rgba(20,20,19,0.06)", "focusStyle": "ring", "focusRing": "2px solid focus, offset 3px", "progressStyle": "segment", "nodeStyle": "circle", "finalNode": "doubleRing" },
-      "glyphs": { "style": "filled-bordered" },
+      "fontRoles": {
+        "wordmark": "display",
+        "heading": "display",
+        "label": "ui",
+        "eyebrow": "ui",
+        "heroEyebrow": "ui"
+      },
+      "shape": {
+        "radius": {
+          "screen": 16,
+          "panel": 16,
+          "card": 16,
+          "tile": 12,
+          "cover": 6,
+          "chip": 16,
+          "button": 16
+        },
+        "panelStyle": "rounded",
+        "cardShadow": "0 1px 2px rgba(20,20,19,0.06)",
+        "focusStyle": "ring",
+        "focusRing": "2px solid focus, offset 3px",
+        "progressStyle": "segment",
+        "nodeStyle": "circle",
+        "finalNode": "doubleRing"
+      },
+      "glyphs": {
+        "style": "filled-bordered"
+      },
       "effects": [],
       "pageTheme": "ivory",
       "casing": "sentence",
@@ -247,17 +685,34 @@
       "reference": "images/06-dark-clay.png",
       "source": "source/ThemeDarkClay.dc.html",
       "colors": {
-        "bg": "#1F1E1D", "bgReader": "#141413", "bgFooter": "#1A1918",
-        "surface": "#262624", "surfaceRaised": "#30302E",
-        "line": "#30302E", "lineStrong": "#4D4C48", "track": "#3D3D3A",
-        "text": "#F5F4ED", "textSecondary": "#DEDCD1", "textMuted": "#C2C0B6", "textDim": "#9C9A92",
-        "reward": "#D97757", "onReward": "#141413", "rewardText": "#D97757",
-        "focus": "#FAF9F5", "onFocus": "#141413", "focusHalo": null,
-        "glyphBg": "#30302E", "glyphText": "#F5F4ED", "glyphBorder": "#4D4C48"
+        "bg": "#1F1E1D",
+        "bgReader": "#141413",
+        "bgFooter": "#1A1918",
+        "surface": "#262624",
+        "surfaceRaised": "#30302E",
+        "line": "#30302E",
+        "lineStrong": "#4D4C48",
+        "track": "#3D3D3A",
+        "text": "#F5F4ED",
+        "textSecondary": "#DEDCD1",
+        "textMuted": "#C2C0B6",
+        "textDim": "#9C9A92",
+        "reward": "#D97757",
+        "onReward": "#141413",
+        "rewardText": "#D97757",
+        "focus": "#FAF9F5",
+        "onFocus": "#141413",
+        "focusHalo": null,
+        "glyphBg": "#30302E",
+        "glyphText": "#F5F4ED",
+        "glyphBorder": "#4D4C48"
       },
       "fonts": "same as clay",
+      "fontRoles": "same as clay",
       "shape": "same as clay",
-      "glyphs": { "style": "filled-bordered" },
+      "glyphs": {
+        "style": "filled-bordered"
+      },
       "effects": [],
       "pageTheme": "warmNight",
       "casing": "sentence",
@@ -270,40 +725,156 @@
       "reference": "images/07-super-16.png",
       "source": "source/ThemeSuper16.dc.html",
       "colors": {
-        "bg": "#D8D6D0", "bgReader": "#C9C6BE", "bgFooter": "#5A5A63",
-        "surface": "#EDEBE6", "surfaceRaised": "#FFFFFF",
-        "line": "#B5B2AA", "lineStrong": "#2B2B30", "track": "#C9C6BE",
-        "text": "#2B2B30", "textSecondary": "#3F3F46", "textMuted": "#55555D", "textDim": "#55555D",
-        "reward": "#F2C21B", "onReward": "#2B2B30", "rewardText": "#2B2B30",
-        "focus": "#D6302F", "onFocus": "#FFFFFF", "focusHalo": null,
-        "glyphBg": "per-letter", "glyphText": "per-letter", "glyphBorder": "transparent"
+        "bg": "#D8D6D0",
+        "bgReader": "#C9C6BE",
+        "bgFooter": "#5A5A63",
+        "surface": "#EDEBE6",
+        "surfaceRaised": "#FFFFFF",
+        "line": "#B5B2AA",
+        "lineStrong": "#2B2B30",
+        "track": "#C9C6BE",
+        "text": "#2B2B30",
+        "textSecondary": "#3F3F46",
+        "textMuted": "#55555D",
+        "textDim": "#55555D",
+        "reward": "#F2C21B",
+        "onReward": "#2B2B30",
+        "rewardText": "#2B2B30",
+        "focus": "#D6302F",
+        "onFocus": "#FFFFFF",
+        "focusHalo": null,
+        "glyphBg": "per-letter",
+        "glyphText": "per-letter",
+        "glyphBorder": "transparent"
       },
       "focusText": "#B8231F",
-      "chrome": { "headerBg": "#5A5A63", "headerText": "#F2F0EA", "headerMuted": "#D2D0CA", "shoulderBg": "#3F3F46" },
-      "buttonColors": {
-        "A": { "bg": "#D6302F", "fg": "#FFFFFF", "shadow": "#8E1C1A" },
-        "B": { "bg": "#F2C21B", "fg": "#2B2B30" },
-        "X": { "bg": "#2E54B4", "fg": "#FFFFFF" },
-        "Y": { "bg": "#2E9A47", "fg": "#1E1E22" }
+      "chrome": {
+        "headerBg": "#5A5A63",
+        "headerText": "#F2F0EA",
+        "headerMuted": "#D2D0CA",
+        "shoulderBg": "#3F3F46"
       },
-      "accents": { "coin": "#F2C21B", "coinRim": "#C99A0E", "coinShine": "#FFF3B0", "ridges": "#C9C6BE" },
+      "buttonColors": {
+        "A": {
+          "bg": "#D6302F",
+          "fg": "#FFFFFF",
+          "shadow": "#8E1C1A"
+        },
+        "B": {
+          "bg": "#F2C21B",
+          "fg": "#2B2B30"
+        },
+        "X": {
+          "bg": "#2E54B4",
+          "fg": "#FFFFFF"
+        },
+        "Y": {
+          "bg": "#2E9A47",
+          "fg": "#1E1E22"
+        }
+      },
+      "accents": {
+        "coin": "#F2C21B",
+        "coinRim": "#C99A0E",
+        "coinShine": "#FFF3B0",
+        "ridges": "#C9C6BE"
+      },
       "fonts": {
-        "display": { "family": "Press Start 2P", "weights": [400], "npm": "@fontsource/press-start-2p", "use": "titles and numbers; sizes in multiples of 8 (8/16/24/32)" },
-        "jp": { "family": "DotGothic16", "weights": [400], "npm": "@fontsource/dotgothic16", "use": "Japanese companion labels" },
-        "ui": { "family": "M PLUS Rounded 1c", "weights": [500, 700, 800], "npm": "@fontsource/m-plus-rounded-1c" }
+        "display": {
+          "family": "Press Start 2P",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/press-start-2p",
+          "use": "titles and numbers; sizes in multiples of 8 (8/16/24/32)"
+        },
+        "jp": {
+          "family": "DotGothic16",
+          "weights": [
+            400
+          ],
+          "npm": "@fontsource/dotgothic16",
+          "use": "Japanese companion labels"
+        },
+        "ui": {
+          "family": "M PLUS Rounded 1c",
+          "weights": [
+            500,
+            700,
+            800
+          ],
+          "npm": "@fontsource/m-plus-rounded-1c"
+        }
+      },
+      "fontRoles": {
+        "wordmark": "display",
+        "heading": "ui",
+        "label": "ui",
+        "eyebrow": "display",
+        "heroEyebrow": "display"
       },
       "labelsJa": {
-        "home": "ホーム", "library": "ライブラリ", "collections": "コレクション", "trophies": "トロフィー",
-        "continue": "つづきから", "confirm": "けってい", "back": "もどる", "search": "さがす",
-        "settings": "せってい", "new": "しんちゃく", "today": "きょう", "stageClear": "ステージクリア"
+        "home": "ホーム",
+        "library": "ライブラリ",
+        "collections": "コレクション",
+        "trophies": "トロフィー",
+        "continue": "つづきから",
+        "confirm": "けってい",
+        "back": "もどる",
+        "search": "さがす",
+        "settings": "せってい",
+        "new": "しんちゃく",
+        "today": "きょう",
+        "stageClear": "ステージクリア"
       },
-      "shape": { "radius": { "screen": 18, "panel": 0, "card": 0, "cover": 4, "chip": 11, "button": 10 }, "panelStyle": "pixel", "pixelFrame": "box-shadow: 0 -4px 0 C, 0 4px 0 C, -4px 0 0 C, 4px 0 0 C (C = lineStrong) — notched corners", "focusStyle": "pixelNotch", "focusCursor": "8px red triangle above the focused item", "progressStyle": "pixel", "nodeStyle": "coin", "finalNode": "star" },
-      "glyphs": { "style": "per-letter-colour", "colourBy": "letter", "viewMenu": "dark grey pills tilted −24°" },
+      "shape": {
+        "radius": {
+          "screen": 18,
+          "panel": 0,
+          "card": 0,
+          "cover": 4,
+          "chip": 11,
+          "button": 10
+        },
+        "panelStyle": "pixel",
+        "pixelFrame": "box-shadow: 0 -4px 0 C, 0 4px 0 C, -4px 0 0 C, 4px 0 0 C (C = lineStrong) — notched corners",
+        "focusStyle": "pixelNotch",
+        "focusCursor": "8px red triangle above the focused item",
+        "progressStyle": "pixel",
+        "nodeStyle": "coin",
+        "finalNode": "star"
+      },
+      "glyphs": {
+        "style": "per-letter-colour",
+        "colourBy": "letter",
+        "viewMenu": "dark grey pills tilted −24°"
+      },
       "effects": [
-        { "type": "ridges", "where": "top 24px band", "css": "repeating-linear-gradient(180deg,#C9C6BE 0 2px,#D8D6D0 2px 6px)" },
-        { "type": "fourColourStripe", "where": "under the header and next to the theme title", "colors": ["#D6302F", "#F2C21B", "#2E54B4", "#2E9A47"] },
-        { "type": "plasticBevel", "where": "buttons", "css": "0 3px 0 <darker shade>" },
-        { "type": "bilingualLabels", "source": "labelsJa", "setting": "Japanese labels on/off (default on)" }
+        {
+          "type": "ridges",
+          "where": "top 24px band",
+          "css": "repeating-linear-gradient(180deg,#C9C6BE 0 2px,#D8D6D0 2px 6px)"
+        },
+        {
+          "type": "fourColourStripe",
+          "where": "under the header and next to the theme title",
+          "colors": [
+            "#D6302F",
+            "#F2C21B",
+            "#2E54B4",
+            "#2E9A47"
+          ]
+        },
+        {
+          "type": "plasticBevel",
+          "where": "buttons",
+          "css": "0 3px 0 <darker shade>"
+        },
+        {
+          "type": "bilingualLabels",
+          "source": "labelsJa",
+          "setting": "Japanese labels on/off (default on)"
+        }
       ],
       "pageTheme": "paper",
       "casing": "uppercase-display, title-case-ui",
@@ -311,9 +882,21 @@
     }
   ],
   "fontLicences": {
-    "Chakra Petch": "OFL-1.1", "Inter": "OFL-1.1", "Literata": "OFL-1.1", "Monoton": "OFL-1.1",
-    "Yellowtail": "Apache-2.0", "Rubik": "OFL-1.1", "VT323": "OFL-1.1", "Share Tech Mono": "OFL-1.1",
-    "Oxanium": "OFL-1.1", "Rajdhani": "OFL-1.1", "Source Serif 4": "OFL-1.1", "DM Sans": "OFL-1.1",
-    "Press Start 2P": "OFL-1.1", "DotGothic16": "OFL-1.1", "M PLUS Rounded 1c": "OFL-1.1"
-  }
+    "Chakra Petch": "OFL-1.1",
+    "Inter": "OFL-1.1",
+    "Literata": "OFL-1.1",
+    "Monoton": "OFL-1.1",
+    "Yellowtail": "Apache-2.0",
+    "Rubik": "OFL-1.1",
+    "VT323": "OFL-1.1",
+    "Share Tech Mono": "OFL-1.1",
+    "Oxanium": "OFL-1.1",
+    "Rajdhani": "OFL-1.1",
+    "Source Serif 4": "OFL-1.1",
+    "DM Sans": "OFL-1.1",
+    "Press Start 2P": "OFL-1.1",
+    "DotGothic16": "OFL-1.1",
+    "M PLUS Rounded 1c": "OFL-1.1"
+  },
+  "fontRolesNote": "fontRoles maps the UI's font roles (wordmark = the \"Tome\" in the header, heading = titles, label = tabs/buttons/numbers, eyebrow = small labels above titles, heroEyebrow = the Home hero's eyebrow) to a font slot of the theme. Missing roles use \"display\"."
 }

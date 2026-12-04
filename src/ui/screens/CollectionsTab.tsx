@@ -13,6 +13,8 @@ import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookViews } from '../store';
 import { C, chakra, heading } from '../tokens';
+import { useStageSize } from '../components/Scaler';
+import { shelfCovers } from '../../core/layout/wide';
 import { Glyph, PromptBar, type Prompt } from '../components/Glyph';
 import { Bar, Eyebrow } from '../components/Game';
 import { Cover } from '../components/Cover';
@@ -24,7 +26,6 @@ import type { TabProps } from './LibraryScreen';
 const COVER_W = 148;
 const COVER_GAP = 20;
 const SHELF_PITCH = 18 + 14 + 208 + 10 + 4 + 30;
-const VISIBLE_COVERS = 7;
 const VIEW_H = 800 - 76 - 60 - 28;
 
 interface Shelf {
@@ -254,8 +255,9 @@ function ShelfRow({
   const [, fc, fb] = focused.split('|');
   const here = fc === sh.c.id;
   const col = here && fb ? Math.max(0, sh.ids.indexOf(fb)) : 0;
-  // Keep the focused cover plus one look-ahead visible.
-  const first = Math.max(0, Math.min(sh.ids.length - VISIBLE_COVERS, col - (VISIBLE_COVERS - 2)));
+  // Keep the focused cover plus one look-ahead visible (7 covers fit on the Deck, more on a wider screen).
+  const visible = shelfCovers(useStageSize().w);
+  const first = Math.max(0, Math.min(sh.ids.length - visible, col - (visible - 2)));
   return (
     <section aria-label={sh.c.name} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>

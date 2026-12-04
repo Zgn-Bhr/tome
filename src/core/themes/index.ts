@@ -60,6 +60,8 @@ export interface Theme {
   colors: Record<ColorRole, string | null>;
   accents: Record<string, string>;
   fonts: Record<string, FontSpec>;
+  /** UI font role → font slot (wordmark, heading, label, eyebrow, heroEyebrow); missing roles use "display". */
+  fontRoles: Record<string, string>;
   shape: ThemeShape;
   glyphs: { style: string; [key: string]: unknown };
   effects: { type: string; [key: string]: unknown }[];
@@ -110,7 +112,7 @@ export function resolveTheme(id: string, variant?: string): Theme {
     typeof radiusRaw === 'object' && radiusRaw
       ? (radiusRaw as Record<string, number>)
       : ((field(base, 'shape') as { radius: Record<string, number> }).radius ?? {});
-  const known = new Set(['id', 'name', 'mode', 'reference', 'source', 'colors', 'variants', 'accents', 'fonts', 'shape', 'glyphs', 'effects', 'pageTheme', 'casing', 'motion']);
+  const known = new Set(['id', 'name', 'mode', 'reference', 'source', 'colors', 'variants', 'accents', 'fonts', 'fontRoles', 'shape', 'glyphs', 'effects', 'pageTheme', 'casing', 'motion']);
   return {
     id: t.id,
     name: t.name,
@@ -120,6 +122,7 @@ export function resolveTheme(id: string, variant?: string): Theme {
     colors: Object.fromEntries(COLOR_ROLES.map((r) => [r, colors[r] ?? null])) as Record<ColorRole, string | null>,
     accents: (field(t, 'accents') as Record<string, string>) ?? {},
     fonts: (field(t, 'fonts') as Record<string, FontSpec>) ?? {},
+    fontRoles: (field(t, 'fontRoles') as Record<string, string>) ?? {},
     shape: { ...(shapeRaw as object), radius } as ThemeShape,
     glyphs: (field(t, 'glyphs') as Theme['glyphs']) ?? { style: 'filled' },
     effects: (field(t, 'effects') as Theme['effects']) ?? [],
@@ -155,6 +158,9 @@ export const TOKENS = {
   glyphText: role('glyphText'),
   /** The letter on the primary button's glyph (A in a gold button). */
   glyphPrimaryText: role('reward'),
+  /** The primary button (gold by default; Super 16 uses its red A button). */
+  buttonPrimary: role('reward'),
+  buttonPrimaryText: role('onReward'),
   line1: mix(role('line'), 60, role('surface')),
   line2: role('line'),
   line3: role('lineStrong'),
@@ -232,6 +238,8 @@ const GENERIC: Record<string, string> = {
 export const fontStack = (family: string) =>
   FAMILY_ALIAS[family] ? `'${FAMILY_ALIAS[family]}', '${family}', ${GENERIC[family] ?? 'sans-serif'}` : `'${family}', ${GENERIC[family] ?? 'sans-serif'}`;
 
+export const FONT_ROLES = ['wordmark', 'heading', 'label', 'eyebrow', 'heroEyebrow'] as const;
+
 const isColor = (v: string | null): v is string => !!v && /^(#[0-9a-f]{3,8}$|rgba?\(|hsla?\(|transparent$|color-mix\()/i.test(v);
 /** Roles a theme describes in words instead (Super 16's glyphs are coloured per letter). */
 const FALLBACK: Partial<Record<ColorRole, ColorRole>> = { glyphBg: 'lineStrong', glyphText: 'text', glyphBorder: 'lineStrong' };
@@ -251,10 +259,12 @@ export function themeVars(t: Theme): Record<string, string> {
   vars['--font-ui'] ??= fontStack('Inter');
   vars['--font-display'] ??= vars['--font-ui'];
   vars['--font-data'] ??= vars['--font-ui'];
-  // Two roles the UI uses: headings (titles) and labels (tabs, numbers, buttons,
-  // eyebrows). Sentence-case themes set labels in their UI font (§2.6).
-  vars['--font-heading'] = vars['--font-display'];
-  vars['--font-label'] = t.casing === 'sentence' ? vars['--font-ui'] : vars['--font-display'];
+  // The roles the UI uses, each mapped to one of the theme's fonts (themes.json fontRoles).
+  for (const r of FONT_ROLES) vars[`--font-${r}`] = vars[`--font-${t.fontRoles[r] ?? 'display'}`] ?? vars['--font-display']!;
+  // Script eyebrows (Ocean Drive's Yellowtail) are set larger and as written.
+  const script = t.fontRoles.heroEyebrow === 'accent';
+  vars['--hero-eyebrow-size'] = script ? '24px' : '13px';
+  vars['--hero-eyebrow-case'] = script ? 'none' : 'uppercase';
   // Focus ring (§2.2): 3 px with a halo by default; 2 px for ringNoHalo and Clay's ring.
   const thin = t.shape.focusStyle === 'ringNoHalo' || String(t.shape.focusRing ?? '').startsWith('2px');
   vars['--focus-width'] = thin ? '2px' : '3px';
@@ -266,6 +276,36 @@ export function themeVars(t: Theme): Record<string, string> {
   vars['--scrim-rgb'] = light ? '20,20,19' : '7,9,15';
   vars['--scrim-k'] = light ? '0.5' : '1';
   if (t.accents.futureOutline) vars['--c-futureOutline'] = t.accents.futureOutline;
+  // Gradients (Ocean Drive): primary button, level badge, the progress ramp.
+  for (const [k, v] of Object.entries((t.extra.gradients as Record<string, string>) ?? {})) vars[`--gradient-${k}`] = v;
+  // Display-text effects on the wordmark: neon glow, RGB split, phosphor bloom.
+  const fx = (type: string) => t.effects.find((e) => e.type === type);
+  const glowFx = fx('neonTextGlow') ?? fx('rgbSplit');
+  vars['--wordmark-shadow'] = glowFx ? String(glowFx.shadow) : fx('bloom') ? `0 0 8px ${t.colors.focusHalo ?? 'transparent'}` : 'none';
+  // Neon Noir's hairline grid behind the screens; the space the hero art needs.
+  const grid = fx('hairlineGrid');
+  vars['--grid-color'] = grid ? String(grid.color) : 'transparent';
+  vars['--grid-size'] = `${Number(grid?.size ?? 40)}px`;
+  vars['--hero-art-space'] = fx('retroSun') ? '120px' : '0px';
+  // Super 16's dark chrome and four-colour stripe.
+  const chrome = t.extra.chrome as Record<string, string> | undefined;
+  if (chrome) {
+    vars['--chrome-bg'] = chrome.headerBg ?? role('surface');
+    vars['--chrome-text'] = chrome.headerText ?? role('text');
+    vars['--chrome-muted'] = chrome.headerMuted ?? role('textMuted');
+    vars['--chrome-shoulder'] = chrome.shoulderBg ?? chrome.headerBg ?? role('lineStrong');
+  }
+  const stripe = fx('fourColourStripe')?.colors as string[] | undefined;
+  if (stripe?.length) {
+    const step = 100 / stripe.length;
+    vars['--chrome-stripe'] = `linear-gradient(90deg, ${stripe.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`).join(', ')})`;
+  }
+  // Per-letter buttons (Super 16): the primary button takes the A button's colour.
+  const buttons = t.extra.buttonColors as Record<string, { bg: string; fg: string }> | undefined;
+  if (buttons?.A) {
+    vars['--c-buttonPrimary'] = buttons.A.bg;
+    vars['--c-buttonPrimaryText'] = buttons.A.fg;
+  }
   // Light themes: secondary buttons are white cards, not grey pills.
   if (light) vars['--c-surfaceButton2'] = role('surfaceRaised');
   // Bordered glyphs (Clay, Dark Clay): the primary glyph is a dark disc with a light letter.

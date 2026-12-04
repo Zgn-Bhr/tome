@@ -127,7 +127,7 @@ export function ReaderHud({
                       : s.isFinal
                         ? { kind: 'final' }
                         : { kind: 'future' };
-                  return <Segment key={s.index} s={state} height={8} radius={2} flex={len} />;
+                  return <Segment key={s.index} s={state} height={8} radius={2} flex={len} index={s.index} />;
                 })
               ) : (
                 <Segment s={{ kind: 'current', fraction: pct }} height={8} radius={2} />

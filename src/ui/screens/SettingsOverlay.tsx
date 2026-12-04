@@ -52,7 +52,7 @@ const BOOLS: Record<BoolKey, string> = {
   debugOverlay: 'Debug overlay',
 };
 
-type RowKey = EnumKey | BoolKey | 'update' | 'folders' | 'rescan' | 'dailyGoal' | 'grips' | 'theme' | 'effects' | 'burnIn';
+type RowKey = EnumKey | BoolKey | 'update' | 'folders' | 'rescan' | 'dailyGoal' | 'grips' | 'theme' | 'variant' | 'jpLabels' | 'effects' | 'burnIn';
 const EFFECTS = ['full', 'reduced', 'off'] as const;
 const ORDER: RowKey[] = [
   'update',
@@ -62,6 +62,8 @@ const ORDER: RowKey[] = [
   'gameManuals',
   'rescanOnLaunch',
   'theme',
+  'variant',
+  'jpLabels',
   'effects',
   'burnIn',
   'pageTheme',
@@ -116,8 +118,15 @@ export function SettingsOverlay({ onClose, onAddFolder, onThemes }: { onClose: (
   const update = useApp((st) => st.update);
   const toast = useToast();
   // Burn-in protection only means something for themes that dim their chrome (True Black).
-  const burnInTheme = useTheme().effects.some((e) => e.type === 'idleDim');
-  const order = useMemo(() => ORDER.filter((k) => k !== 'burnIn' || burnInTheme), [burnInTheme]);
+  // Rows that only some themes have: Phosphor's colour variant, Super 16's Japanese labels.
+  const theme = useTheme();
+  const burnInTheme = theme.effects.some((e) => e.type === 'idleDim');
+  const variants = theme.variants;
+  const hasJa = !!theme.extra.labelsJa;
+  const order = useMemo(
+    () => ORDER.filter((k) => (k !== 'burnIn' || burnInTheme) && (k !== 'variant' || variants.length > 1) && (k !== 'jpLabels' || hasJa)),
+    [burnInTheme, variants, hasJa],
+  );
   const graph = useMemo(() => columnGraph(order), [order]);
   const { focused, navigate } = useFocus('settings', graph, update.kind === 'available' || update.kind === 'ready' ? 'update' : 'folders');
 
@@ -142,6 +151,11 @@ export function SettingsOverlay({ onClose, onAddFolder, onThemes }: { onClose: (
     const a = s.appearance;
     if (key === 'effects') return set({ appearance: { ...a, effects: EFFECTS[(EFFECTS.indexOf(a.effects) + d + EFFECTS.length) % EFFECTS.length]! } });
     if (key === 'burnIn') return set({ appearance: { ...a, burnIn: !a.burnIn } });
+    if (key === 'jpLabels') return set({ appearance: { ...a, jpLabels: !a.jpLabels } });
+    if (key === 'variant') {
+      const cur = Math.max(0, variants.indexOf(theme.variant ?? ''));
+      return set({ appearance: { ...a, variant: variants[(cur + d + variants.length) % variants.length]! } });
+    }
     if (key === 'gameManuals') {
       // Off hides manuals at once; the rescan then stops reading them (or, turned on, finds them).
       const on = !s.gameManuals;
@@ -185,6 +199,9 @@ export function SettingsOverlay({ onClose, onAddFolder, onThemes }: { onClose: (
         value: cap(s.appearance.effects),
         hint: s.appearance.effects === 'full' ? "The theme's glows and decorations" : s.appearance.effects === 'reduced' ? 'Glows halved; no scanlines or flicker' : 'Colours and type only',
       };
+    if (k === 'variant') return { id: k, label: 'Colour', value: cap(theme.variant ?? variants[0] ?? ''), hint: `${theme.name} comes in ${variants.map(cap).join(' and ')}` };
+    if (k === 'jpLabels')
+      return { id: k, label: 'Japanese labels', value: s.appearance.jpLabels ? 'On' : 'Off', hint: 'Small Japanese captions under tabs, prompts and headings' };
     if (k === 'burnIn')
       return {
         id: k,

@@ -9,6 +9,7 @@ import { C, chakra } from './tokens';
 import { Scaler } from './components/Scaler';
 import { applyTheme } from './theme';
 import { useBurnInGuard } from './burnin';
+import { ScreenEffects } from './components/ThemeArt';
 import { ToastProvider, useToast } from './components/Toast';
 import { Dialog } from './components/Overlay';
 import { Spinner } from './components/Icons';
@@ -25,6 +26,10 @@ export function App() {
   const reduceMotion = useApp((s) => s.settings.reduceMotion);
   const theme = useApp((s) => s.settings.appearance.theme);
   const variant = useApp((s) => s.settings.appearance.variant);
+  const effects = useApp((s) => s.settings.appearance.effects);
+  useEffect(() => {
+    document.documentElement.dataset.effects = effects;
+  }, [effects]);
   useEffect(() => {
     void bootstrap();
   }, []);
@@ -114,6 +119,7 @@ function Root() {
   return (
     <NavCtx.Provider value={nav}>
       {screen}
+      <ScreenEffects reading={top.name === 'reader'} />
       {overlay === 'quit' ? <QuitConfirm onClose={closeOverlay} /> : null}
       {overlay === 'settings' ? <SettingsOverlay onClose={closeOverlay} onAddFolder={() => setOverlay('folders')} onThemes={() => setOverlay('themes')} /> : null}
       {overlay === 'themes' ? <ThemePicker onClose={() => setOverlay('settings')} /> : null}

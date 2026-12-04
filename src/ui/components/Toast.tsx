@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { C, chakra, shade } from '../tokens';
 import { Hex } from './Game';
 import { BookmarkIcon, Check, DownloadIcon, Folder } from './Icons';
+import { Ja } from './ThemeArt';
 
 export interface ToastSpec {
   kind: 'gold' | 'neutral';
@@ -96,6 +97,7 @@ function ToastView({ t, leaving, top }: { t: ToastSpec; leaving: boolean; top: n
   return (
     <div
       role="status"
+      className="panel toast"
       style={{
         position: 'absolute',
         top,
@@ -126,6 +128,7 @@ function ToastView({ t, leaving, top }: { t: ToastSpec; leaving: boolean; top: n
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
         <span className="label" style={{ font: chakra(700, 12), letterSpacing: '0.16em', color: gold ? C.goldText : C.cyan }}>
           {t.eyebrow}
+          {t.eyebrow.startsWith('Stage clear') ? <Ja k="stageClear" size={11} style={{ marginLeft: 8 }} /> : null}
         </span>
         <span className="ellipsis" style={{ fontSize: 15, fontWeight: 600, color: C.textPrimary }}>
           {t.line}

@@ -10,9 +10,9 @@ export type BookId = string; // sha1 of (file size + first 1 MiB)
  */
 export type BookKind = 'book' | 'paper' | 'manual' | 'comic';
 export type StageSource = 'outline' | 'headings' | 'even';
-/** black, ivory and warmNight belong to the True Black, Clay and Dark Clay UI themes (docs/themes §1.6). */
-export type PageTheme = 'paper' | 'sepia' | 'night' | 'dim' | 'black' | 'ivory' | 'warmNight';
-export const PAGE_THEME_IDS: readonly PageTheme[] = ['paper', 'sepia', 'night', 'dim', 'black', 'ivory', 'warmNight'];
+/** black, ivory, warmNight and phosphor belong to the True Black, Clay, Dark Clay and Phosphor UI themes (docs/themes §1.6). */
+export type PageTheme = 'paper' | 'sepia' | 'night' | 'dim' | 'black' | 'ivory' | 'warmNight' | 'phosphor';
+export const PAGE_THEME_IDS: readonly PageTheme[] = ['paper', 'sepia', 'night', 'dim', 'black', 'ivory', 'warmNight', 'phosphor'];
 /** `spread`: two pages side by side (core/reader/spread.ts). */
 export type FitMode = 'width' | 'page' | 'column' | 'spread';
 export type Orientation = 'landscape' | 'tate-left' | 'tate-right';
