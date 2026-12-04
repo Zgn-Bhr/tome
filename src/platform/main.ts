@@ -17,6 +17,7 @@ import { cliJob } from './cli';
 import { ComicError, Comics } from './comics';
 import { runSmoke } from './smoke';
 import { appImagePath, applySteamArt } from './steamArt';
+import { SwitchPads } from './switchPads';
 import { Updater } from './updater';
 
 const isDev = !app.isPackaged;
@@ -175,6 +176,7 @@ function assertId(id: unknown): string {
 }
 
 function registerIpc(): void {
+  ipcMain.handle(IPC.padsNow, () => switchPads?.current() ?? []);
   ipcMain.handle(IPC.bootstrap, (): Bootstrap => {
     const s = settings.get();
     return {
@@ -312,6 +314,23 @@ function createWindow(): void {
   }
 }
 
+// Switch controllers Chromium won't show (Linux). In development,
+// TOME_HIDRAW_SYS / TOME_HIDRAW_DEV point at simulated ones on any system.
+let switchPads: SwitchPads | null = null;
+
+function startSwitchPads(): void {
+  const sys = isDev ? process.env.TOME_HIDRAW_SYS : undefined;
+  if (process.platform !== 'linux' && !sys) return;
+  switchPads = new SwitchPads(
+    (pads) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC.pads, pads);
+    },
+    sys,
+    isDev ? process.env.TOME_HIDRAW_DEV : undefined,
+  );
+  switchPads.start();
+}
+
 function sendPower(e: PowerEvent): void {
   for (const w of BrowserWindow.getAllWindows()) w.webContents.send(IPC.power, e);
 }
@@ -327,6 +346,7 @@ function onReady(): void {
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
   registerProtocol();
   registerIpc();
+  startSwitchPads();
   createWindow();
   // Update check: shortly after launch (not to slow startup), then hourly; each
   // only asks GitHub if the setting is on and the last check was a day ago.
@@ -357,6 +377,7 @@ function start(): void {
   void app.whenReady().then(onReady);
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => {
+    switchPads?.stop();
     comics?.closeAll();
     db?.close();
   });

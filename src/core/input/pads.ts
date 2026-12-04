@@ -4,9 +4,11 @@
 // The Deck's own controller reaches Tome as Steam Input's virtual pad, which
 // the browser maps as "standard". An external controller may instead show up
 // as a raw device with no mapping (Steam Input off for it, or a pad the
-// browser doesn't know). Any pad can now take over with a button press; a
-// standard pad still wins a tie, because one controller can appear twice
-// (Steam's virtual pad plus the raw device).
+// browser doesn't know), or not at all in the browser (Switch controllers,
+// which Tome then reads itself: switchPad.ts). Any of them takes over with a
+// button press. Standard pads come first, because one controller can appear
+// twice (Steam's virtual pad plus the raw device): another pad only takes
+// over if no standard pad had input around its press.
 
 import type { Button } from './actions';
 import type { PadFrame } from './engine';
@@ -19,6 +21,8 @@ export interface RawPad {
   connected: boolean;
   buttons: readonly { pressed: boolean; value: number }[];
   axes: readonly number[];
+  /** Read by Tome itself, already in the standard layout (switchPad.ts). */
+  direct?: boolean;
 }
 
 /**
@@ -112,26 +116,38 @@ export function padFrame(pad: RawPad, rest: readonly number[] = []): PadFrame {
   };
 }
 
-/** A standard pad's press this recently keeps a non-standard pad from taking over. */
+/** A standard pad's input this recently keeps another pad from taking over. */
 export const TIE_MS = 150;
+/**
+ * Another pad takes over this long after its press, if no standard pad had
+ * input meanwhile (the same press may reach both a few ms apart). The press
+ * still counts, even if the button was let go by then.
+ */
+export const WAIT_MS = 50;
 
 interface Seen {
   id: string;
   rest: number[];
   pressed: boolean[];
+  pushed: boolean[];
   sig: string;
 }
 
+/** Standard pads from the browser come first; Tome's own reads and unmapped pads after. */
+const preferred = (p: RawPad): boolean => p.mapping === 'standard' && !p.direct;
+
 /**
  * Picks the pad to read: the one that most recently had input (§6.2).
- * A standard pad takes over on any input; a non-standard pad on a new button
- * press only (so a drifting axis can't steal it), and not when a standard
- * pad had input within TIE_MS (the same press arriving twice).
+ * A standard pad takes over on any input. Any other pad takes over on a new
+ * button press (or, read directly, a stick push), so a drifting axis can't
+ * steal it; but not when a standard pad had input within TIE_MS before it
+ * or WAIT_MS after it.
  */
 export class PadPicker {
   active: number | null = null;
   private seen = new Map<number, Seen>();
   private standardAt = -Infinity;
+  private pending: { index: number; since: number; latched: Set<number> } | null = null;
 
   pick(pads: readonly (RawPad | null)[], now: number): { pad: RawPad; rest: number[] } | null {
     const live = pads.filter((p): p is RawPad => !!p && p.connected);
@@ -139,19 +155,20 @@ export class PadPicker {
       if (live.some((p) => p.index === i && p.id === s.id)) continue;
       this.seen.delete(i);
       if (this.active === i) this.active = null;
+      if (this.pending?.index === i) this.pending = null;
     }
     let standardInput = false;
-    let candidate: RawPad | null = null;
+    let candidate: { index: number; fresh: number[] } | null = null;
     for (const p of live) {
       let s = this.seen.get(p.index);
       if (!s) {
-        s = { id: p.id, rest: [...p.axes], pressed: [], sig: '' };
+        s = { id: p.id, rest: [...p.axes], pressed: [], pushed: [], sig: '' };
         this.seen.set(p.index, s);
       }
       const pressed = p.buttons.map((b) => b.pressed);
-      const newPress = pressed.some((on, i) => on && !s.pressed[i]);
+      const fresh = pressed.flatMap((on, i) => (on && !s.pressed[i] ? [i] : []));
       s.pressed = pressed;
-      if (p.mapping === 'standard') {
+      if (preferred(p)) {
         const sig = signature(p);
         const changed = sig !== s.sig;
         s.sig = sig;
@@ -159,13 +176,38 @@ export class PadPicker {
           this.active = p.index;
           standardInput = true;
         }
-      } else if (newPress && !candidate) candidate = p;
+        continue;
+      }
+      let pushedNow = false;
+      if (p.direct) {
+        const pushed = p.axes.map((a) => Math.abs(a) > 0.5);
+        pushedNow = pushed.some((on, i) => on && !s.pushed[i]);
+        s.pushed = pushed;
+      }
+      if (this.pending?.index === p.index) fresh.forEach((i) => this.pending!.latched.add(i));
+      if ((fresh.length || pushedNow) && p.index !== this.active && !candidate) candidate = { index: p.index, fresh };
     }
-    if (standardInput) this.standardAt = now;
-    else if (candidate && now - this.standardAt > TIE_MS) this.active = candidate.index;
-    const pad = live.find((p) => p.index === this.active) ?? live.find((p) => p.mapping === 'standard') ?? null;
-    if (!pad) return null;
-    return { pad, rest: this.seen.get(pad.index)?.rest ?? [] };
+    if (standardInput) {
+      this.standardAt = now;
+      this.pending = null;
+    } else if (candidate && !this.pending && now - this.standardAt > TIE_MS) {
+      this.pending = { index: candidate.index, since: now, latched: new Set(candidate.fresh) };
+    }
+    let latched: Set<number> | null = null;
+    // With no standard pad around there's nothing to wait for.
+    const alone = !live.some(preferred);
+    if (this.pending && (alone || now - this.pending.since >= WAIT_MS)) {
+      this.active = this.pending.index;
+      latched = this.pending.latched;
+      this.pending = null;
+    }
+    const found = live.find((p) => p.index === this.active) ?? live.find(preferred) ?? null;
+    if (!found) return null;
+    const pad =
+      latched?.size && found.index === this.active
+        ? { ...found, buttons: found.buttons.map((b, i) => (latched.has(i) && !b.pressed ? { pressed: true, value: 1 } : b)) }
+        : found;
+    return { pad, rest: this.seen.get(found.index)?.rest ?? [] };
   }
 
   /** The layout Tome reads a pad with (for the debug overlay). */

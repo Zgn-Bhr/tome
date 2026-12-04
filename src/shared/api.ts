@@ -99,6 +99,17 @@ export interface DirListing {
 export type PowerEvent = 'suspend' | 'resume';
 
 /**
+ * A Switch controller Tome reads itself (platform/switchPads.ts), in the W3C
+ * standard layout: 17 buttons (16 = Home) and 4 axes (lx, ly, rx, ry; y down).
+ */
+export interface DirectPad {
+  key: string;
+  id: string;
+  buttons: boolean[];
+  axes: number[];
+}
+
+/**
  * In-app updates (platform/updater.ts). Only the AppImage can update itself;
  * elsewhere (development, macOS) the state stays `unsupported`.
  */
@@ -142,6 +153,8 @@ export interface TomeApi {
   /** Quit and start the installed version. */
   restartToUpdate(): Promise<void>;
   onUpdate(cb: (s: UpdateState) => void): () => void;
+  /** Switch controllers read directly (Linux): the current list at once, then whenever one changes. */
+  onPads(cb: (pads: DirectPad[]) => void): () => void;
   /** A comic's page count and ComicInfo.xml, or why it can't be opened. Pages are at comicPageUrl. */
   comicOpen(bookId: string): Promise<ComicOpen>;
 }
@@ -173,6 +186,8 @@ export const IPC = {
   downloadUpdate: 'tome:downloadUpdate',
   restartToUpdate: 'tome:restartToUpdate',
   update: 'tome:update',
+  pads: 'tome:pads',
+  padsNow: 'tome:padsNow',
   comicOpen: 'tome:comicOpen',
 } as const;
 

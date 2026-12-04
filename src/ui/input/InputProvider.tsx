@@ -6,7 +6,9 @@ import type { ActionEvent, Button, InputContext, Rotation } from '../../core/inp
 import { INPUT } from '../../core/input/config';
 import { EMPTY_FRAME, InputEngine, mergeFrames, type AnalogOutput, type PadFrame } from '../../core/input/engine';
 import { keyMap, normaliseKey } from '../../core/input/keyboard';
-import { PadPicker, padFrame } from '../../core/input/pads';
+import { PadPicker, padFrame, type RawPad } from '../../core/input/pads';
+import type { DirectPad } from '../../shared/api';
+import { api } from '../api';
 import { store } from '../store';
 
 export interface InputHandler {
@@ -43,6 +45,28 @@ interface InputApi {
 
 const Ctx = createContext<InputApi | null>(null);
 
+/** Switch controllers Tome reads itself get pad numbers from 100 up, clear of the browser's. */
+const DIRECT_BASE = 100;
+
+function directPads(list: readonly DirectPad[], slots: Map<string, number>): RawPad[] {
+  return list.map((d) => {
+    let index = slots.get(d.key);
+    if (index === undefined) {
+      index = DIRECT_BASE + slots.size;
+      slots.set(d.key, index);
+    }
+    return {
+      index,
+      id: d.id,
+      mapping: 'standard',
+      connected: true,
+      direct: true,
+      buttons: d.buttons.map((on) => ({ pressed: on, value: on ? 1 : 0 })),
+      axes: d.axes,
+    };
+  });
+}
+
 export function InputProvider({ children }: { children: ReactNode }) {
   const stack = useRef<Entry[]>([]);
   const nextId = useRef(1);
@@ -50,6 +74,9 @@ export function InputProvider({ children }: { children: ReactNode }) {
   const rotation = useRef<Rotation>('none');
   const lastInput = useRef(performance.now());
   const picker = useRef(new PadPicker());
+  // Switch controllers from the main process (Linux), and their pad numbers.
+  const direct = useRef<readonly DirectPad[]>([]);
+  const slots = useRef(new Map<string, number>());
   const apiRef = useRef<InputApi | null>(null);
 
   if (!apiRef.current) {
@@ -78,15 +105,19 @@ export function InputProvider({ children }: { children: ReactNode }) {
         tick();
         if (kind === 'double') setTimeout(tick, 90);
       },
-      gamepads: () =>
-        navigator
+      gamepads: () => {
+        const mark = (i: number) => (i === picker.current.active ? ' ← active' : '');
+        const browser = navigator
           .getGamepads()
           .filter((g): g is Gamepad => !!g)
           .map((g) => {
             const layout = picker.current.layout(g);
             const how = g.mapping === 'standard' ? 'standard' : `no mapping, read as ${layout}`;
-            return `${g.index}: ${g.id} [${how}]${g.index === picker.current.active ? ' ← active' : ''}`;
-          }),
+            return `${g.index}: ${g.id} [${how}]${mark(g.index)}`;
+          });
+        const own = directPads(direct.current, slots.current).map((p) => `${p.index}: ${p.id} [Switch, read by Tome]${mark(p.index)}`);
+        return [...browser, ...own];
+      },
     };
   }
 
@@ -138,7 +169,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       const now = performance.now();
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      const picked = picker.current.pick(navigator.getGamepads(), now);
+      const picked = picker.current.pick([...navigator.getGamepads(), ...directPads(direct.current, slots.current)], now);
       // Keyboard Z/C act as fully pulled triggers (§6.5).
       const held = new Set([...keys, ...tapped]);
       const forced = new Set(tapped);
@@ -181,6 +212,10 @@ export function InputProvider({ children }: { children: ReactNode }) {
       else raf = requestAnimationFrame(tick);
     }
 
+    const offPads = api.onPads((pads) => {
+      direct.current = pads;
+      if (pads.some((p) => p.buttons.some(Boolean) || p.axes.some((a) => Math.abs(a) > 0.2))) wake();
+    });
     window.addEventListener('keydown', keydown);
     window.addEventListener('keyup', keyup);
     window.addEventListener('blur', blur);
@@ -191,6 +226,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
     schedule(true);
     return () => {
       stopped = true;
+      offPads();
       if (raf !== null) cancelAnimationFrame(raf);
       if (timer !== null) clearTimeout(timer);
       window.removeEventListener('keydown', keydown);

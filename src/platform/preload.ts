@@ -1,7 +1,7 @@
 // Preload bridge: exposes the typed API from shared/api.ts as window.tome.
 
 import { contextBridge, ipcRenderer } from 'electron';
-import type { PowerEvent, TomeApi, UpdateState } from '../shared/api';
+import type { DirectPad, PowerEvent, TomeApi, UpdateState } from '../shared/api';
 
 // Channel names are inlined (not imported) so the sandboxed preload stays a single file.
 const api: TomeApi = {
@@ -36,6 +36,19 @@ const api: TomeApi = {
     const listener = (_e: unknown, s: UpdateState) => cb(s);
     ipcRenderer.on('tome:update', listener);
     return () => ipcRenderer.removeListener('tome:update', listener);
+  },
+  onPads: (cb) => {
+    let pushed = false;
+    const listener = (_e: unknown, pads: DirectPad[]) => {
+      pushed = true;
+      cb(pads);
+    };
+    ipcRenderer.on('tome:pads', listener);
+    // The list as it is now, unless a newer one already came.
+    void ipcRenderer.invoke('tome:padsNow').then((pads: DirectPad[]) => {
+      if (!pushed) cb(pads);
+    });
+    return () => ipcRenderer.removeListener('tome:pads', listener);
   },
   comicOpen: (id) => ipcRenderer.invoke('tome:comicOpen', id),
 };

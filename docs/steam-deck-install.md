@@ -109,7 +109,7 @@ For that, Steam has to give Tome the TV's resolution. In Game Mode, Steam may ru
 
 ## 5. Controls
 
-The D-pad, sticks, face buttons, shoulders and triggers work out of the box through Steam Input's virtual gamepad. An external controller (USB or Bluetooth, e.g. with the Deck docked) works too: press a button on it and Tome follows it; touch the Deck's own controls and Tome switches back. The **back grips (L4/L5/R4/R5) and the trackpads** need bindings in the Steam Input layout: see [steam-input-layout.md](steam-input-layout.md).
+The D-pad, sticks, face buttons, shoulders and triggers work out of the box through Steam Input's virtual gamepad. An external controller (USB or Bluetooth, e.g. with the Deck docked) works too: press a button on it and Tome follows it; touch the Deck's own controls and Tome switches back. Switch controllers (a Pro Controller, Joy-Cons, or a pad in Switch mode such as an 8BitDo) need nothing extra: Tome reads them itself. Buttons go by position, so the bottom face button (B on a Switch pad) is Tome's A. The **back grips (L4/L5/R4/R5) and the trackpads** need bindings in the Steam Input layout: see [steam-input-layout.md](steam-input-layout.md).
 
 ## Where things are stored
 
@@ -122,7 +122,7 @@ The D-pad, sticks, face buttons, shoulders and triggers work out of the box thro
 | Won't start: a sandbox / `chrome-sandbox` error | Add the launch option `--no-sandbox` (Properties → Launch options). |
 | Black or blank window in Game Mode | Launch option `--ozone-platform=x11`; if that doesn't help, also `--disable-gpu`. |
 | Controller does nothing | Press any button once (browsers only expose a gamepad after its first input). Then turn on **Menu → Debug overlay**, which lists the gamepads Tome sees. |
-| External controller does nothing, or buttons are mixed up | Press a button on it: Tome reads whichever controller was used last. If the buttons are wrong, the overlay will say **no mapping, read as …**. Turn on Steam Input for that controller type (Steam → **Settings → Controller**) so it reaches Tome as a standard pad. |
+| External controller does nothing, or buttons are mixed up | Press a button on it: Tome reads whichever controller was used last. **Menu → Debug overlay** lists every controller Tome sees and how it reads each; Switch controllers show as **Switch, read by Tome**. If it says **no mapping, read as …** and the buttons are wrong, turn on Steam Input for that controller type (Steam → **Settings → Controller**) so it reaches Tome as a standard pad. |
 | Back grips do nothing | Bind them to keys in the Steam Input layout ([steam-input-layout.md](steam-input-layout.md)). |
 | Update says "Can't write next to the AppImage" | The folder holding the AppImage must be writable; move it to `~/Applications` (or reinstall with the command above). |
 | After **Restart now**, Tome doesn't come back | Start it again from the Library; the new version is already installed. |
