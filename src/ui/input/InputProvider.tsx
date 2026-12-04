@@ -6,6 +6,7 @@ import type { ActionEvent, Button, InputContext, Rotation } from '../../core/inp
 import { INPUT } from '../../core/input/config';
 import { EMPTY_FRAME, InputEngine, mergeFrames, type AnalogOutput, type PadFrame } from '../../core/input/engine';
 import { keyMap, normaliseKey } from '../../core/input/keyboard';
+import { PadPicker, padFrame } from '../../core/input/pads';
 import { store } from '../store';
 
 export interface InputHandler {
@@ -42,48 +43,13 @@ interface InputApi {
 
 const Ctx = createContext<InputApi | null>(null);
 
-const PAD_BUTTONS: [number, Button][] = [
-  [0, 'A'],
-  [1, 'B'],
-  [2, 'X'],
-  [3, 'Y'],
-  [4, 'L1'],
-  [5, 'R1'],
-  [8, 'View'],
-  [9, 'Menu'],
-  [10, 'L3'],
-  [11, 'R3'],
-  [12, 'Up'],
-  [13, 'Down'],
-  [14, 'Left'],
-  [15, 'Right'],
-];
-
-function padFrame(gp: Gamepad): PadFrame {
-  const buttons = new Set<Button>();
-  for (const [i, b] of PAD_BUTTONS) if (gp.buttons[i]?.pressed) buttons.add(b);
-  return {
-    buttons,
-    lx: gp.axes[0] ?? 0,
-    ly: gp.axes[1] ?? 0,
-    rx: gp.axes[2] ?? 0,
-    ry: gp.axes[3] ?? 0,
-    l2: gp.buttons[6]?.value ?? 0,
-    r2: gp.buttons[7]?.value ?? 0,
-  };
-}
-
-function padSignature(gp: Gamepad): string {
-  return gp.buttons.map((b) => (b.pressed ? '1' : b.value > 0.05 ? 'v' : '0')).join('') + gp.axes.map((a) => (Math.abs(a) > 0.2 ? Math.sign(a) : 0)).join('');
-}
-
 export function InputProvider({ children }: { children: ReactNode }) {
   const stack = useRef<Entry[]>([]);
   const nextId = useRef(1);
   const awakeUntil = useRef(0);
   const rotation = useRef<Rotation>('none');
   const lastInput = useRef(performance.now());
-  const activePad = useRef<number | null>(null);
+  const picker = useRef(new PadPicker());
   const apiRef = useRef<InputApi | null>(null);
 
   if (!apiRef.current) {
@@ -103,8 +69,9 @@ export function InputProvider({ children }: { children: ReactNode }) {
       },
       lastInputAt: () => lastInput.current,
       rumble(kind) {
-        if (!store.get().settings.haptics || activePad.current === null) return;
-        const gp = navigator.getGamepads()[activePad.current];
+        const active = picker.current.active;
+        if (!store.get().settings.haptics || active === null) return;
+        const gp = navigator.getGamepads()[active];
         const act = gp?.vibrationActuator;
         if (!act) return;
         const tick = () => act.playEffect('dual-rumble', { duration: 18, strongMagnitude: 0, weakMagnitude: 0.35 }).catch(() => {});
@@ -115,7 +82,11 @@ export function InputProvider({ children }: { children: ReactNode }) {
         navigator
           .getGamepads()
           .filter((g): g is Gamepad => !!g)
-          .map((g) => `${g.index}: ${g.id} [${g.mapping || 'no mapping'}]${g.index === activePad.current ? ' ← active' : ''}`),
+          .map((g) => {
+            const layout = picker.current.layout(g);
+            const how = g.mapping === 'standard' ? 'standard' : `no mapping, read as ${layout}`;
+            return `${g.index}: ${g.id} [${how}]${g.index === picker.current.active ? ' ← active' : ''}`;
+          }),
     };
   }
 
@@ -124,7 +95,6 @@ export function InputProvider({ children }: { children: ReactNode }) {
     const keys = new Set<Button>();
     // Keys pressed since the last frame: a tap shorter than a frame still registers once.
     const tapped = new Set<Button>();
-    const signatures = new Map<number, string>();
     let last = performance.now();
     let timer: number | null = null;
     let raf: number | null = null;
@@ -161,20 +131,6 @@ export function InputProvider({ children }: { children: ReactNode }) {
       schedule(true);
     };
 
-    function pickPad(): Gamepad | null {
-      const pads = navigator.getGamepads().filter((g): g is Gamepad => !!g && g.connected);
-      if (!pads.length) return null;
-      // The standard-mapped pad that most recently had input wins (§6.2).
-      const hasStandard = pads.some((g) => g.mapping === 'standard');
-      for (const gp of pads) {
-        const sig = padSignature(gp);
-        const changed = signatures.get(gp.index) !== sig;
-        signatures.set(gp.index, sig);
-        if (changed && /[1v]/.test(sig) && (gp.mapping === 'standard' || !hasStandard)) activePad.current = gp.index;
-      }
-      return pads.find((g) => g.index === activePad.current) ?? pads.find((g) => g.mapping === 'standard') ?? pads[0]!;
-    }
-
     function tick() {
       raf = null;
       timer = null;
@@ -182,7 +138,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       const now = performance.now();
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      const gp = pickPad();
+      const picked = picker.current.pick(navigator.getGamepads(), now);
       // Keyboard Z/C act as fully pulled triggers (§6.5).
       const held = new Set([...keys, ...tapped]);
       const forced = new Set(tapped);
@@ -191,7 +147,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       kbButtons.delete('L2');
       kbButtons.delete('R2');
       const kb: PadFrame = { ...EMPTY_FRAME, buttons: kbButtons, l2: held.has('L2') ? 1 : 0, r2: held.has('R2') ? 1 : 0 };
-      const frame = mergeFrames(gp ? padFrame(gp) : EMPTY_FRAME, kb);
+      const frame = mergeFrames(picked ? padFrame(picked.pad, picked.rest) : EMPTY_FRAME, kb);
       const top = stack.current[stack.current.length - 1];
       const out = engine.update(frame, now, top?.handler.current.context ?? 'library', rotation.current, forced, {
         selectTrigger: top?.handler.current.triggerSelect?.() ?? false,
@@ -229,6 +185,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
     window.addEventListener('keyup', keyup);
     window.addEventListener('blur', blur);
     window.addEventListener('gamepadconnected', wake);
+    window.addEventListener('gamepaddisconnected', wake);
     window.addEventListener('wheel', wake, { passive: true });
     window.addEventListener('pointermove', wake, { passive: true });
     schedule(true);
@@ -240,6 +197,7 @@ export function InputProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('keyup', keyup);
       window.removeEventListener('blur', blur);
       window.removeEventListener('gamepadconnected', wake);
+      window.removeEventListener('gamepaddisconnected', wake);
       window.removeEventListener('wheel', wake);
       window.removeEventListener('pointermove', wake);
     };
