@@ -9,7 +9,7 @@ import { api } from '../api';
 import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useApp } from '../store';
-import { C, FONT, chakra } from '../tokens';
+import { C, FONT, chakra, heading } from '../tokens';
 import { PromptBar } from '../components/Glyph';
 import { Eyebrow } from '../components/Game';
 import { BookLogo, Check, ChevronLeft, Folder, Spinner } from '../components/Icons';
@@ -53,7 +53,7 @@ export function FolderPicker({ firstRun = false, onClose }: { firstRun?: boolean
     setAdding(true);
     try {
       await addFolder(path);
-      toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'FOLDER ADDED', line: path.split('/').pop() || path });
+      toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'Folder added', line: path.split('/').pop() || path });
       onClose();
     } finally {
       setAdding(false);
@@ -105,16 +105,20 @@ export function FolderPicker({ firstRun = false, onClose }: { firstRun?: boolean
     <div style={{ position: 'absolute', inset: 0, zIndex: firstRun ? 0 : 60, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
       <header style={{ height: 76, flex: 'none', display: 'flex', alignItems: 'center', gap: 12, padding: '0 40px', borderBottom: `1px solid ${C.line1}` }}>
         <BookLogo />
-        <span style={{ font: chakra(700, 22), letterSpacing: '0.18em' }}>TOME</span>
+        <span className="label" style={{ font: heading(700, 22), letterSpacing: '0.18em' }}>
+          Tome
+        </span>
       </header>
       <main style={{ flex: 1, minHeight: 0, display: 'flex', gap: 40, padding: '32px 40px 24px' }}>
         <aside style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Eyebrow>{firstRun ? 'WELCOME' : 'LIBRARY FOLDERS'}</Eyebrow>
-          <h1 style={{ margin: 0, font: chakra(600, 32, 1.1) }}>Add a folder with PDFs or comics</h1>
+          <Eyebrow>{firstRun ? 'Welcome' : 'Library folders'}</Eyebrow>
+          <h1 style={{ margin: 0, font: heading(600, 32, 1.1) }}>Add a folder with PDFs or comics</h1>
           <span style={{ fontSize: 15, lineHeight: 1.5, color: C.textMuted }}>
             {firstRun ? 'Nothing turned up in Documents or Downloads. ' : ''}Tome reads every PDF and comic (CBZ, CBR, CB7, CBT) in the folder you add, including subfolders. Files stay where they are.
           </span>
-          <span style={{ marginTop: 14, font: chakra(600, 12), letterSpacing: '0.16em', color: C.textDim }}>PLACES</span>
+          <span className="label" style={{ marginTop: 14, font: chakra(600, 12), letterSpacing: '0.16em', color: C.textDim }}>
+            Places
+          </span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {roots.map((r, i) => {
               const f = focused === `r:${i}`;

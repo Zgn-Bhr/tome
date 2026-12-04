@@ -6,7 +6,7 @@ import { serpentineGraph } from '../../../core/input/focus';
 import { stageForPage } from '../../../core/stages/derive';
 import { useInput } from '../../input/InputProvider';
 import { useFocus } from '../../focus/useFocus';
-import { C, chakra } from '../../tokens';
+import { C, chakra, heading, shade } from '../../tokens';
 import { PromptItem } from '../../components/Glyph';
 import { Scrim } from '../../components/Overlay';
 import { StageMap, geometry } from '../../components/StageMap';
@@ -63,14 +63,16 @@ export function StageMapOverlay({
           padding: '28px 40px 22px',
           background: C.surfaceModal,
           borderLeft: `1px solid ${C.line3}`,
-          boxShadow: '-20px 0 60px rgba(0,0,0,0.5)',
+          boxShadow: `-20px 0 60px ${shade(0.5)}`,
           display: 'flex',
           flexDirection: 'column',
           animation: 'sheet-in 150ms ease-out',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-          <h2 style={{ margin: 0, font: chakra(600, 18), letterSpacing: '0.08em' }}>STAGE MAP</h2>
+          <h2 className="label" style={{ margin: 0, font: heading(600, 18), letterSpacing: '0.08em' }}>
+            Stage map
+          </h2>
           <span style={{ fontSize: 13, color: C.textDim }}>{stages.length} stages</span>
         </div>
         {stages.length ? (

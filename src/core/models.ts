@@ -10,7 +10,9 @@ export type BookId = string; // sha1 of (file size + first 1 MiB)
  */
 export type BookKind = 'book' | 'paper' | 'manual' | 'comic';
 export type StageSource = 'outline' | 'headings' | 'even';
-export type PageTheme = 'paper' | 'sepia' | 'night' | 'dim';
+/** black, ivory and warmNight belong to the True Black, Clay and Dark Clay UI themes (docs/themes §1.6). */
+export type PageTheme = 'paper' | 'sepia' | 'night' | 'dim' | 'black' | 'ivory' | 'warmNight';
+export const PAGE_THEME_IDS: readonly PageTheme[] = ['paper', 'sepia', 'night', 'dim', 'black', 'ivory', 'warmNight'];
 /** `spread`: two pages side by side (core/reader/spread.ts). */
 export type FitMode = 'width' | 'page' | 'column' | 'spread';
 export type Orientation = 'landscape' | 'tate-left' | 'tate-right';
@@ -134,7 +136,23 @@ export type GutterSize = 'wide' | 'narrow' | 'none';
 export type DefaultFit = 'auto' | FitMode;
 export type PageTransition = 'slide' | 'instant';
 
+export type VisualEffects = 'full' | 'reduced' | 'off';
+
+/** Settings → Appearance (docs/themes/THEMES.md §1.7). */
+export interface Appearance {
+  /** A theme id from core/themes/themes.json. */
+  theme: string;
+  /** Phosphor's colour: green or amber. */
+  variant: string;
+  /** Super 16's Japanese companion labels. */
+  jpLabels: boolean;
+  effects: VisualEffects;
+  /** True Black: dim static chrome when idle and shift it a pixel now and then. */
+  burnIn: boolean;
+}
+
 export interface Settings {
+  appearance: Appearance;
   folders: string[];
   includeSdCards: boolean;
   /** Scan and show the game manuals ES-DE downloads (off: they're skipped and hidden). */

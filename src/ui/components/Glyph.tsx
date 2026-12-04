@@ -14,14 +14,17 @@ type Variant = 'default' | 'primary' | 'secondary' | 'gold';
 
 export function Glyph({ name, variant = 'default', size = 28 }: { name: GlyphName; variant?: Variant; size?: number }) {
   const fill = variant === 'primary' ? C.goldOn : variant === 'secondary' ? C.glyphRing : C.glyphBg;
-  const fg = variant === 'primary' || variant === 'gold' ? C.gold : C.glyphText;
+  const fg = variant === 'primary' ? C.glyphPrimaryText : variant === 'gold' ? C.gold : C.glyphText;
   const goldFace = variant === 'gold';
+  // Outline and bordered glyph styles (docs/themes §2.5) draw a 1 px ring; transparent by default.
+  const ring = variant === 'primary' ? undefined : 'inset 0 0 0 1px var(--color-glyphBorder)';
   const base: CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     flex: 'none',
     color: goldFace ? C.goldOn : fg,
+    ...(ring ? { boxShadow: ring } : {}),
   };
   switch (name) {
     case 'A':
@@ -128,6 +131,7 @@ export function PromptItem({ p, size = 15, gap = 10 }: { p: Prompt; size?: numbe
 export function PromptBar({ prompts, left }: { prompts: Prompt[]; left?: ReactNode }) {
   return (
     <footer
+      className="burnin"
       style={{
         position: 'relative',
         height: 60,
@@ -182,11 +186,10 @@ export function Button({
         color: primary ? C.goldOn : C.textPrimary,
         font: chakra(700, size),
         letterSpacing: '0.06em',
-        fontFamily: FONT.chakra,
       }}
     >
       <Glyph name={glyph} variant={primary ? 'primary' : 'secondary'} />
-      {label}
+      <span className="label">{label}</span>
     </div>
   );
 }

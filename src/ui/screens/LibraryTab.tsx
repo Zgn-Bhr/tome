@@ -20,7 +20,7 @@ import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookGame, useBookViews } from '../store';
-import { C, FONT, chakra } from '../tokens';
+import { C, FONT, cap, chakra, glow, heading } from '../tokens';
 import { Button, Glyph, PromptBar } from '../components/Glyph';
 import { Bar, Eyebrow, SegmentedProgress, StatTile, stageSegments } from '../components/Game';
 import { Cover } from '../components/Cover';
@@ -118,7 +118,7 @@ export function LibraryTab({ cycleTab, goTab, openSort }: TabProps & { openSort:
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Glyph name="L2" />
             {filters.map((f) => (
-              <Chip key={f} active={f === filter} label={`${f.toUpperCase()} ${counts[f]}`} />
+              <Chip key={f} active={f === filter} label={`${cap(f)} ${counts[f]}`} />
             ))}
             <Glyph name="R2" />
           </div>
@@ -152,7 +152,7 @@ export function LibraryTab({ cycleTab, goTab, openSort }: TabProps & { openSort:
                 ))}
               </div>
             )}
-            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, background: `linear-gradient(rgba(13,17,32,0), ${C.bgBase})`, pointerEvents: 'none' }} />
+            <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, background: `linear-gradient(${glow(C.bgBase, 0)}, ${C.bgBase})`, pointerEvents: 'none' }} />
           </div>
           {focusedView ? <SelectedPanel v={focusedView} /> : <div style={{ width: 340, flex: 'none' }} />}
         </div>
@@ -190,7 +190,7 @@ function Chip({ active, label }: { active: boolean; label: string }) {
         letterSpacing: '0.08em',
       }}
     >
-      {label}
+      <span className="label">{label}</span>
     </span>
   );
 }
@@ -222,9 +222,9 @@ function SelectedPanel({ v }: { v: BookView }) {
       style={{ position: 'relative', width: 340, flex: 'none', marginBottom: 24, borderRadius: 20, background: C.surface1, border: `1px solid ${C.line3}`, padding: 24, display: 'flex', flexDirection: 'column' }}
     >
       <Eyebrow size={12}>
-        {book.kind === 'manual' ? `MANUAL · ${(book.author ?? '').toUpperCase()}` : book.kind.toUpperCase()} · {book.pageCount ? `${book.pageCount} PAGES` : 'READING…'}
+        {book.kind === 'manual' ? `Manual · ${book.author ?? ''}` : cap(book.kind)} · {book.pageCount ? `${book.pageCount} pages` : 'Reading…'}
       </Eyebrow>
-      <h2 className="clamp2" style={{ margin: '12px 0 0', font: chakra(600, 24, 1.15) }}>
+      <h2 className="clamp2" style={{ margin: '12px 0 0', font: heading(600, 24, 1.15) }}>
         {book.title}
       </h2>
       <span className="ellipsis" style={{ marginTop: 8, font: `400 13px/1.3 ${FONT.mono}`, color: C.textDim }}>
@@ -234,8 +234,8 @@ function SelectedPanel({ v }: { v: BookView }) {
         <>
           <div style={{ marginTop: 22, display: 'flex', justifyContent: 'space-between', fontSize: 13, color: C.textMuted, gap: 10 }}>
             <span className="ellipsis">
-              <span style={{ font: chakra(600, 13), color: C.textPrimary, letterSpacing: '0.06em' }}>
-                STAGE {opened ? stage.index + 1 : 1}/{stages.length}
+              <span className="label" style={{ font: chakra(600, 13), color: C.textPrimary, letterSpacing: '0.06em' }}>
+                Stage {opened ? stage.index + 1 : 1}/{stages.length}
               </span>{' '}
               · {stageTitle(opened ? stage : stages[0]!)}
             </span>
@@ -264,8 +264,8 @@ function SelectedPanel({ v }: { v: BookView }) {
       ) : null}
       <div style={{ flex: 1 }} />
       <div style={{ display: 'flex', gap: 10 }}>
-        <Button glyph="A" label={opened ? 'CONTINUE' : 'START'} grow size={15} />
-        <Button glyph="X" label="MAP" kind="secondary" size={15} />
+        <Button glyph="A" label={opened ? 'Continue' : 'Start'} grow size={15} />
+        <Button glyph="X" label="Map" kind="secondary" size={15} />
       </div>
     </aside>
   );
@@ -284,14 +284,14 @@ function SortMenu({ current, onPick, onClose }: { current: LibrarySort; onPick: 
   });
   return (
     <Dialog
-      title="SORT BY"
+      title="Sort by"
       width={420}
       prompts={[
         { glyphs: ['A'], label: 'Choose' },
         { glyphs: ['B'], label: 'Close' },
       ]}
     >
-      <MenuList rows={SORTS.map((s) => ({ id: s, label: SORT_LABELS[s], ...(s === current ? { value: 'CURRENT', tag: true } : {}) }))} focused={focused} />
+      <MenuList rows={SORTS.map((s) => ({ id: s, label: SORT_LABELS[s], ...(s === current ? { value: 'Current', tag: true } : {}) }))} focused={focused} />
     </Dialog>
   );
 }

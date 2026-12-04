@@ -9,8 +9,8 @@
 @import '@fontsource/literata/600.css';
 @import '@fontsource/literata/400-italic.css';
 
+/* Colours and fonts come from the active UI theme (ui/theme.ts sets them on :root). */
 :root {
-  --cyan: #58c7e6;
   --t-focus: 120ms;
 }
 
@@ -25,9 +25,9 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0d1120;
-  color: #eef1f8;
-  font-family: Inter, system-ui, sans-serif;
+  background: var(--c-bgBase);
+  color: var(--c-textPrimary);
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
@@ -38,6 +38,16 @@ button {
   color: inherit;
 }
 
+/* Labels (eyebrows, tabs, buttons, chips, values) are written in sentence case
+   and shown in capitals, except in sentence-case themes (docs/themes §2.6). */
+.label {
+  text-transform: uppercase;
+}
+:root[data-casing='sentence'] .label {
+  text-transform: none;
+  letter-spacing: normal !important;
+}
+
 /* Hide the mouse pointer until the trackpad moves it. */
 body.pointer-hidden,
 body.pointer-hidden * {
@@ -46,7 +56,7 @@ body.pointer-hidden * {
 
 /* Focus style (§6.6): 3px cyan outline, soft halo, 120 ms ease-out. */
 .focusable {
-  outline: 3px solid transparent;
+  outline: var(--focus-width) solid transparent;
   outline-offset: 3px;
   transition:
     outline-color var(--t-focus) ease-out,
@@ -54,16 +64,27 @@ body.pointer-hidden * {
     transform var(--t-focus) ease-out;
 }
 .focusable.is-focused {
-  outline-color: var(--cyan);
+  outline-color: var(--c-cyan);
   box-shadow:
-    0 0 0 9px rgba(88, 199, 230, 0.14),
-    0 24px 48px rgba(0, 0, 0, 0.45);
+    0 0 0 9px var(--c-focusHaloSoft),
+    0 24px 48px rgba(var(--shadow-rgb), calc(0.45 * var(--shadow-k)));
 }
 .focusable.lift.is-focused {
   transform: translateY(-4px);
   box-shadow:
-    0 0 0 8px rgba(88, 199, 230, 0.16),
-    0 16px 32px rgba(0, 0, 0, 0.5);
+    0 0 0 8px var(--c-focusHalo),
+    0 16px 32px rgba(var(--shadow-rgb), calc(0.5 * var(--shadow-k)));
+}
+
+/* True Black's burn-in protection (docs/themes §3.4): static chrome dims after
+   10 s without input and shifts by a pixel now and then. Off unless the theme
+   and Settings ask for it (ui/burnin.ts sets the attributes). */
+:root[data-burnin] .burnin {
+  translate: var(--burnin-x, 0) var(--burnin-y, 0);
+  transition: opacity 600ms ease-out;
+}
+:root[data-burnin][data-idle] .burnin {
+  opacity: 0.4;
 }
 
 .reduce-motion {

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme — Neon Noir</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;padding:40px;display:flex;gap:40px;position:relative;overflow:hidden;background:#07070D;color:#E9F6FF;font-family:Rajdhani,system-ui,sans-serif;background-image:linear-gradient(rgba(42,44,85,0.35) 1px, rgba(0,0,0,0) 1px),linear-gradient(90deg, rgba(42,44,85,0.35) 1px, rgba(0,0,0,0) 1px);background-size:40px 40px">
+
+  <section aria-label="Theme definition" style="position:relative;width:420px;flex:none;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span style="font:400 12px/1 'Share Tech Mono',monospace;letter-spacing:0.12em;color:#05D9E8">THEME_03 // CYBERPUNK</span>
+      <h1 style="margin:0;font:700 54px/1 Oxanium,sans-serif;letter-spacing:0.04em;color:#E9F6FF;text-shadow:-3px 0 #FF2A6D,3px 0 #05D9E8">NEON NOIR</h1>
+      <p style="margin:0;font-size:17px;font-weight:500;line-height:1.4;color:#9AB3C8">Rain-slick megacity HUD: chamfered panels, glitch type, data readouts, hazard stripes for warnings.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px">
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#2A2C55;padding:1px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"><div style="height:100%;background:#07070D;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div></div><span style="font-size:14px;font-weight:600">Void</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#07070D</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#0F1020;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Panel</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#0F1020</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#2A2C55;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Grid line</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#2A2C55</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#E9F6FF;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Text</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#E9F6FF</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#05D9E8;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Ice · focus</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#05D9E8</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#FF2A6D;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Signal · reward</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#FF2A6D</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:repeating-linear-gradient(-45deg,#F5D300 0 8px,#07070D 8px 16px);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Hazard</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#F5D300</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:50px;background:#005678;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"></div><span style="font-size:14px;font-weight:600">Deep teal</span><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">#005678</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #2A2C55"><span style="font:700 30px/1 Oxanium,sans-serif;text-shadow:-2px 0 #FF2A6D,2px 0 #05D9E8">TOME 14</span><span style="font-size:13px;color:#7890AA">Oxanium · titles</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #2A2C55"><span style="font:600 22px/1 Rajdhani,sans-serif">Continue reading · Stage map</span><span style="font-size:13px;color:#7890AA">Rajdhani · UI</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px"><span style="font:400 16px/1 'Share Tech Mono',monospace;color:#05D9E8">SYS//READ 096.528 — 18%</span><span style="font-size:13px;color:#7890AA">Share Tech Mono · data</span></div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="width:30px;height:30px;background:#05D9E8;padding:1.5px;box-sizing:border-box;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)"><span style="width:100%;height:100%;background:#0F1020;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 14px/1 Oxanium,sans-serif;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)">A</span></span>
+      <span style="width:30px;height:30px;background:#05D9E8;padding:1.5px;box-sizing:border-box;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)"><span style="width:100%;height:100%;background:#0F1020;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 14px/1 Oxanium,sans-serif;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)">B</span></span>
+      <span style="width:30px;height:30px;background:#05D9E8;padding:1.5px;box-sizing:border-box;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)"><span style="width:100%;height:100%;background:#0F1020;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 14px/1 Oxanium,sans-serif;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)">X</span></span>
+      <span style="width:30px;height:30px;background:#05D9E8;padding:1.5px;box-sizing:border-box;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)"><span style="width:100%;height:100%;background:#0F1020;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 14px/1 Oxanium,sans-serif;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)">Y</span></span>
+      <span style="height:24px;min-width:36px;box-sizing:border-box;padding:0 6px;background:#161731;border-bottom:2px solid #05D9E8;color:#E9F6FF;display:flex;align-items:center;justify-content:center;font:700 12px/1 Oxanium,sans-serif;transform:skewX(-12deg)">L1</span>
+      <span style="height:24px;min-width:36px;box-sizing:border-box;padding:0 6px;background:#161731;border-bottom:2px solid #05D9E8;color:#E9F6FF;display:flex;align-items:center;justify-content:center;font:700 12px/1 Oxanium,sans-serif;transform:skewX(-12deg)">R1</span>
+      <button style="margin-left:6px;display:flex;align-items:center;gap:8px;height:36px;padding:0 18px 0 6px;border:0;background:#FF2A6D;color:#07070D;font:700 14px/1 Oxanium,sans-serif;letter-spacing:0.08em;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"><span style="width:24px;height:24px;background:#07070D;color:#FF2A6D;display:flex;align-items:center;justify-content:center;font-size:12px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)">A</span>RESUME</button>
+    </div>
+  </section>
+
+  <section aria-label="Theme preview" style="position:relative;width:740px;flex:none;display:flex;flex-direction:column;gap:18px">
+    <div style="width:740px;height:462px;box-sizing:border-box;padding:1px;background:#2A2C55;clip-path:polygon(22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%,0 22px)">
+    <div aria-label="Preview of the library home in this theme" style="position:relative;width:100%;height:100%;overflow:hidden;background:#07070D;display:flex;flex-direction:column;clip-path:polygon(21px 0,100% 0,100% calc(100% - 21px),calc(100% - 21px) 100%,0 100%,0 21px)">
+      <div style="height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 30px;border-bottom:1px solid #2A2C55">
+        <span style="font:700 20px/1 Oxanium,sans-serif;letter-spacing:0.08em;text-shadow:-2px 0 #FF2A6D,2px 0 #05D9E8">TOME</span>
+        <div style="display:flex;align-items:center;gap:16px;font-weight:600;font-size:14px;letter-spacing:0.1em">
+          <span style="font:700 10px/1 Oxanium,sans-serif;color:#7890AA">L1</span>
+          <span style="padding:15px 2px 12px;border-bottom:3px solid #05D9E8;color:#05D9E8">HOME</span>
+          <span style="color:#9AB3C8">LIBRARY</span>
+          <span style="color:#9AB3C8">TROPHIES</span>
+          <span style="font:700 10px/1 Oxanium,sans-serif;color:#7890AA">R1</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8">LV.14<div style="width:64px;height:5px;background:#161731"><div style="width:62%;height:100%;background:#FF2A6D"></div></div>1240</div>
+      </div>
+
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:14px 22px 0">
+        <div style="display:flex;gap:14px;height:184px;flex:none">
+          <div style="position:relative;flex:1;min-width:0;display:flex;gap:16px;padding:14px;box-sizing:border-box;background:#0F1020;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)">
+            <span aria-hidden="true" style="position:absolute;right:6px;top:6px;width:12px;height:12px;border-right:2px solid #05D9E8;border-top:2px solid #05D9E8"></span>
+            <span aria-hidden="true" style="position:absolute;left:6px;bottom:6px;width:12px;height:12px;border-left:2px solid #05D9E8;border-bottom:2px solid #05D9E8"></span>
+            <div style="width:116px;height:156px;flex:none;background:#1F3B2D;padding:6px;box-sizing:border-box;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)"><div style="height:100%;box-sizing:border-box;border:1px solid #B79A55;display:flex;align-items:center;justify-content:center;padding:6px;text-align:center;font:600 11px/1.2 Georgia,serif;letter-spacing:0.06em;color:#E9C77B">ORIGIN OF SPECIES</div></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+              <span style="font:400 11px/1 'Share Tech Mono',monospace;color:#05D9E8">// CONTINUE_READING</span>
+              <span style="margin-top:8px;font:700 21px/1.1 Oxanium,sans-serif">On the Origin of Species</span>
+              <span style="margin-top:4px;font-size:15px;font-weight:500;color:#9AB3C8">Charles Darwin</span>
+              <div style="flex:1"></div>
+              <div style="display:flex;justify-content:space-between;width:260px;font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8"><span>STG 05/15 · NAT.SELECTION</span><span>18%</span></div>
+              <div aria-hidden="true" style="margin-top:7px;width:260px;display:flex;gap:4px;padding-left:3px">
+                <div style="flex:1;height:7px;background:#FF2A6D;transform:skewX(-30deg)"></div>
+                <div style="flex:1;height:7px;background:#FF2A6D;transform:skewX(-30deg)"></div>
+                <div style="flex:1;height:7px;background:#FF2A6D;transform:skewX(-30deg)"></div>
+                <div style="flex:1;height:7px;background:#FF2A6D;transform:skewX(-30deg)"></div>
+                <div style="flex:1;height:7px;background:#161731;transform:skewX(-30deg);overflow:hidden"><div style="width:35%;height:100%;background:#05D9E8"></div></div>
+                <div style="flex:1;height:7px;background:#161731;transform:skewX(-30deg)"></div>
+                <div style="flex:1;height:7px;background:#161731;transform:skewX(-30deg)"></div>
+                <div style="flex:1;height:7px;background:#161731;transform:skewX(-30deg)"></div>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:8px">
+                <button style="display:flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 5px;border:0;background:#FF2A6D;color:#07070D;font:700 12px/1 Oxanium,sans-serif;letter-spacing:0.08em;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)"><span style="width:22px;height:22px;background:#07070D;color:#FF2A6D;display:flex;align-items:center;justify-content:center;font-size:11px">A</span>RESUME</button>
+                <button style="display:flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 5px;box-sizing:border-box;border:1px solid #05D9E8;background:transparent;color:#05D9E8;font:700 12px/1 Oxanium,sans-serif;letter-spacing:0.08em"><span style="width:22px;height:20px;background:#161731;display:flex;align-items:center;justify-content:center;font-size:11px">X</span>STAGE MAP</button>
+              </div>
+            </div>
+          </div>
+          <div style="position:relative;width:190px;flex:none;box-sizing:border-box;padding:14px;background:#0F1020;display:flex;flex-direction:column;gap:8px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)">
+            <span style="font:400 11px/1 'Share Tech Mono',monospace;color:#05D9E8">DAILY_QUEST</span>
+            <span style="font:700 34px/1 Oxanium,sans-serif">07<span style="font-size:18px;color:#7890AA">/25</span></span>
+            <span style="font-size:14px;font-weight:600;color:#9AB3C8">pages · +50 XP</span>
+            <div style="flex:1"></div>
+            <div style="display:flex;align-items:stretch;background:#161731">
+              <span style="width:10px;flex:none;background:repeating-linear-gradient(-45deg,#F5D300 0 4px,#07070D 4px 8px)"></span>
+              <span style="padding:7px 8px;font:400 11px/1.3 'Share Tech Mono',monospace;color:#F5D300">STREAK 06 — READ TODAY</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;font:400 11px/1 'Share Tech Mono',monospace;color:#9AB3C8"><span>RECENTLY_ADDED</span><span>R2 // ALL</span></div>
+          <div style="display:flex;gap:14px">
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;background:#EFE7D6;display:flex;align-items:center;justify-content:center;font:600 9px/1.2 Georgia,serif;letter-spacing:0.1em;color:#2A241C;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">MEDITATIONS</div><div style="height:3px;background:#FF2A6D"></div></div>
+            <div style="position:relative;display:flex;flex-direction:column;gap:6px">
+              <div style="position:relative;width:88px;height:122px;background:#FAFAF7;display:flex;flex-direction:column;gap:4px;padding:10px 8px;box-sizing:border-box;box-shadow:0 0 0 2px #05D9E8,0 0 22px rgba(5,217,232,0.5)"><span style="font:700 6px/1 sans-serif;letter-spacing:0.14em;color:#1F7A8C">REVIEW</span><span style="font:700 8px/1.25 sans-serif;color:#1B1D22">A review of sleep regulation</span><div style="margin-top:4px;height:2px;background:#D0D3D9"></div><div style="height:2px;background:#D0D3D9"></div><div style="height:2px;background:#D0D3D9"></div><div style="width:60%;height:2px;background:#D0D3D9"></div><span aria-hidden="true" style="position:absolute;left:-4px;right:-4px;top:50px;height:2px;background:#05D9E8;box-shadow:0 0 10px #05D9E8"></span></div>
+              <span aria-hidden="true" style="position:absolute;left:-7px;top:-7px;width:10px;height:10px;border-left:2px solid #05D9E8;border-top:2px solid #05D9E8"></span>
+              <span aria-hidden="true" style="position:absolute;right:-7px;top:117px;width:10px;height:10px;border-right:2px solid #05D9E8;border-bottom:2px solid #05D9E8"></span>
+              <div style="height:3px;background:#161731"><div style="width:42%;height:100%;background:#05D9E8"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;background:#15253F;display:flex;align-items:center;justify-content:center;font:600 11px/1 Georgia,serif;letter-spacing:0.06em;color:#F1ECE0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">MOBY-DICK</div><div style="height:3px;background:#161731"><div style="width:7%;height:100%;background:#FF2A6D"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;background:#C38A2E;display:flex;align-items:center;justify-content:center;text-align:center;font:600 10px/1.2 Georgia,serif;letter-spacing:0.08em;color:#1C1408;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">THE ART<br>OF WAR</div><div style="height:3px;background:#161731"><div style="width:64%;height:100%;background:#FF2A6D"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;background:#23262E;display:flex;align-items:center;justify-content:center;font:600 9px/1 Georgia,serif;letter-spacing:0.08em;color:#B9D3B0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)">FRANKENSTEIN</div><div style="height:3px;background:#161731"><div style="width:23%;height:100%;background:#FF2A6D"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:38px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:0 30px 0 22px;border-top:1px solid #2A2C55;background:#0A0A14;font-size:14px;font-weight:600;color:#9AB3C8">
+        <div style="display:flex;align-items:center;gap:6px"><span style="width:20px;height:20px;background:#161731;border-bottom:2px solid #05D9E8;box-sizing:border-box;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 10px/1 Oxanium,sans-serif">A</span>Open</div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="width:20px;height:20px;background:#161731;border-bottom:2px solid #05D9E8;box-sizing:border-box;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 10px/1 Oxanium,sans-serif">X</span>Stage map</div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="width:20px;height:20px;background:#161731;border-bottom:2px solid #05D9E8;box-sizing:border-box;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 10px/1 Oxanium,sans-serif">Y</span>Search</div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="width:20px;height:20px;background:#161731;border-bottom:2px solid #05D9E8;box-sizing:border-box;color:#05D9E8;display:flex;align-items:center;justify-content:center;font:700 10px/1 Oxanium,sans-serif">B</span>Quit</div>
+      </div>
+    </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:18px">
+      <div style="padding:18px;background:#0F1020;display:flex;flex-direction:column;gap:16px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)">
+        <span style="font:400 11px/1 'Share Tech Mono',monospace;letter-spacing:0.12em;color:#7890AA">STAGE_MAP NODES</span>
+        <div style="display:flex;align-items:center;padding:0 6px">
+          <span style="width:20px;height:20px;flex:none;background:#FF2A6D;transform:rotate(45deg)"></span>
+          <span style="flex:1;height:2px;background:#FF2A6D"></span>
+          <span style="width:20px;height:20px;flex:none;background:#FF2A6D;transform:rotate(45deg)"></span>
+          <span style="flex:1;height:2px;background:#FF2A6D"></span>
+          <span style="width:20px;height:20px;flex:none;box-sizing:border-box;border:3px solid #05D9E8;transform:rotate(45deg);box-shadow:0 0 14px rgba(5,217,232,0.7)"></span>
+          <span style="flex:1;border-top:2px dashed #2A2C55"></span>
+          <span style="width:18px;height:18px;flex:none;box-sizing:border-box;border:2px solid #2A2C55;transform:rotate(45deg)"></span>
+          <span style="flex:1;border-top:2px dashed #2A2C55"></span>
+          <span style="width:28px;height:28px;flex:none;box-sizing:border-box;border:2px solid #FF2A6D;transform:rotate(45deg);display:flex;align-items:center;justify-content:center"><span style="width:12px;height:12px;background:#FF2A6D"></span></span>
+        </div>
+        <span style="font-size:14px;font-weight:600;color:#9AB3C8">cleared · current · ahead · final</span>
+      </div>
+      <div style="padding:18px;background:#0F1020;display:flex;flex-direction:column;gap:16px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)">
+        <span style="font:400 11px/1 'Share Tech Mono',monospace;letter-spacing:0.12em;color:#7890AA">TOAST</span>
+        <div role="status" style="display:flex;align-items:center;gap:12px;padding:12px 14px 12px 0;background:#161731;border-left:4px solid #FF2A6D">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-left:12px"><span style="font:400 11px/1 'Share Tech Mono',monospace;color:#FF2A6D">STAGE_CLEAR // III</span><span style="font-size:16px;font-weight:600">Struggle for Existence</span></div>
+          <span style="font:700 22px/1 Oxanium,sans-serif;color:#FF2A6D;text-shadow:-2px 0 rgba(5,217,232,0.8)">+100</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookGame } from '../store';
 import { useGame } from '../game';
-import { C, chakra } from '../tokens';
+import { C, chakra, heading } from '../tokens';
 import { BreadcrumbHeader } from '../components/Header';
 import { Button, PromptBar } from '../components/Glyph';
 import { Bar, Eyebrow, Hex, StatTile } from '../components/Game';
@@ -122,7 +122,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
           <div style={{ display: 'flex', gap: 18 }}>
             <Cover book={book} width={120} height={168} radius={8} lift={false} />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-              <h1 className="clamp2" style={{ margin: 0, font: chakra(600, 24, 1.15) }}>
+              <h1 className="clamp2" style={{ margin: 0, font: heading(600, 24, 1.15) }}>
                 {book.title}
               </h1>
               {book.author ? (
@@ -134,7 +134,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
                 {book.kind === 'comic' ? (book.path.split('.').pop() ?? '').toUpperCase() : 'PDF'} · {book.pageCount || '…'} pages
               </span>
               <div style={{ flex: 1 }} />
-              <span style={{ font: chakra(700, 28), color: C.gold }}>{pct}%</span>
+              <span style={{ font: chakra(700, 28), color: C.goldText }}>{pct}%</span>
               <span style={{ fontSize: 12, color: C.textDim }}>
                 p. {opened ? page : 1} of {book.pageCount}
               </span>
@@ -165,7 +165,9 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
 
         <section aria-label="Stage map" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <h2 style={{ margin: 0, font: chakra(600, 18), letterSpacing: '0.08em' }}>STAGE MAP</h2>
+            <h2 className="label" style={{ margin: 0, font: heading(600, 18), letterSpacing: '0.08em' }}>
+              Stage map
+            </h2>
             <span style={{ fontSize: 13, color: C.textDim }}>{stages.length ? `${stages.length} stages · ${sourceNote}` : 'Reading the outline…'}</span>
           </div>
           {stages.length ? <StageMap stages={stages} currentIndex={current?.index ?? -1} cleared={bookGame.clearedStages} focusedIndex={Number(focused)} /> : <div style={{ height: 434 }} />}
@@ -232,15 +234,15 @@ export function StageCard({
   const len = stage.endPage - stage.startPage + 1;
   let at = 0;
   for (let p = stage.startPage; p <= stage.endPage; p++) if (counted.has(p)) at++;
-  const status = cleared ? 'CLEARED' : isCurrent || at > 0 ? 'IN PROGRESS' : 'NOT STARTED';
-  const statusColor = cleared ? C.gold : isCurrent ? C.cyan : C.textMuted;
+  const status = cleared ? 'Cleared' : isCurrent || at > 0 ? 'In progress' : 'Not started';
+  const statusColor = cleared ? C.goldText : isCurrent ? C.cyan : C.textMuted;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 24, padding: '18px 22px', borderRadius: 18, background: C.surface1, border: `1px solid ${C.line3}` }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: 250, minWidth: 0 }}>
         <Eyebrow size={12} color={statusColor}>
-          {stage.isFinal ? 'FINAL STAGE' : `STAGE ${stageNumeral(stage).toUpperCase()}`} · {status}
+          {stage.isFinal ? 'Final stage' : `Stage ${stageNumeral(stage)}`} · {status}
         </Eyebrow>
-        <span className="ellipsis" style={{ font: chakra(600, 22, 1.1) }}>
+        <span className="ellipsis" style={{ font: heading(600, 22, 1.1) }}>
           {stage.label}
         </span>
         <span style={{ fontSize: 13, color: C.textDim }}>
@@ -264,7 +266,7 @@ export function StageCard({
         </div>
         <Bar fraction={at / len} color={cleared ? C.gold : C.cyan} height={8} />
       </div>
-      <Button glyph="A" label="JUMP HERE" size={15} />
+      <Button glyph="A" label="Jump here" size={15} />
     </div>
   );
 }
@@ -279,7 +281,9 @@ function BookTrophies({ bookId, unlocked: keys, snap }: { bookId: string; unlock
   return (
     <section aria-label="Book trophies" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h2 style={{ margin: 0, font: chakra(600, 13), letterSpacing: '0.16em', color: C.gold }}>BOOK TROPHIES</h2>
+        <h2 className="label" style={{ margin: 0, font: chakra(600, 13), letterSpacing: '0.16em', color: C.goldText }}>
+          Book trophies
+        </h2>
         <span style={{ font: chakra(600, 13), color: C.textMuted }}>
           {unlocked} / {rows.length}
         </span>

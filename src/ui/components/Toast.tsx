@@ -1,7 +1,7 @@
 // Toasts (§7.10): top-right, one at a time, never within 1.5 s of a page turn.
 
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
-import { C, chakra } from '../tokens';
+import { C, chakra, shade } from '../tokens';
 import { Hex } from './Game';
 import { BookmarkIcon, Check, DownloadIcon, Folder } from './Icons';
 
@@ -110,7 +110,7 @@ function ToastView({ t, leaving, top }: { t: ToastSpec; leaving: boolean; top: n
         borderRadius: 16,
         background: C.toastBg,
         border: `1px solid ${gold ? C.goldToastBorder : C.line3}`,
-        boxShadow: '0 18px 40px rgba(0,0,0,0.55)',
+        boxShadow: `0 18px 40px ${shade(0.55)}`,
         animation: leaving ? `toast-out ${OUT_MS}ms ease-in forwards` : 'toast-in 250ms ease-out',
       }}
     >
@@ -124,7 +124,9 @@ function ToastView({ t, leaving, top }: { t: ToastSpec; leaving: boolean; top: n
         </Hex>
       )}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
-        <span style={{ font: chakra(700, 12), letterSpacing: '0.16em', color: gold ? C.gold : C.cyan }}>{t.eyebrow}</span>
+        <span className="label" style={{ font: chakra(700, 12), letterSpacing: '0.16em', color: gold ? C.goldText : C.cyan }}>
+          {t.eyebrow}
+        </span>
         <span className="ellipsis" style={{ fontSize: 15, fontWeight: 600, color: C.textPrimary }}>
           {t.line}
         </span>

@@ -5,6 +5,7 @@ import { DEFAULT_BACK_GRIP_KEYS } from './input/keyboard';
 import { GAME } from './gamification/config';
 
 export const DEFAULT_SETTINGS: Settings = {
+  appearance: { theme: 'default', variant: 'green', jpLabels: true, effects: 'full', burnIn: true },
   folders: ['~/Documents', '~/Downloads'],
   includeSdCards: true,
   gameManuals: true,
@@ -34,5 +35,6 @@ export function withDefaults(partial: Partial<Settings> | undefined): Settings {
     ...DEFAULT_SETTINGS,
     ...partial,
     backGripKeys: { ...DEFAULT_SETTINGS.backGripKeys, ...partial?.backGripKeys },
+    appearance: { ...DEFAULT_SETTINGS.appearance, ...partial?.appearance },
   };
 }

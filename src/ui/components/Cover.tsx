@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react';
 import type { Book } from '../../core/models';
 import { thumbUrl } from '../../shared/api';
-import { C, FONT, chakra } from '../tokens';
+import { C, FONT, chakra, shade } from '../tokens';
 import { Check } from './Icons';
 
 export function Cover({
@@ -37,7 +37,7 @@ export function Cover({
     borderRadius: radius,
     overflow: 'visible',
     background: C.surfaceNode,
-    boxShadow: shadow && !focused ? '0 10px 24px rgba(0,0,0,0.5)' : undefined,
+    boxShadow: shadow && !focused ? `0 10px 24px ${shade(0.5)}` : undefined,
     opacity: book.available ? 1 : 0.4,
   };
   return (

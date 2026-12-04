@@ -10,7 +10,7 @@ import { KEYS, KEY_ROWS, keyboardGraph, type KeyDef } from '../../core/input/key
 import { autoShift, backspace, insert, moveCursor, type TextState } from '../../core/input/textEdit';
 import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
-import { C, FONT, chakra } from '../tokens';
+import { C, FONT, chakra, shade } from '../tokens';
 import { PromptItem } from './Glyph';
 import { Scrim } from './Overlay';
 
@@ -89,7 +89,7 @@ export function TextField({ s, placeholder, error = false, width = GRID_W }: { s
 }
 
 /** The key grid. `focused` is null when focus is elsewhere on the screen. */
-export function KeyGrid({ focused, upper, doneLabel = 'DONE' }: { focused: string | null; upper: boolean; doneLabel?: string }) {
+export function KeyGrid({ focused, upper, doneLabel = 'Done' }: { focused: string | null; upper: boolean; doneLabel?: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: KEY_GAP }}>
       {KEY_ROWS.map((row, r) => (
@@ -118,7 +118,7 @@ export function KeyGrid({ focused, upper, doneLabel = 'DONE' }: { focused: strin
                   letterSpacing: k.char ? 0 : '0.08em',
                 }}
               >
-                {label}
+                {k.char ? label : <span className="label">{label}</span>}
               </div>
             );
           })}
@@ -133,7 +133,7 @@ export function Keyboard({
   initial = '',
   placeholder,
   max = 40,
-  doneLabel = 'DONE',
+  doneLabel = 'Done',
   validate,
   onDone,
   onCancel,
@@ -206,7 +206,7 @@ export function Keyboard({
           borderRadius: 24,
           background: C.surfaceModal,
           border: `1px solid ${C.line3}`,
-          boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
+          boxShadow: `0 30px 80px ${shade(0.6)}`,
           display: 'flex',
           flexDirection: 'column',
           gap: 16,

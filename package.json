@@ -1,7 +1,7 @@
 {
   "name": "tome",
   "productName": "Tome",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "description": "Tome Reader: a controller-first PDF and comic reader for Steam Deck Game Mode",
   "private": true,
   "license": "Apache-2.0",
@@ -25,8 +25,10 @@
   },
   "devDependencies": {
     "@fontsource/chakra-petch": "5.3.0",
+    "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/inter": "5.3.0",
     "@fontsource/literata": "5.3.0",
+    "@fontsource/source-serif-4": "^5.3.1",
     "@types/node": "24.19.0",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

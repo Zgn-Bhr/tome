@@ -1,7 +1,7 @@
 // Display menu (§7.8): a 360 px right-side sheet. ←/→ change values in place.
 
 import { useMemo } from 'react';
-import type { FitMode, PageTheme } from '../../../core/models';
+import { PAGE_THEME_IDS, type FitMode, type PageTheme } from '../../../core/models';
 import { columnGraph } from '../../../core/input/focus';
 import { FIT_LABEL } from '../../../core/reader/viewport';
 import { updateSettings } from '../../actions';
@@ -9,8 +9,10 @@ import { useInput } from '../../input/InputProvider';
 import { useFocus } from '../../focus/useFocus';
 import { useApp } from '../../store';
 import { MenuList, Sheet, type MenuRow } from '../../components/Overlay';
+import { PAGE_THEMES, cap } from '../../tokens';
+import { isDarkPage } from '../../../pdf/themes';
 
-const THEMES: PageTheme[] = ['paper', 'sepia', 'night', 'dim'];
+const THEMES = PAGE_THEME_IDS;
 const FITS: FitMode[] = ['width', 'page', 'spread', 'column'];
 const GUTTERS = ['wide', 'narrow', 'none'] as const;
 
@@ -108,33 +110,33 @@ export function DisplaySheet({
     theme: {
       id: 'theme',
       label: 'Page theme',
-      value: theme.toUpperCase(),
-      ...(theme === 'night' ? { hint: comic ? 'Darkens the art without inverting it' : 'Inverts figures too — try Dim for figure-heavy PDFs' } : {}),
+      value: PAGE_THEMES[theme].label,
+      ...(isDarkPage(theme) && theme !== 'dim' ? { hint: comic ? 'Darkens the art without inverting it' : 'Inverts figures too — try Dim for figure-heavy PDFs' } : {}),
     },
-    bookOnly: { id: 'bookOnly', label: 'Apply to this book only', value: bookOnly ? 'ON' : 'OFF' },
+    bookOnly: { id: 'bookOnly', label: 'Apply to this book only', value: bookOnly ? 'On' : 'Off' },
     fit: { id: 'fit', label: 'Fit', value: FIT_LABEL[fit], ...(FIT_HINT[fit] ? { hint: FIT_HINT[fit] } : hasColumns ? { hint: FIT_HINT.column! } : {}) },
     cover: {
       id: 'cover',
       label: 'Cover page alone',
-      value: spreadCover ? 'ON' : 'OFF',
+      value: spreadCover ? 'On' : 'Off',
       hint: rtl ? (spreadCover ? 'This book: 1 | 3–2 | 5–4' : 'This book: 2–1 | 4–3') : spreadCover ? 'This book: 1 | 2–3 | 4–5' : 'This book: 1–2 | 3–4',
     },
     rtl: {
       id: 'rtl',
       label: 'Right to left (manga)',
-      value: rtl ? 'ON' : 'OFF',
+      value: rtl ? 'On' : 'Off',
       hint: rtl ? 'This book: ← and L1 turn forward' : 'This book: → and R1 turn forward',
     },
-    autoCrop: { id: 'autoCrop', label: 'Auto-crop margins', value: autoCrop ? 'ON' : 'OFF', ...(spread ? { hint: 'Two pages always show whole pages' } : {}) },
-    gutters: { id: 'gutters', label: 'Gutters', value: gutters.toUpperCase() },
-    zen: { id: 'zen', label: 'Zen (hide counter and line)', value: zen ? 'ON' : 'OFF' },
+    autoCrop: { id: 'autoCrop', label: 'Auto-crop margins', value: autoCrop ? 'On' : 'Off', ...(spread ? { hint: 'Two pages always show whole pages' } : {}) },
+    gutters: { id: 'gutters', label: 'Gutters', value: cap(gutters) },
+    zen: { id: 'zen', label: 'Zen (hide counter and line)', value: zen ? 'On' : 'Off' },
     marks: { id: 'marks', label: 'Bookmarks & highlights', value: String(marks), tag: true, hint: 'A: list, jump or delete' },
     done: { id: 'done', label: 'Back to reading' },
   };
 
   return (
     <Sheet
-      title="DISPLAY"
+      title="Display"
       prompts={[
         { glyphs: ['Dpad'], label: 'Change' },
         { glyphs: ['B'], label: 'Close' },

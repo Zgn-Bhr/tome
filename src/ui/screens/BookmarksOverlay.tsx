@@ -76,7 +76,7 @@ export function BookmarksOverlay({
 
   return (
     <Dialog
-      title={highlights.length ? 'BOOKMARKS & HIGHLIGHTS' : 'BOOKMARKS'}
+      title={highlights.length ? 'Bookmarks & highlights' : 'Bookmarks'}
       width={620}
       prompts={[
         ...(current

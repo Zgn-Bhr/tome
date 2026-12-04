@@ -11,7 +11,7 @@ import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookGame, useBookViews } from '../store';
 import { useGame } from '../game';
-import { C, chakra } from '../tokens';
+import { C, chakra, heading } from '../tokens';
 import { Button, PromptBar, type Prompt } from '../components/Glyph';
 import { Bar, Eyebrow, Hex, Ring, SegmentedProgress, WeekDots, stageSegments } from '../components/Game';
 import { Cover } from '../components/Cover';
@@ -114,7 +114,9 @@ export function HomeTab({ cycleTab, goTab }: TabProps) {
         </div>
         <section aria-label="Recently added" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <h2 style={{ margin: 0, font: chakra(600, 18), letterSpacing: '0.08em' }}>RECENTLY ADDED</h2>
+            <h2 className="label" style={{ margin: 0, font: heading(600, 18), letterSpacing: '0.08em' }}>
+              Recently added
+            </h2>
             <span style={{ fontSize: 13, color: C.textDim }}>
               {shelf.length} of {views.length} · <span style={{ color: C.textMuted }}>R2</span> all books
             </span>
@@ -160,8 +162,8 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
     >
       <Cover book={book} width={180} height={254} lift={false} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <Eyebrow color={mode === 'again' ? C.gold : C.cyan}>{mode === 'continue' ? 'CONTINUE READING' : mode === 'again' ? 'CLEARED · READ AGAIN' : 'START READING'}</Eyebrow>
-        <h1 className="clamp2" style={{ margin: '10px 0 0', font: chakra(600, 32, 1.1), color: C.textPrimary }}>
+        <Eyebrow color={mode === 'again' ? C.goldText : C.cyan}>{mode === 'continue' ? 'Continue reading' : mode === 'again' ? 'Cleared · read again' : 'Start reading'}</Eyebrow>
+        <h1 className="clamp2" style={{ margin: '10px 0 0', font: heading(600, 32, 1.1), color: C.textPrimary }}>
           {book.title}
         </h1>
         {book.author ? <span style={{ marginTop: 6, fontSize: 16, color: C.textMuted }}>{book.author}</span> : null}
@@ -171,8 +173,8 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 13, color: C.textMuted, gap: 12 }}>
               <span className="ellipsis">
-                <span style={{ font: chakra(600, 13), color: C.textPrimary, letterSpacing: '0.06em' }}>
-                  STAGE {stage.index + 1}/{stages.length}
+                <span className="label" style={{ font: chakra(600, 13), color: C.textPrimary, letterSpacing: '0.06em' }}>
+                  Stage {stage.index + 1}/{stages.length}
                 </span>{' '}
                 · {stageTitle(stage)}
               </span>
@@ -188,8 +190,8 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
           <span style={{ fontSize: 13, color: C.textDim }}>Reading the outline…</span>
         )}
         <div style={{ marginTop: 18, display: 'flex', gap: 12 }}>
-          <Button glyph="A" label={mode === 'continue' ? 'RESUME' : mode === 'again' ? 'OPEN' : 'START'} />
-          <Button glyph="X" label="STAGE MAP" kind="secondary" />
+          <Button glyph="A" label={mode === 'continue' ? 'Resume' : mode === 'again' ? 'Open' : 'Start'} />
+          <Button glyph="X" label="Stage map" kind="secondary" />
         </div>
       </div>
     </section>
@@ -199,8 +201,8 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
 function EmptyHero() {
   return (
     <section style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10, padding: 32, borderRadius: 20, background: C.surface1, border: `1px solid ${C.line3}` }}>
-      <Eyebrow>NO BOOKS YET</Eyebrow>
-      <span style={{ font: chakra(600, 26) }}>Add a folder with PDFs or comics</span>
+      <Eyebrow>No books yet</Eyebrow>
+      <span style={{ font: heading(600, 26) }}>Add a folder with PDFs or comics</span>
       <span style={{ fontSize: 14, color: C.textMuted }}>Press Menu, then Library folders.</span>
     </section>
   );
@@ -218,8 +220,8 @@ function QuestCard({ focused }: { focused: boolean }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <Ring value={Math.min(g.pagesToday, g.dailyGoal)} max={g.dailyGoal} label={`${g.pagesToday} of ${g.dailyGoal} pages read today`} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          <Eyebrow color={C.gold} size={12}>
-            DAILY QUEST
+          <Eyebrow color={C.goldText} size={12}>
+            Daily quest
           </Eyebrow>
           <span style={{ fontSize: 18, fontWeight: 600 }}>Read {g.dailyGoal} pages</span>
           <span style={{ fontSize: 13, color: C.textMuted }}>
@@ -254,8 +256,8 @@ function TrophyCard({ focused }: { focused: boolean }) {
           <Icon size={22} color={C.gold} stroke={2} />
         </Hex>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          <Eyebrow color={C.gold} size={12}>
-            NEXT TROPHY
+          <Eyebrow color={C.goldText} size={12}>
+            Next trophy
           </Eyebrow>
           <span style={{ fontSize: 18, fontWeight: 600 }}>{next?.trophy.name ?? 'All trophies earned'}</span>
           <span style={{ fontSize: 13, color: C.textMuted }}>{next?.trophy.description ?? 'Nothing left to unlock'}</span>

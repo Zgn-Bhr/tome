@@ -145,7 +145,7 @@ export function SearchScreen() {
         <section aria-label="Results" style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
             <Eyebrow size={12} color={t.s.text.trim() ? C.cyan : C.textDim}>
-              {label.toUpperCase()}
+              {label}
             </Eyebrow>
             {!inKeys ? null : results.length ? <span style={{ fontSize: 12, color: C.textDim }}>D-pad up from the top row to pick one</span> : null}
           </div>
@@ -174,7 +174,7 @@ export function SearchScreen() {
             )}
           </div>
         </section>
-        <KeyGrid focused={inKeys ? focused : null} upper={t.upper} doneLabel="RESULTS" />
+        <KeyGrid focused={inKeys ? focused : null} upper={t.upper} doneLabel="Results" />
       </main>
       <PromptBar prompts={prompts} />
     </div>

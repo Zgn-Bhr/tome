@@ -37,7 +37,7 @@ export function GoToPage({ pageCount, start, stages, onGo, onClose }: { pageCoun
   const stage = stageForPage(stages, page);
   return (
     <Dialog
-      title="GO TO PAGE"
+      title="Go to page"
       width={480}
       prompts={[
         { glyphs: ['Dpad'], label: '±1 / ±10' },

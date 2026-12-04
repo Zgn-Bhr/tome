@@ -7,6 +7,8 @@ import { NavCtx, type Nav, type Route } from './nav';
 import { store, useApp } from './store';
 import { C, chakra } from './tokens';
 import { Scaler } from './components/Scaler';
+import { applyTheme } from './theme';
+import { useBurnInGuard } from './burnin';
 import { ToastProvider, useToast } from './components/Toast';
 import { Dialog } from './components/Overlay';
 import { Spinner } from './components/Icons';
@@ -15,14 +17,21 @@ import { DetailsScreen } from './screens/DetailsScreen';
 import { ReaderScreen } from './screens/reader/ReaderScreen';
 import { FolderPicker } from './screens/FolderPicker';
 import { SettingsOverlay } from './screens/SettingsOverlay';
+import { ThemePicker } from './screens/ThemePicker';
 import { SessionComplete } from './screens/SessionComplete';
 import { SearchScreen } from './screens/SearchScreen';
 
 export function App() {
   const reduceMotion = useApp((s) => s.settings.reduceMotion);
+  const theme = useApp((s) => s.settings.appearance.theme);
+  const variant = useApp((s) => s.settings.appearance.variant);
   useEffect(() => {
     void bootstrap();
   }, []);
+  // The UI theme switches live (docs/themes/THEMES.md §1.2).
+  useEffect(() => {
+    void applyTheme(theme, variant);
+  }, [theme, variant]);
   return (
     <InputProvider>
       <Scaler reduceMotion={reduceMotion}>
@@ -34,9 +43,10 @@ export function App() {
   );
 }
 
-type Overlay = null | 'quit' | 'settings' | 'folders';
+type Overlay = null | 'quit' | 'settings' | 'folders' | 'themes';
 
 function Root() {
+  useBurnInGuard();
   const ready = useApp((s) => s.ready);
   const firstRun = useApp((s) => s.firstRun);
   const scanning = useApp((s) => s.scanning);
@@ -55,7 +65,7 @@ function Root() {
       openBook: (bookId, jumpTo) => {
         const b = store.get().books[bookId];
         if (!b?.available) {
-          toast.show({ kind: 'neutral', eyebrow: 'NOT AVAILABLE', line: "This file can't be found right now" });
+          toast.show({ kind: 'neutral', eyebrow: 'Not available', line: "This file can't be found right now" });
           return;
         }
         setStack((s) => [...s, { name: 'reader', bookId, ...(jumpTo ? { jumpTo } : {}) }]);
@@ -105,7 +115,8 @@ function Root() {
     <NavCtx.Provider value={nav}>
       {screen}
       {overlay === 'quit' ? <QuitConfirm onClose={closeOverlay} /> : null}
-      {overlay === 'settings' ? <SettingsOverlay onClose={closeOverlay} onAddFolder={() => setOverlay('folders')} /> : null}
+      {overlay === 'settings' ? <SettingsOverlay onClose={closeOverlay} onAddFolder={() => setOverlay('folders')} onThemes={() => setOverlay('themes')} /> : null}
+      {overlay === 'themes' ? <ThemePicker onClose={() => setOverlay('settings')} /> : null}
       {overlay === 'folders' && !needsFolder ? <FolderPicker onClose={closeOverlay} /> : null}
       {debug ? <DebugOverlay /> : null}
       <UpdateNotices />
@@ -124,11 +135,11 @@ function UpdateNotices() {
     prev.current = u.kind;
     if (u.kind === 'available' && !announced.current.has(u.version)) {
       announced.current.add(u.version);
-      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'UPDATE AVAILABLE', line: `Tome ${u.version} · install it from Settings` });
+      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'Update available', line: `Tome ${u.version} · install it from Settings` });
     } else if (u.kind === 'ready' && was !== 'ready') {
-      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'UPDATE INSTALLED', line: `Tome ${u.version} starts next time, or restart in Settings` });
+      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'Update installed', line: `Tome ${u.version} starts next time, or restart in Settings` });
     } else if (u.kind === 'error' && u.version && was === 'downloading') {
-      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'UPDATE FAILED', line: u.message });
+      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'Update failed', line: u.message });
     }
   }, [u, toast]);
   return null;
@@ -137,7 +148,7 @@ function UpdateNotices() {
 function Loading() {
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, font: chakra(600, 16), letterSpacing: '0.16em', color: C.textMuted }}>
-      <Spinner /> TOME
+      <Spinner /> <span className="label">Tome</span>
     </div>
   );
 }
@@ -152,7 +163,7 @@ function QuitConfirm({ onClose }: { onClose: () => void }) {
   });
   return (
     <Dialog
-      title="QUIT TOME?"
+      title="Quit Tome?"
       width={460}
       prompts={[
         { glyphs: ['A'], label: 'Quit' },

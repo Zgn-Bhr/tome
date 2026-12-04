@@ -5,8 +5,9 @@ import type { ReactNode } from 'react';
 import type { Stage } from '../../core/models';
 import type { WeekDotState } from '../../core/gamification/streak';
 import type { LevelInfo } from '../../core/gamification/levels';
-import { C, HEX, chakra } from '../tokens';
+import { C, HEX, chakra, glow } from '../tokens';
 import { Flame } from './Icons';
+import { useTheme } from '../theme';
 
 export function Hex({
   w,
@@ -58,8 +59,8 @@ export function StreakBadge({ days }: { days: number }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, font: chakra(700, 16), color: C.gold }}>
       <Flame />
-      <span>
-        {days} {days === 1 ? 'DAY' : 'DAYS'}
+      <span className="label">
+        {days} {days === 1 ? 'day' : 'days'}
       </span>
     </div>
   );
@@ -110,7 +111,7 @@ export function WeekDots({ states, size = 24, halo }: { states: WeekDotState[]; 
         } as const;
         if (s === 'qualified')
           return (
-            <span key={i} style={{ ...base, background: C.gold, color: C.goldOn, boxShadow: halo === i ? '0 0 0 4px rgba(245,185,71,0.25), 0 0 16px rgba(245,185,71,0.5)' : undefined }}>
+            <span key={i} style={{ ...base, background: C.gold, color: C.goldOn, boxShadow: halo === i ? `0 0 0 4px ${glow(C.gold, 25)}, 0 0 16px ${glow(C.gold, 50)}` : undefined }}>
               {DAY_LETTERS[i]}
             </span>
           );
@@ -144,9 +145,21 @@ export function SegmentedProgress({ segments, height = 10, gap = 4, radius = 3 }
 }
 
 export function Segment({ s, height, radius, flex = 1 }: { s: SegmentState; height: number; radius: number; flex?: number }) {
-  const bg = s.kind === 'cleared' ? C.gold : s.kind === 'final' ? C.goldBorder : C.track;
+  // segmentOutline (True Black, docs/themes §2.3): stages still ahead are outlines, not fills.
+  const outline = useTheme().shape.progressStyle === 'segmentOutline' && (s.kind === 'future' || s.kind === 'current');
+  const bg = s.kind === 'cleared' ? C.gold : s.kind === 'final' ? C.goldBorder : outline ? 'transparent' : C.track;
   return (
-    <div style={{ flex, minWidth: 2, height, borderRadius: radius, background: bg, overflow: 'hidden' }}>
+    <div
+      style={{
+        flex,
+        minWidth: 2,
+        height,
+        borderRadius: radius,
+        background: bg,
+        overflow: 'hidden',
+        ...(outline ? { boxShadow: `inset 0 0 0 1px ${C.futureOutline}` } : {}),
+      }}
+    >
       {s.kind === 'current' ? <div style={{ width: `${Math.round(s.fraction * 100)}%`, height: '100%', background: C.cyan }} /> : null}
     </div>
   );
@@ -182,5 +195,9 @@ export function StatTile({ value, label, large = false }: { value: string; label
 }
 
 export function Eyebrow({ children, color = C.cyan, size = 13, spacing = '0.16em' }: { children: ReactNode; color?: string; size?: number; spacing?: string }) {
-  return <span style={{ font: chakra(600, size), letterSpacing: spacing, color }}>{children}</span>;
+  return (
+    <span className="label" style={{ font: chakra(600, size), letterSpacing: spacing, color }}>
+      {children}
+    </span>
+  );
 }

@@ -9,7 +9,7 @@ import { BOOK_TROPHIES, GLOBAL_TROPHIES, type TrophyIcon } from '../../core/gami
 import { useInput } from '../input/InputProvider';
 import { useNav } from '../nav';
 import { useApp } from '../store';
-import { C, chakra } from '../tokens';
+import { C, chakra, glow, heading, scrim, shade } from '../tokens';
 import { PromptBar } from '../components/Glyph';
 import { Hex, WeekDots } from '../components/Game';
 import { CalendarCheck, Check, Flame, Trophy } from '../components/Icons';
@@ -88,7 +88,7 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
       {s.background ? (
         <img aria-hidden="true" src={s.background} alt="" style={{ position: 'absolute', left: 110, top: 0, width: 1060, height: 800, filter: 'blur(10px)', opacity: 0.5 }} />
       ) : null}
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(7,9,15,0.86)' }} />
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: scrim(0.86) }} />
       <section
         aria-label="Session summary"
         style={{
@@ -100,7 +100,7 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
           borderRadius: 24,
           background: C.surfaceModal,
           border: `1px solid ${C.line3}`,
-          boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
+          boxShadow: `0 30px 80px ${shade(0.6)}`,
           display: 'flex',
           flexDirection: 'column',
           animation: 'fade-in 200ms ease-out',
@@ -109,7 +109,9 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
         <span className="ellipsis" style={{ fontSize: 14, color: C.textMuted }}>
           {s.title} · p. {s.startPage} → {s.endPage}
         </span>
-        <h1 style={{ margin: '10px 0 0', font: chakra(700, 44), letterSpacing: '0.08em' }}>SESSION COMPLETE</h1>
+        <h1 className="label" style={{ margin: '10px 0 0', font: heading(700, 44), letterSpacing: '0.08em' }}>
+          Session complete
+        </h1>
 
         <div style={{ marginTop: 26, display: 'grid', gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))`, gap: 14 }}>
           {tiles.map(([value, label, gold]) => (
@@ -119,7 +121,7 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
                 padding: '18px 20px',
                 borderRadius: 16,
                 background: gold ? C.goldSurface : C.surfaceTile,
-                border: `1px solid ${gold ? C.goldBorder : '#262E50'}`,
+                border: `1px solid ${gold ? C.goldBorder : C.lineTile}`,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 8,
@@ -200,7 +202,7 @@ function LevelRow({ before, gained, t }: { before: number; gained: number; t: nu
       </Hex>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div aria-hidden="true" style={{ position: 'relative', height: 12, borderRadius: 6, background: C.track, overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, bright * 100)}%`, background: C.gold, boxShadow: '0 0 16px rgba(245,185,71,0.6)' }} />
+          <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, bright * 100)}%`, background: C.gold, boxShadow: `0 0 16px ${glow(C.gold, 60)}` }} />
           <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.min(100, deep * 100)}%`, background: C.goldDeep }} />
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: C.textMuted }}>
@@ -223,10 +225,12 @@ function LevelRow({ before, gained, t }: { before: number; gained: number; t: nu
 function StreakCard({ s }: { s: SessionSummary }) {
   const best = s.streak.current > 0 && s.streak.current >= s.streak.best;
   return (
-    <div style={{ padding: '16px 18px', borderRadius: 16, background: C.surfaceTile, border: '1px solid #262E50', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ padding: '16px 18px', borderRadius: 16, background: C.surfaceTile, border: `1px solid ${C.lineTile}`, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Flame size={20} />
-        <span style={{ font: chakra(700, 16), letterSpacing: '0.08em', color: C.gold }}>{s.streak.current ? `${s.streak.current}-DAY STREAK` : 'NO STREAK YET'}</span>
+        <span className="label" style={{ font: chakra(700, 16), letterSpacing: '0.08em', color: C.goldText }}>
+          {s.streak.current ? `${s.streak.current}-day streak` : 'No streak yet'}
+        </span>
         {best ? <span style={{ marginLeft: 'auto', fontSize: 12, color: C.textMuted }}>Personal best</span> : null}
       </div>
       <WeekDots states={s.week} size={28} {...(s.qualifiedToday !== null ? { halo: s.qualifiedToday } : {})} />
@@ -262,14 +266,16 @@ function TrophyCards({ unlocks }: { unlocks: TrophyUnlock[] }) {
               display: 'flex',
               alignItems: 'center',
               gap: 14,
-              boxShadow: '0 0 30px rgba(245,185,71,0.12)',
+              boxShadow: `0 0 30px ${glow(C.gold, 12)}`,
             }}
           >
             <Hex w={56} h={50} fill={C.gold}>
               <Icon size={22} color={C.goldOn} />
             </Hex>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
-              <span style={{ font: chakra(700, 12), letterSpacing: '0.16em', color: C.gold }}>TROPHY UNLOCKED</span>
+              <span className="label" style={{ font: chakra(700, 12), letterSpacing: '0.16em', color: C.goldText }}>
+                Trophy unlocked
+              </span>
               <span style={{ fontSize: 17, fontWeight: 600 }}>{def?.name ?? u.trophyId}</span>
               <span className="ellipsis" style={{ fontSize: 13, color: C.goldTextSoft }}>
                 {def?.description}

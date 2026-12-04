@@ -2,17 +2,19 @@
 // enum values in place.
 
 import { useMemo } from 'react';
-import type { Settings } from '../../core/models';
+import { PAGE_THEME_IDS, type Settings } from '../../core/models';
 import { columnGraph } from '../../core/input/focus';
 import { checkForUpdates, downloadUpdate, rescan, restartToUpdate, updateSettings } from '../actions';
 import { compactSince } from '../../core/time';
 import { formatMegabytes } from '../../core/update';
+import { themeName } from '../../core/themes';
 import { FIT_LABEL } from '../../core/reader/viewport';
 import type { UpdateState } from '../../shared/api';
 import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useApp } from '../store';
-import { C, chakra } from '../tokens';
+import { C, PAGE_THEMES, cap, chakra, shade } from '../tokens';
+import { useTheme } from '../theme';
 import { PromptItem } from '../components/Glyph';
 import { MenuList, Scrim, type MenuRow } from '../components/Overlay';
 import { useToast } from '../components/Toast';
@@ -31,7 +33,7 @@ type BoolKey =
   | 'checkUpdates';
 
 const ENUMS: Record<EnumKey, { label: string; options: string[] }> = {
-  pageTheme: { label: 'Page theme', options: ['paper', 'sepia', 'night', 'dim'] },
+  pageTheme: { label: 'Page theme', options: [...PAGE_THEME_IDS] },
   gutters: { label: 'Gutters', options: ['wide', 'narrow', 'none'] },
   defaultFit: { label: 'Default fit', options: ['auto', 'width', 'page', 'spread', 'column'] },
   pageTransition: { label: 'Page transition', options: ['slide', 'instant'] },
@@ -50,13 +52,18 @@ const BOOLS: Record<BoolKey, string> = {
   debugOverlay: 'Debug overlay',
 };
 
-const ORDER: (EnumKey | BoolKey | 'update' | 'folders' | 'rescan' | 'dailyGoal' | 'grips')[] = [
+type RowKey = EnumKey | BoolKey | 'update' | 'folders' | 'rescan' | 'dailyGoal' | 'grips' | 'theme' | 'effects' | 'burnIn';
+const EFFECTS = ['full', 'reduced', 'off'] as const;
+const ORDER: RowKey[] = [
   'update',
   'folders',
   'rescan',
   'includeSdCards',
   'gameManuals',
   'rescanOnLaunch',
+  'theme',
+  'effects',
+  'burnIn',
   'pageTheme',
   'defaultFit',
   'autoCrop',
@@ -82,33 +89,36 @@ function updateRow(u: UpdateState, version: string, now: number): MenuRow {
   const row = (label: string, value: string, hint: string): MenuRow => ({ id: 'update', label, value, tag: true, hint });
   switch (u.kind) {
     case 'unsupported':
-      return row('Software update', `v${version}`, 'Only the AppImage (Steam Deck, Linux) updates itself');
+      return { ...row('Software update', `v${version}`, 'Only the AppImage (Steam Deck, Linux) updates itself'), plain: true };
     case 'idle':
-      return row('Software update', 'CHECK NOW', `Version ${version}${u.checkedAt ? ` · checked ${since(u.checkedAt)}` : ''}`);
+      return row('Software update', 'Check now', `Version ${version}${u.checkedAt ? ` · checked ${since(u.checkedAt)}` : ''}`);
     case 'checking':
-      return row('Software update', 'CHECKING…', `Version ${version}`);
+      return row('Software update', 'Checking…', `Version ${version}`);
     case 'current':
-      return row('Software update', 'UP TO DATE', `Version ${version} · checked ${since(u.checkedAt)} · A checks again`);
+      return row('Software update', 'Up to date', `Version ${version} · checked ${since(u.checkedAt)} · A checks again`);
     case 'available':
-      return row(`Update to ${u.version}`, `INSTALL · ${formatMegabytes(u.size)}`, `${u.title} · you have ${version}`);
+      return row(`Update to ${u.version}`, `Install · ${formatMegabytes(u.size)}`, `${u.title} · you have ${version}`);
     case 'downloading':
       return row(`Downloading ${u.version}`, `${Math.floor((u.received / u.size) * 100)}%`, 'Keep reading: it installs itself when done');
     case 'ready':
-      return row(`Tome ${u.version} is installed`, 'RESTART NOW', 'Or it starts with the new version next time');
+      return row(`Tome ${u.version} is installed`, 'Restart now', 'Or it starts with the new version next time');
     case 'error':
-      return row(u.version ? `Update to ${u.version}` : 'Software update', 'TRY AGAIN', u.message);
+      return row(u.version ? `Update to ${u.version}` : 'Software update', 'Try again', u.message);
   }
 }
 
 const VISIBLE = 8;
 
-export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void; onAddFolder: () => void }) {
+export function SettingsOverlay({ onClose, onAddFolder, onThemes }: { onClose: () => void; onAddFolder: () => void; onThemes: () => void }) {
   const s = useApp((st) => st.settings);
   const override = useApp((st) => st.env?.libraryOverride);
   const version = useApp((st) => st.env?.version ?? '');
   const update = useApp((st) => st.update);
   const toast = useToast();
-  const graph = useMemo(() => columnGraph(ORDER), []);
+  // Burn-in protection only means something for themes that dim their chrome (True Black).
+  const burnInTheme = useTheme().effects.some((e) => e.type === 'idleDim');
+  const order = useMemo(() => ORDER.filter((k) => k !== 'burnIn' || burnInTheme), [burnInTheme]);
+  const graph = useMemo(() => columnGraph(order), [order]);
   const { focused, navigate } = useFocus('settings', graph, update.kind === 'available' || update.kind === 'ready' ? 'update' : 'folders');
 
   const updateAction = () => {
@@ -129,10 +139,13 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
 
   const set = (patch: Partial<Settings>) => void updateSettings(patch);
   const step = (key: string, d: 1 | -1) => {
+    const a = s.appearance;
+    if (key === 'effects') return set({ appearance: { ...a, effects: EFFECTS[(EFFECTS.indexOf(a.effects) + d + EFFECTS.length) % EFFECTS.length]! } });
+    if (key === 'burnIn') return set({ appearance: { ...a, burnIn: !a.burnIn } });
     if (key === 'gameManuals') {
       // Off hides manuals at once; the rescan then stops reading them (or, turned on, finds them).
       const on = !s.gameManuals;
-      toast.show({ kind: 'neutral', eyebrow: 'GAME MANUALS', line: on ? 'Looking for ES-DE manuals…' : 'Hidden, and skipped when scanning' });
+      toast.show({ kind: 'neutral', eyebrow: 'Game manuals', line: on ? 'Looking for ES-DE manuals…' : 'Hidden, and skipped when scanning' });
       return void updateSettings({ gameManuals: on }).then(rescan);
     }
     if (key in ENUMS) {
@@ -152,8 +165,9 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
       if (e.action === 'confirm') {
         if (focused === 'update') return updateAction();
         if (focused === 'folders') return onAddFolder();
+        if (focused === 'theme') return onThemes();
         if (focused === 'rescan') {
-          toast.show({ kind: 'neutral', eyebrow: 'LIBRARY', line: 'Rescanning folders…' });
+          toast.show({ kind: 'neutral', eyebrow: 'Library', line: 'Rescanning folders…' });
           return void rescan();
         }
         if (focused === 'grips') return;
@@ -163,12 +177,27 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
     },
   });
 
-  const rows: MenuRow[] = ORDER.map((k) => {
+  const rows: MenuRow[] = order.map((k) => {
+    if (k === 'effects')
+      return {
+        id: k,
+        label: 'Visual effects',
+        value: cap(s.appearance.effects),
+        hint: s.appearance.effects === 'full' ? "The theme's glows and decorations" : s.appearance.effects === 'reduced' ? 'Glows halved; no scanlines or flicker' : 'Colours and type only',
+      };
+    if (k === 'burnIn')
+      return {
+        id: k,
+        label: 'Burn-in protection',
+        value: s.appearance.burnIn ? 'On' : 'Off',
+        hint: 'Dims the header and prompt bar after 10 s idle, and shifts them a pixel now and then',
+      };
     if (k === 'update') return updateRow(update, version, Date.now());
     if (k === 'folders')
-      return { id: k, label: 'Library folders', value: `${s.folders.length} · ADD`, tag: true, hint: override ? 'Overridden by TOME_LIBRARY_DIRS (development)' : s.folders.join(' · ') };
+      return { id: k, label: 'Library folders', value: `${s.folders.length} · Add`, tag: true, hint: override ? 'Overridden by TOME_LIBRARY_DIRS (development)' : s.folders.join(' · ') };
+    if (k === 'theme') return { id: k, label: 'Theme', value: themeName(s.appearance.theme), tag: true, hint: 'A: choose · the whole app switches live' };
     if (k === 'rescan') return { id: k, label: 'Rescan now', hint: 'Look for new, moved and removed PDFs and comics' };
-    if (k === 'dailyGoal') return { id: k, label: 'Daily goal', value: `${s.dailyGoal} PAGES` };
+    if (k === 'dailyGoal') return { id: k, label: 'Daily goal', value: `${s.dailyGoal} pages` };
     if (k === 'grips') {
       const g = s.backGripKeys;
       return { id: k, label: 'Back-grip keys (Steam Input)', hint: `R4 ${g.r4} · L4 ${g.l4} · R5 ${g.r5} · L5 ${g.l5}` };
@@ -177,21 +206,21 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
       return {
         id: k,
         label: BOOLS.gameManuals,
-        value: s.gameManuals ? 'ON' : 'OFF',
+        value: s.gameManuals ? 'On' : 'Off',
         hint: s.gameManuals ? 'Manuals from downloaded_media, shelved by system in Collections' : 'Off: manuals are skipped when scanning and hidden',
       };
     if (k === 'resetZoomOnTurn')
       return {
         id: k,
         label: BOOLS.resetZoomOnTurn,
-        value: s.resetZoomOnTurn ? 'ON' : 'OFF',
+        value: s.resetZoomOnTurn ? 'On' : 'Off',
         hint: s.resetZoomOnTurn ? 'Turning the page undoes zoom, as if opening the book there' : 'Off: zoom stays as you turn pages',
       };
-    if (k === 'defaultFit') return { id: k, label: ENUMS.defaultFit.label, value: s.defaultFit === 'auto' ? 'AUTO' : FIT_LABEL[s.defaultFit] };
-    if (k in ENUMS) return { id: k, label: ENUMS[k as EnumKey].label, value: String(s[k as EnumKey]).toUpperCase() };
-    return { id: k, label: BOOLS[k as BoolKey], value: s[k as BoolKey] ? 'ON' : 'OFF' };
+    if (k === 'defaultFit') return { id: k, label: ENUMS.defaultFit.label, value: s.defaultFit === 'auto' ? 'Auto' : FIT_LABEL[s.defaultFit] };
+    if (k in ENUMS) return { id: k, label: ENUMS[k as EnumKey].label, value: k === 'pageTheme' ? PAGE_THEMES[s.pageTheme].label : cap(String(s[k as EnumKey])) };
+    return { id: k, label: BOOLS[k as BoolKey], value: s[k as BoolKey] ? 'On' : 'Off' };
   });
-  const idx = ORDER.indexOf(focused as (typeof ORDER)[number]);
+  const idx = order.indexOf(focused as RowKey);
   const start = Math.max(0, Math.min(rows.length - VISIBLE, idx - Math.floor(VISIBLE / 2)));
 
   return (
@@ -210,14 +239,16 @@ export function SettingsOverlay({ onClose, onAddFolder }: { onClose: () => void;
           borderRadius: 24,
           background: C.surfaceModal,
           border: `1px solid ${C.line3}`,
-          boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
+          boxShadow: `0 30px 80px ${shade(0.6)}`,
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <h2 style={{ margin: 0, font: chakra(700, 22), letterSpacing: '0.1em' }}>SETTINGS</h2>
+          <h2 className="label" style={{ margin: 0, font: chakra(700, 22), letterSpacing: '0.1em' }}>
+            Settings
+          </h2>
           <span style={{ fontSize: 13, color: C.textDim }}>More settings arrive in a later build</span>
         </div>
         <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', margin: '0 -14px', padding: '12px 14px' }}>

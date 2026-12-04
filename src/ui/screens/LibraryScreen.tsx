@@ -3,6 +3,11 @@
 import { TABS, LibraryHeader, type Tab } from '../components/Header';
 import { useNav, type Route } from '../nav';
 import { C } from '../tokens';
+import { useTheme } from '../theme';
+import { useApp } from '../store';
+
+/** rgba(r,g,b,a) → rgba(r,g,b,0): the same colour, fully transparent (a clean gradient end). */
+const clear = (c: string) => c.replace(/rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)/, 'rgba($1,$2,$3,0)');
 import { HomeTab } from './HomeTab';
 import { LibraryTab } from './LibraryTab';
 import { TrophiesTab } from './TrophiesTab';
@@ -19,9 +24,14 @@ export function LibraryScreen({ route }: { route: Extract<Route, { name: 'librar
   const goTab: TabProps['goTab'] = (tab, opts) => nav.replace({ name: 'library', tab, ...(opts?.openSort ? { openSort: true } : {}) });
   const cycleTab: TabProps['cycleTab'] = (d) => goTab(TABS[(TABS.indexOf(route.tab) + d + TABS.length) % TABS.length]!);
   const props = { cycleTab, goTab };
+  // The theme's "radialGlow" effect at the top of Home (themes.json effects).
+  const theme = useTheme();
+  const effects = useApp((s) => s.settings.appearance.effects);
+  const homeGlow =
+    effects === 'off' ? undefined : (theme.effects.find((e) => e.type === 'radialGlow' && String(e.where ?? '').startsWith('home'))?.color as string | undefined);
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
-      {route.tab === 'home' ? (
+      {route.tab === 'home' && homeGlow ? (
         <div
           aria-hidden="true"
           style={{
@@ -30,8 +40,9 @@ export function LibraryScreen({ route }: { route: Extract<Route, { name: 'librar
             top: 0,
             right: 0,
             height: 420,
-            background: 'radial-gradient(ellipse 55% 100% at 28% 0%, rgba(88,199,230,0.09), rgba(88,199,230,0) 70%)',
+            background: `radial-gradient(ellipse 55% 100% at 28% 0%, ${homeGlow}, ${clear(homeGlow)} 70%)`,
             pointerEvents: 'none',
+            opacity: effects === 'reduced' ? 0.5 : 1,
           }}
         />
       ) : null}

@@ -3,8 +3,9 @@
 
 import type { Stage } from '../../core/models';
 import { stageNumeral } from '../../core/stages/derive';
-import { C, VHEX, chakra } from '../tokens';
+import { C, VHEX, chakra, glow } from '../tokens';
 import { Check, Trophy } from './Icons';
+import { useTheme } from '../theme';
 
 export const MAP_W = 820;
 
@@ -82,13 +83,48 @@ function Node({ stage, g, state, focused }: { stage: Stage; g: Geometry; state: 
   const n = g.node;
   const numeral = stageNumeral(stage);
   const ring = focused
-    ? { outline: `3px solid ${C.cyan}`, outlineOffset: 5, boxShadow: `0 0 0 11px rgba(88,199,230,0.14)${state === 'current' ? ', 0 0 28px rgba(88,199,230,0.35)' : ''}` }
+    ? { outline: `3px solid ${C.cyan}`, outlineOffset: 5, boxShadow: `0 0 0 11px ${glow(C.cyan, 14)}${state === 'current' ? `, 0 0 28px ${glow(C.cyan, 35)}` : ''}` }
     : {};
   const labelTop = p.y + n / 2 + g.labelGap + (focused ? 6 : 0);
   const compact = n < 56;
 
+  const finalNode = useTheme().shape.finalNode;
   let body;
-  if (stage.isFinal) {
+  if (stage.isFinal && finalNode === 'doubleRing') {
+    // Clay, Dark Clay (docs/themes §2.4): two rings in the reward colour, filled once cleared.
+    const done = state === 'cleared';
+    const d = compact ? 50 : 64;
+    body = (
+      <div
+        style={{
+          position: 'absolute',
+          left: p.x - d / 2,
+          top: p.y - d / 2,
+          width: d,
+          height: d,
+          borderRadius: '50%',
+          border: `2px solid ${C.gold}`,
+          padding: 4,
+          ...ring,
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            borderRadius: '50%',
+            border: `2px solid ${C.gold}`,
+            background: done ? C.gold : 'transparent',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Trophy size={compact ? 16 : 20} color={done ? C.goldOn : C.goldText} />
+        </div>
+      </div>
+    );
+  } else if (stage.isFinal) {
     const ow = compact ? 50 : 68;
     const oh = compact ? 54 : 72;
     const done = state === 'cleared';
@@ -101,7 +137,7 @@ function Node({ stage, g, state, focused }: { stage: Stage; g: Geometry; state: 
           top: p.y - oh / 2,
           width: ow,
           height: oh,
-          filter: focused ? 'drop-shadow(0 0 3px rgba(88,199,230,0.9)) drop-shadow(0 0 14px rgba(88,199,230,0.6))' : undefined,
+          filter: focused ? `drop-shadow(0 0 3px ${glow(C.cyan, 90)}) drop-shadow(0 0 14px ${glow(C.cyan, 60)})` : undefined,
         }}
       >
       <div
@@ -190,7 +226,7 @@ function Node({ stage, g, state, focused }: { stage: Stage; g: Geometry; state: 
     <>
       {state === 'current' ? (
         <span style={{ position: 'absolute', left: p.x - 50, top: p.y - n / 2 - 30, width: 100, textAlign: 'center', font: chakra(700, 10), letterSpacing: '0.14em', color: C.cyan }}>
-          YOU ARE HERE
+          <span className="label">You are here</span>
         </span>
       ) : null}
       {body}
@@ -208,9 +244,13 @@ function Node({ stage, g, state, focused }: { stage: Stage; g: Geometry; state: 
         }}
       >
         {stage.isFinal ? (
-          <span style={{ font: chakra(600, 11), letterSpacing: '0.12em', color: C.gold }}>FINAL STAGE</span>
+          <span className="label" style={{ font: chakra(600, 11), letterSpacing: '0.12em', color: C.goldText }}>
+            Final stage
+          </span>
         ) : state !== 'future' && stage.numeral ? (
-          <span style={{ font: chakra(600, 11), letterSpacing: '0.12em', color: state === 'current' ? C.cyan : C.textDim }}>{numeral.toUpperCase()}</span>
+          <span className="label" style={{ font: chakra(600, 11), letterSpacing: '0.12em', color: state === 'current' ? C.cyan : C.textDim }}>
+            {numeral}
+          </span>
         ) : null}
         <span className="clamp2" style={{ fontSize: 13, color: labelColor, fontWeight: state === 'current' ? 600 : 400 }}>
           {stage.label}

@@ -36,7 +36,7 @@ import { useInput, useInputApi } from '../../input/InputProvider';
 import { useNav } from '../../nav';
 import { store, useApp, useBookGame } from '../../store';
 import { useGame } from '../../game';
-import { C, STAGE_H, STAGE_W, chakra } from '../../tokens';
+import { C, STAGE_H, STAGE_W, chakra, cssColor, heading, shade } from '../../tokens';
 import { useStageScale } from '../../components/Scaler';
 import { useToast } from '../../components/Toast';
 import { PromptBar } from '../../components/Glyph';
@@ -432,19 +432,19 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     const full = mode === 'full';
     for (const s of o.stagesCleared) {
       const len = s.endPage - s.startPage + 1;
-      toast.show({ kind: 'gold', eyebrow: `STAGE CLEAR · ${stageNumeral(s).toUpperCase()}`, line: s.label, ...(full ? { value: `+${stageClearXp(len)} XP` } : {}) });
+      toast.show({ kind: 'gold', eyebrow: `Stage clear · ${stageNumeral(s)}`, line: s.label, ...(full ? { value: `+${stageClearXp(len)} XP` } : {}) });
       input.rumble('double');
     }
-    if (o.bookCleared) toast.show({ kind: 'gold', eyebrow: 'BOOK CLEAR', line: bookRef.current?.title ?? '', ...(full ? { value: '+500 XP' } : {}) });
+    if (o.bookCleared) toast.show({ kind: 'gold', eyebrow: 'Book clear', line: bookRef.current?.title ?? '', ...(full ? { value: '+500 XP' } : {}) });
     if (!full) return;
-    if (o.questDone) toast.show({ kind: 'gold', eyebrow: 'DAILY QUEST', line: `${settingsRef.current.dailyGoal} pages today`, value: '+50 XP' });
+    if (o.questDone) toast.show({ kind: 'gold', eyebrow: 'Daily quest', line: `${settingsRef.current.dailyGoal} pages today`, value: '+50 XP' });
     if (o.trophies.length) {
       // Unlocks that land together share one toast.
       const names = o.trophies.map((t) => [...GLOBAL_TROPHIES, ...BOOK_TROPHIES].find((d) => d.id === t.trophyId)?.name ?? t.trophyId);
       const line = names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ');
-      toast.show({ kind: 'gold', eyebrow: names.length > 1 ? `${names.length} TROPHIES UNLOCKED` : 'TROPHY UNLOCKED', line });
+      toast.show({ kind: 'gold', eyebrow: names.length > 1 ? `${names.length} trophies unlocked` : 'Trophy unlocked', line });
     }
-    if (o.levelUp) toast.show({ kind: 'gold', eyebrow: 'LEVEL UP', line: `Level ${o.levelUp}` });
+    if (o.levelUp) toast.show({ kind: 'gold', eyebrow: 'Level up', line: `Level ${o.levelUp}` });
   }
 
   function draw(r: Rendered, t: PageTheme): void {
@@ -959,7 +959,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       out.width = VP.w / 2;
       out.height = VP.h / 2;
       const ctx = out.getContext('2d')!;
-      ctx.fillStyle = C.bgReader;
+      ctx.fillStyle = cssColor(C.bgReader);
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.drawImage(c, L.ox / 2, L.oy / 2, (st.size!.w * L.ds) / 2, (st.size!.h * L.ds) / 2);
       return out.toDataURL('image/jpeg', 0.7);
@@ -1262,7 +1262,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     if (!p) return;
     const words = await wordsFor(p.page);
     if (!words.length) {
-      toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: 'No text to highlight on this page' });
+      toast.show({ kind: 'neutral', eyebrow: 'Highlight', line: 'No text to highlight on this page' });
       return;
     }
     const i = wordAt(words, p, true)!;
@@ -1288,7 +1288,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     const h: Highlight = { id: crypto.randomUUID(), bookId, page: s.page, rects: selectionRects(s.words, a, b), text: selectionText(s.words, a, b), createdAt: Date.now() };
     void addHighlight(h);
     input.rumble('tick');
-    toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: `Saved on p. ${s.page}` });
+    toast.show({ kind: 'neutral', eyebrow: 'Highlight', line: `Saved on p. ${s.page}` });
     rerender();
   }
 
@@ -1296,7 +1296,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   function toggleStickCursor(): void {
     if (st.stickCursor) return exitStickCursor();
     if (!canHighlight()) {
-      toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: st.comic ? 'Comics have no text to highlight' : 'This PDF has no text to highlight' });
+      toast.show({ kind: 'neutral', eyebrow: 'Highlight', line: st.comic ? 'Comics have no text to highlight' : 'This PDF has no text to highlight' });
       return;
     }
     cursorMoved(st.cursor && cursorOn() ? st.cursor : { x: VP.w / 2, y: VP.h / 2 });
@@ -1333,7 +1333,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       st.removeArm = null;
       if (action === 'confirm') {
         void removeHighlight(bookId, h.id);
-        toast.show({ kind: 'neutral', eyebrow: 'HIGHLIGHT', line: 'Highlight removed' });
+        toast.show({ kind: 'neutral', eyebrow: 'Highlight', line: 'Highlight removed' });
       }
       rerender();
       if (action === 'confirm' || action === 'back') return true;
@@ -1439,7 +1439,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
             const L = currentLayout();
             const page = st.page;
             void toggleBookmark(bookId, page, L ? scrollFraction(L, st.v) : 0).then((added) =>
-              toast.show({ kind: 'neutral', eyebrow: 'BOOKMARK', line: added ? `Bookmarked p. ${page}` : 'Bookmark removed' }),
+              toast.show({ kind: 'neutral', eyebrow: 'Bookmark', line: added ? `Bookmarked p. ${page}` : 'Bookmark removed' }),
             );
             return;
           }
@@ -1568,7 +1568,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
                 transformOrigin: '0 0',
                 willChange: 'transform',
                 overflow: 'hidden', // clips the page to the crop box or column segment
-                boxShadow: '0 0 60px rgba(0,0,0,0.6)',
+                boxShadow: `0 0 60px ${shade(0.6)}`,
                 background: THEME_BG[t],
                 visibility: status.kind === 'ready' ? 'visible' : 'hidden',
               }}
@@ -1594,7 +1594,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           <div aria-hidden="true" style={{ position: 'absolute', right: 46, top: 320, width: 4, height: 160, borderRadius: 2, background: C.readerTrack, overflow: 'hidden' }}>
             <div ref={thumbRef} style={{ width: 4, height: 70, borderRadius: 2, background: C.glyphOutline }} />
           </div>
-          <span style={{ position: 'absolute', right: 28, bottom: 18, font: chakra(600, 14), letterSpacing: '0.06em', color: C.textDim }}>
+          <span className="burnin" style={{ position: 'absolute', right: 28, bottom: 18, font: chakra(600, 14), letterSpacing: '0.06em', color: C.textDim }}>
             {pageLabel(shown())} / {st.pageCount}
           </span>
         </>
@@ -1607,7 +1607,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
       {status.kind === 'loading' ? (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, color: C.textMuted, font: chakra(600, 15), letterSpacing: '0.12em' }}>
-          <Spinner /> OPENING
+          <Spinner /> <span className="label">Opening</span>
         </div>
       ) : null}
       {status.kind === 'error' ? <ErrorPanel title={status.title} detail={status.detail} /> : null}
@@ -1710,7 +1710,7 @@ function ErrorPanel({ title, detail }: { title: string; detail: string }) {
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', background: C.bgBase }}>
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'center' }}>
-        <span style={{ font: chakra(600, 26) }}>{title}</span>
+        <span style={{ font: heading(600, 26) }}>{title}</span>
         <span style={{ fontSize: 14, color: C.textMuted, maxWidth: 560 }}>{detail}</span>
       </main>
       <PromptBar prompts={[{ glyphs: ['B'], label: 'Back' }]} />

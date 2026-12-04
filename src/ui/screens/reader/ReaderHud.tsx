@@ -6,7 +6,7 @@ import type { Book, Bookmark, FitMode, GameIntensity, PageTheme, Stage } from '.
 import { stageForPage, stageTitle } from '../../../core/stages/derive';
 import { FIT_LABEL } from '../../../core/reader/viewport';
 import { formatClock } from '../../../core/time';
-import { C, PAGE_THEMES, chakra } from '../../tokens';
+import { C, PAGE_THEMES, chakra, glow } from '../../tokens';
 import { Glyph, PromptItem } from '../../components/Glyph';
 import { Segment, type SegmentState } from '../../components/Game';
 import { ChevronLeft, ChevronRight, Clock } from '../../components/Icons';
@@ -48,6 +48,7 @@ export function ReaderHud({
   return (
     <>
       <header
+        className="burnin"
         style={{
           position: 'absolute',
           left: 0,
@@ -85,8 +86,10 @@ export function ReaderHud({
             <Clock />
             {formatClock(sessionMs)}
           </span>
-          {intensity !== 'off' ? <span style={chip}>+{sessionPages} {sessionPages === 1 ? 'PAGE' : 'PAGES'}</span> : null}
-          {intensity === 'full' ? <span style={{ ...chip, background: C.goldSurface, border: `1px solid ${C.goldBorder}`, color: C.gold, font: chakra(700, 14) }}>+{sessionXp} XP</span> : null}
+          {intensity !== 'off' ? <span className="label" style={chip}>
+              +{sessionPages} {sessionPages === 1 ? 'page' : 'pages'}
+            </span> : null}
+          {intensity === 'full' ? <span style={{ ...chip, background: C.goldSurface, border: `1px solid ${C.goldBorder}`, color: C.goldText, font: chakra(700, 14) }}>+{sessionXp} XP</span> : null}
         </div>
       </header>
 
@@ -95,6 +98,7 @@ export function ReaderHud({
 
       <section
         aria-label="Reader controls"
+        className="burnin"
         style={{
           position: 'absolute',
           left: 0,
@@ -148,7 +152,7 @@ export function ReaderHud({
                 borderRadius: '50%',
                 background: C.bgBase,
                 border: `4px solid ${C.cyan}`,
-                boxShadow: '0 0 0 5px rgba(88,199,230,0.2)',
+                boxShadow: `0 0 0 5px ${glow(C.cyan, 20)}`,
               }}
             />
           </div>
@@ -158,9 +162,9 @@ export function ReaderHud({
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ModeChip label="FIT" value={FIT_LABEL[fit]} />
-            <ModeChip label="ZOOM" value={`${Math.round(zoom * 100)}%`} />
-            <ModeChip label="PAGE" value={PAGE_THEMES[theme].label} />
+            <ModeChip label="Fit" value={FIT_LABEL[fit]} />
+            <ModeChip label="Zoom" value={`${Math.round(zoom * 100)}%`} />
+            <ModeChip label="Page" value={PAGE_THEMES[theme].label} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             {(
@@ -214,7 +218,7 @@ function ModeChip({ label, value }: { label: string; value: string }) {
         color: C.textSecondary,
       }}
     >
-      {label} <span style={{ color: C.textPrimary }}>{value}</span>
+      <span className="label">{label}</span> <span className="label" style={{ color: C.textPrimary }}>{value}</span>
     </span>
   );
 }

@@ -116,7 +116,8 @@ export function nextFit(fit: FitMode, hasColumns: boolean): FitMode {
 }
 
 /** How a fit is named in the HUD, Display menu and Settings. */
-export const FIT_LABEL: Record<FitMode, string> = { width: 'WIDTH', page: 'PAGE', column: 'COLUMN', spread: 'TWO PAGES' };
+/** Fit names, in sentence case (the UI shows them as labels: capitals unless the theme writes in sentence case). */
+export const FIT_LABEL: Record<FitMode, string> = { width: 'Width', page: 'Page', column: 'Column', spread: 'Two pages' };
 
 export function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));

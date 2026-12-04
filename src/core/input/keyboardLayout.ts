@@ -24,10 +24,10 @@ export const KEY_ROWS: KeyDef[][] = [
   charRow(2, "asdfghjkl'"),
   charRow(3, 'zxcvbnm,.-'),
   [
-    { id: 'k:4:0', action: 'shift', label: 'SHIFT', w: 2 },
-    { id: 'k:4:1', action: 'space', label: 'SPACE', w: 4 },
-    { id: 'k:4:2', action: 'backspace', label: 'DELETE', w: 2 },
-    { id: 'k:4:3', action: 'done', label: 'DONE', w: 2 },
+    { id: 'k:4:0', action: 'shift', label: 'Shift', w: 2 },
+    { id: 'k:4:1', action: 'space', label: 'Space', w: 4 },
+    { id: 'k:4:2', action: 'backspace', label: 'Delete', w: 2 },
+    { id: 'k:4:3', action: 'done', label: 'Done', w: 2 },
   ],
 ];
 

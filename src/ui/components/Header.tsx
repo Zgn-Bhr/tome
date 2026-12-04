@@ -1,6 +1,6 @@
 // Library shell header (§7.0) and the breadcrumb variant (§7.3).
 
-import { C, chakra } from '../tokens';
+import { C, cap, chakra, heading } from '../tokens';
 import { useGame } from '../game';
 import { LevelBlock, StreakBadge } from './Game';
 import { Glyph } from './Glyph';
@@ -32,10 +32,12 @@ const headerStyle = {
 
 export function LibraryHeader({ tab }: { tab: Tab }) {
   return (
-    <header style={headerStyle}>
+    <header className="burnin" style={headerStyle}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, width: 300 }}>
         <BookLogo />
-        <span style={{ font: chakra(700, 22), letterSpacing: '0.18em' }}>TOME</span>
+        <span className="label" style={{ font: heading(700, 22), letterSpacing: '0.18em' }}>
+          Tome
+        </span>
       </div>
       <nav aria-label="Sections" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <Glyph name="L1" />
@@ -53,7 +55,7 @@ export function LibraryHeader({ tab }: { tab: Tab }) {
               boxShadow: t === tab ? `inset 0 -3px 0 ${C.gold}` : undefined,
             }}
           >
-            {t.toUpperCase()}
+            <span className="label">{cap(t)}</span>
           </div>
         ))}
         <Glyph name="R1" />
@@ -65,14 +67,14 @@ export function LibraryHeader({ tab }: { tab: Tab }) {
 
 export function BreadcrumbHeader({ trail }: { trail: string[] }) {
   return (
-    <header style={headerStyle}>
+    <header className="burnin" style={headerStyle}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, font: chakra(600, 14), letterSpacing: '0.12em', color: C.textDim, minWidth: 0 }}>
         <BookLogo size={26} />
         {trail.map((t, i) => (
           <span key={i} style={{ display: 'contents' }}>
             {i > 0 ? <span aria-hidden="true">/</span> : null}
-            <span className={i === trail.length - 1 ? 'ellipsis' : undefined} style={{ color: i === trail.length - 1 ? C.textPrimary : undefined, maxWidth: 700 }}>
-              {t.toUpperCase()}
+            <span className={i === trail.length - 1 ? 'ellipsis label' : 'label'} style={{ color: i === trail.length - 1 ? C.textPrimary : undefined, maxWidth: 700 }}>
+              {t}
             </span>
           </span>
         ))}

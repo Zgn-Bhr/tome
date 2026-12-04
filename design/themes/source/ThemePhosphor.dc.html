@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme — Phosphor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;padding:40px;display:flex;gap:40px;position:relative;overflow:hidden;background:{{bg}};color:{{bright}};font-family:'Share Tech Mono',ui-monospace,monospace">
+
+  <section aria-label="Theme definition" style="position:relative;width:420px;flex:none;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:13px;letter-spacing:0.14em;color:{{dim}}">THEME 02 // RETRO WRIST TERMINAL</span>
+      <h1 style="margin:0;font:400 72px/0.9 VT323,monospace;letter-spacing:0.04em;color:{{bright}};text-shadow:0 0 10px {{glow}}">PHOSPHOR</h1>
+      <p style="margin:0;font-size:15px;line-height:1.5;color:{{mid}}">One colour, many brightnesses. Scanlines, bloom, block cursors and bracketed commands.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px">
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:44px;background:{{bg}};border:1px solid {{line}}"></div><span style="font-size:12px">BACKGROUND</span><span style="font-size:11px;color:{{dim}}">{{bgHex}}</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:44px;background:{{surface}};border:1px solid {{line}}"></div><span style="font-size:12px">SURFACE</span><span style="font-size:11px;color:{{dim}}">{{surfaceHex}}</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:44px;background:{{line}}"></div><span style="font-size:12px">LINES</span><span style="font-size:11px;color:{{dim}}">{{lineHex}}</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:44px;background:{{bright}};box-shadow:0 0 14px {{glow}}"></div><span style="font-size:12px">BRIGHT · FOCUS</span><span style="font-size:11px;color:{{dim}}">{{brightHex}}</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:44px;background:{{mid}}"></div><span style="font-size:12px">BODY</span><span style="font-size:11px;color:{{dim}}">{{midHex}}</span></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><div style="height:44px;background:{{dim}}"></div><span style="font-size:12px">CAPTION</span><span style="font-size:11px;color:{{dim}}">{{dimHex}}</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed {{line}}"><span style="font:400 40px/1 VT323,monospace;text-shadow:0 0 8px {{glow}}">TOME 096/528</span><span style="font-size:12px;color:{{dim}}">VT323 · titles, numbers</span></div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed {{line}}"><span style="display:flex;align-items:center;gap:6px;font-size:18px;color:{{bright}}">&gt; CONTINUE READING<span style="width:10px;height:18px;background:{{bright}}"></span></span><span style="font-size:12px;color:{{dim}}">Share Tech Mono · UI</span></div>
+      <div style="display:flex;align-items:center;gap:6px"><span style="font-size:14px;color:{{mid}}">STAGE 05/15</span><span style="display:flex;gap:3px"><span style="width:12px;height:14px;background:{{bright}}"></span><span style="width:12px;height:14px;background:{{bright}}"></span><span style="width:12px;height:14px;background:{{bright}}"></span><span style="width:12px;height:14px;background:{{bright}}"></span><span style="width:12px;height:14px;box-sizing:border-box;border:2px solid {{bright}}"></span><span style="width:12px;height:14px;box-sizing:border-box;border:1px solid {{dim}}"></span><span style="width:12px;height:14px;box-sizing:border-box;border:1px solid {{dim}}"></span><span style="width:12px;height:14px;box-sizing:border-box;border:1px solid {{dim}}"></span></span><span style="font-size:14px;color:{{mid}}">18%</span></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:12px;letter-spacing:0.14em;color:{{dim}}">GLYPHS · FOCUS = INVERSE VIDEO</span>
+      <div style="display:flex;align-items:center;gap:10px;font-size:15px">
+        <span>[A]</span><span>[B]</span><span>[X]</span><span>[Y]</span><span>[L1]</span><span>[R1]</span>
+        <button style="margin-left:6px;height:32px;padding:0 12px;border:0;background:{{bright}};color:{{bg}};font-size:15px;box-shadow:0 0 14px {{glow}}">[A] RESUME</button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Theme preview" style="position:relative;width:740px;flex:none;display:flex;flex-direction:column;gap:18px">
+    <div aria-label="Preview of the library home in this theme" style="position:relative;width:740px;height:462px;box-sizing:border-box;border-radius:22px;overflow:hidden;background:{{bg}};border:2px solid {{line}};display:flex;flex-direction:column;box-shadow:inset 0 0 90px rgba(0,0,0,0.75)">
+      <div style="height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid {{line}}">
+        <span style="font:400 28px/1 VT323,monospace;text-shadow:0 0 8px {{glow}}">TOME//READER</span>
+        <div style="display:flex;align-items:center;gap:12px;font-size:13px">
+          <span style="color:{{dim}}">[L1]</span>
+          <span style="padding:3px 6px;background:{{bright}};color:{{bg}}">HOME</span>
+          <span style="color:{{mid}}">LIBRARY</span>
+          <span style="color:{{mid}}">TROPHIES</span>
+          <span style="color:{{dim}}">[R1]</span>
+        </div>
+        <span style="font-size:13px;color:{{mid}}">LV 14 · 1240/2000 XP</span>
+      </div>
+
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:14px 22px 0">
+        <div style="display:flex;gap:14px;height:184px;flex:none">
+          <div style="position:relative;flex:1;min-width:0;display:flex;gap:16px;padding:14px;box-sizing:border-box;border:1px solid {{mid}};background:{{surface}}">
+            <span aria-hidden="true" style="position:absolute;left:-1px;top:-1px;width:10px;height:10px;border-left:3px solid {{bright}};border-top:3px solid {{bright}}"></span>
+            <span aria-hidden="true" style="position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-right:3px solid {{bright}};border-bottom:3px solid {{bright}}"></span>
+            <div style="width:110px;height:154px;flex:none;box-sizing:border-box;border:1px solid {{mid}};background:{{line}};display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font:400 20px/0.95 VT323,monospace;color:{{bright}};background-image:repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 1px, rgba(0,0,0,0) 1px 3px)">ORIGIN OF SPECIES</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+              <span style="font-size:12px;color:{{dim}}">&gt; CONTINUE_READING</span>
+              <span style="margin-top:6px;font:400 30px/0.95 VT323,monospace;text-shadow:0 0 8px {{glow}}">ON THE ORIGIN OF SPECIES</span>
+              <span style="margin-top:4px;font-size:13px;color:{{mid}}">CHARLES DARWIN</span>
+              <div style="flex:1"></div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:{{mid}}">STG 05/15<span style="display:flex;gap:2px"><span style="width:10px;height:10px;background:{{bright}}"></span><span style="width:10px;height:10px;background:{{bright}}"></span><span style="width:10px;height:10px;background:{{bright}}"></span><span style="width:10px;height:10px;background:{{bright}}"></span><span style="width:10px;height:10px;box-sizing:border-box;border:2px solid {{bright}}"></span><span style="width:10px;height:10px;box-sizing:border-box;border:1px solid {{dim}}"></span><span style="width:10px;height:10px;box-sizing:border-box;border:1px solid {{dim}}"></span><span style="width:10px;height:10px;box-sizing:border-box;border:1px solid {{dim}}"></span></span>18%</div>
+              <div style="margin-top:12px;display:flex;gap:8px">
+                <button style="height:30px;padding:0 10px;border:0;background:{{bright}};color:{{bg}};font-size:13px;box-shadow:0 0 12px {{glow}}">[A] RESUME</button>
+                <button style="height:30px;padding:0 10px;box-sizing:border-box;border:1px solid {{mid}};background:transparent;color:{{bright}};font-size:13px">[X] STAGE MAP</button>
+              </div>
+            </div>
+          </div>
+          <div style="width:190px;flex:none;box-sizing:border-box;padding:14px;border:1px solid {{line}};background:{{surface}};display:flex;flex-direction:column;gap:10px">
+            <span style="font-size:12px;color:{{dim}}">DAILY_QUEST</span>
+            <span style="font:400 40px/1 VT323,monospace;text-shadow:0 0 8px {{glow}}">07/25</span>
+            <span style="font-size:12px;color:{{mid}}">PAGES · +50 XP</span>
+            <div style="flex:1"></div>
+            <span style="font-size:13px;letter-spacing:0.12em"><span style="background:{{bright}};color:{{bg}}">MTWT</span><span style="outline:1px solid {{bright}}">F</span><span style="color:{{dim}}">SS</span></span>
+            <span style="font-size:12px;color:{{mid}}">STREAK 06</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span>RECENTLY_ADDED</span><span style="color:{{dim}}">[R2] ALL</span></div>
+          <div style="display:flex;gap:14px">
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;box-sizing:border-box;border:1px solid {{dim}};background:{{line}};display:flex;align-items:center;justify-content:center;font:400 17px/1 VT323,monospace;color:{{bright}}">MEDITATIONS</div><div style="height:4px;background:{{bright}}"></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;box-sizing:border-box;border:2px solid {{bright}};outline:2px solid {{bright}};outline-offset:3px;box-shadow:0 0 18px {{glow}};background:{{bright}};display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font:400 17px/1 VT323,monospace;color:{{bg}}">A REVIEW OF SLEEP</div><div style="height:4px;background:{{line}}"><div style="width:42%;height:100%;background:{{bright}}"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;box-sizing:border-box;border:1px solid {{dim}};background:{{line}};display:flex;align-items:center;justify-content:center;font:400 17px/1 VT323,monospace;color:{{bright}}">MOBY-DICK</div><div style="height:4px;background:{{line}}"><div style="width:7%;height:100%;background:{{bright}}"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;box-sizing:border-box;border:1px solid {{dim}};background:{{line}};display:flex;align-items:center;justify-content:center;text-align:center;font:400 17px/1 VT323,monospace;color:{{bright}}">THE ART OF WAR</div><div style="height:4px;background:{{line}}"><div style="width:64%;height:100%;background:{{bright}}"></div></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="width:88px;height:122px;box-sizing:border-box;border:1px solid {{dim}};background:{{line}};display:flex;align-items:center;justify-content:center;font:400 15px/1 VT323,monospace;color:{{bright}}">FRANKENSTEIN</div><div style="height:4px;background:{{line}}"><div style="width:23%;height:100%;background:{{bright}}"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:38px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-top:1px solid {{line}};font-size:13px;color:{{mid}}">
+        <span style="display:flex;align-items:center;gap:4px;color:{{bright}}">&gt;<span style="width:8px;height:14px;background:{{bright}}"></span></span>
+        <span style="display:flex;gap:16px"><span>[A] OPEN</span><span>[X] MAP</span><span>[Y] SEARCH</span><span>[B] QUIT</span></span>
+      </div>
+      <div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;background:repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 1px, rgba(0,0,0,0) 1px 3px);pointer-events:none"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:18px">
+      <div style="padding:18px;border:1px solid {{line}};background:{{surface}};display:flex;flex-direction:column;gap:16px">
+        <span style="font-size:12px;letter-spacing:0.14em;color:{{dim}}">STAGE MAP NODES</span>
+        <div style="display:flex;align-items:center">
+          <span style="width:24px;height:24px;flex:none;background:{{bright}};box-shadow:0 0 10px {{glow}}"></span>
+          <span style="flex:1;height:2px;background:{{bright}}"></span>
+          <span style="width:24px;height:24px;flex:none;background:{{bright}}"></span>
+          <span style="flex:1;height:2px;background:{{bright}}"></span>
+          <span style="width:24px;height:24px;flex:none;box-sizing:border-box;border:3px solid {{bright}};box-shadow:0 0 12px {{glow}}"></span>
+          <span style="flex:1;border-top:2px dashed {{dim}}"></span>
+          <span style="width:22px;height:22px;flex:none;box-sizing:border-box;border:1px solid {{dim}}"></span>
+          <span style="flex:1;border-top:2px dashed {{dim}}"></span>
+          <span style="width:30px;height:30px;flex:none;box-sizing:border-box;border:3px double {{bright}};display:flex;align-items:center;justify-content:center;font:400 20px/1 VT323,monospace">*</span>
+        </div>
+        <span style="font-size:12px;color:{{mid}}">CLEARED · CURRENT · AHEAD · FINAL</span>
+      </div>
+      <div style="padding:18px;border:1px solid {{line}};background:{{surface}};display:flex;flex-direction:column;gap:16px">
+        <span style="font-size:12px;letter-spacing:0.14em;color:{{dim}}">TOAST</span>
+        <div role="status" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid {{bright}};background:{{bg}};box-shadow:0 0 16px {{glowSoft}}">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:{{mid}}">&gt; STAGE_CLEAR III</span><span style="font-size:14px">STRUGGLE FOR EXISTENCE</span></div>
+          <span style="padding:2px 6px;background:{{bright}};color:{{bg}};font:400 24px/1 VT323,monospace">+100 XP</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div aria-hidden="true" style="position:absolute;left:0;top:0;right:0;bottom:0;background:repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, rgba(0,0,0,0) 1px 4px);pointer-events:none"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"phosphor":{"editor":"enum","options":["Green","Amber"],"default":"Green"},"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variants = {
+      Green: { bg: '#04140A', surface: '#072012', line: '#0E3B1F', bright: '#5CFF8F', mid: '#36C46A', dim: '#2BAA5C', glow: 'rgba(92,255,143,0.55)', glowSoft: 'rgba(92,255,143,0.18)' },
+      Amber: { bg: '#140C02', surface: '#1C1204', line: '#3D2808', bright: '#FFC04D', mid: '#E0A030', dim: '#C48C2C', glow: 'rgba(255,192,77,0.55)', glowSoft: 'rgba(255,192,77,0.18)' }
+    };
+    const v = variants[this.props.phosphor ?? 'Green'] || variants.Green;
+    return {
+      ...v,
+      bgHex: v.bg, surfaceHex: v.surface, lineHex: v.line,
+      brightHex: v.bright, midHex: v.mid, dimHex: v.dim
+    };
+  }
+}
+</script>
+</body>
+</html>

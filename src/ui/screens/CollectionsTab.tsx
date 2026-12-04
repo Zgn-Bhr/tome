@@ -12,7 +12,7 @@ import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookViews } from '../store';
-import { C, chakra } from '../tokens';
+import { C, chakra, heading } from '../tokens';
 import { Glyph, PromptBar, type Prompt } from '../components/Glyph';
 import { Bar, Eyebrow } from '../components/Game';
 import { Cover } from '../components/Cover';
@@ -145,7 +145,7 @@ export function CollectionsTab({ cycleTab, goTab }: TabProps) {
         <div style={{ transform: `translateY(${-offsetY}px)`, transition: 'transform 180ms ease-out', display: 'flex', flexDirection: 'column', gap: 30 }}>
           {!user.length ? (
             <div style={{ padding: '18px 22px', borderRadius: 18, background: C.surface1, border: `1px solid ${C.line2}`, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <Eyebrow size={12}>YOUR SHELVES</Eyebrow>
+              <Eyebrow size={12}>Your shelves</Eyebrow>
               <span style={{ fontSize: 15, color: C.textSecondary }}>
                 Press <Glyph name="X" size={22} /> on any book to put it in a collection, or make an empty one at the bottom of this page.
               </span>
@@ -172,7 +172,7 @@ export function CollectionsTab({ cycleTab, goTab }: TabProps) {
             }}
           >
             <span style={{ width: 28, height: 28, borderRadius: '50%', background: C.glyphRing, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', font: chakra(700, 18) }}>+</span>
-            NEW COLLECTION
+            <span className="label">New collection</span>
           </div>
         </div>
       </main>
@@ -204,7 +204,7 @@ export function CollectionsTab({ cycleTab, goTab }: TabProps) {
           c={overlay.c}
           onConfirm={() => {
             deleteCollection(overlay.c.id);
-            toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'COLLECTION DELETED', line: overlay.c.name });
+            toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'Collection deleted', line: overlay.c.name });
             setOverlay(null);
           }}
           onCancel={() => setOverlay(null)}
@@ -212,19 +212,19 @@ export function CollectionsTab({ cycleTab, goTab }: TabProps) {
       ) : null}
       {overlay?.kind === 'keyboard' ? (
         <Keyboard
-          title={overlay.mode === 'rename' ? 'RENAME COLLECTION' : 'NEW COLLECTION'}
+          title={overlay.mode === 'rename' ? 'Rename collection' : 'New collection'}
           initial={overlay.mode === 'rename' ? (overlay.c?.name ?? '') : ''}
           placeholder="Collection name"
-          doneLabel={overlay.mode === 'rename' ? 'SAVE' : 'CREATE'}
+          doneLabel={overlay.mode === 'rename' ? 'Save' : 'Create'}
           validate={nameError}
           onCancel={() => closeKeyboard(overlay)}
           onDone={(text) => {
             if (overlay.mode === 'rename' && overlay.c) {
               renameCollection(overlay.c.id, text);
-              toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'COLLECTION RENAMED', line: cleanName(text) });
+              toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'Collection renamed', line: cleanName(text) });
             } else {
               const c = createCollection(text, overlay.withBook ? [overlay.withBook] : []);
-              toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'COLLECTION CREATED', line: c.name });
+              toast.show({ kind: 'neutral', icon: 'shelf', eyebrow: 'Collection created', line: c.name });
               // Focus the new shelf, unless we return to the add sheet.
               if (!overlay.back) setFocused(emptyKey(c.id));
             }
@@ -259,15 +259,17 @@ function ShelfRow({
   return (
     <section aria-label={sh.c.name} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-        <h2 className="ellipsis" style={{ margin: 0, font: chakra(600, 18), letterSpacing: '0.08em', color: here ? C.textPrimary : C.textSecondary, maxWidth: 700 }}>
-          {sh.c.name.toUpperCase()}
+        <h2 className="ellipsis label" style={{ margin: 0, font: heading(600, 18), letterSpacing: '0.08em', color: here ? C.textPrimary : C.textSecondary, maxWidth: 700 }}>
+          {sh.c.name}
         </h2>
         <span style={{ fontSize: 13, color: C.textDim }}>
           {sh.ids.length} {sh.c.smart === 'manuals' ? 'manual' : sh.c.smart === 'comics' ? 'comic' : 'book'}
           {sh.ids.length === 1 ? '' : 's'}
         </span>
         {smart ? (
-          <span style={{ padding: '3px 7px', borderRadius: 5, border: `1px solid ${C.line4}`, font: chakra(700, 10), letterSpacing: '0.12em', color: C.textMuted }}>SMART</span>
+          <span style={{ padding: '3px 7px', borderRadius: 5, border: `1px solid ${C.line4}`, font: chakra(700, 10), letterSpacing: '0.12em', color: C.textMuted }} className="label">
+            Smart
+          </span>
         ) : null}
         {here ? <span style={{ marginLeft: 'auto', fontSize: 13, color: C.textDim }}>{smart ? 'Read-only · updates by itself' : 'Menu · rename or delete'}</span> : null}
       </div>
@@ -331,12 +333,12 @@ function AddToCollection({ bookId, title, onNew, onClose }: { bookId: string; ti
   });
 
   const rows: MenuRow[] = [
-    ...user.map((c) => ({ id: c.id, label: c.name, value: c.bookIds.includes(bookId) ? '✓ ADDED' : 'ADD', tag: true })),
+    ...user.map((c) => ({ id: c.id, label: c.name, value: c.bookIds.includes(bookId) ? '✓ Added' : 'Add', tag: true })),
     { id: 'new', label: 'New collection…', hint: 'Name it with the on-screen keyboard' },
   ];
   return (
     <Sheet
-      title="ADD TO COLLECTION"
+      title="Add to collection"
       prompts={[
         { glyphs: ['A'], label: 'Add / remove' },
         { glyphs: ['B'], label: 'Done' },
@@ -394,7 +396,7 @@ function CollectionMenu({
   };
   return (
     <Dialog
-      title={shelf.c.name.toUpperCase()}
+      title={shelf.c.name}
       width={460}
       prompts={[
         { glyphs: ['A'], label: 'Choose' },

@@ -2,12 +2,12 @@
 // capture all input while open (§6.3).
 
 import type { ReactNode } from 'react';
-import { C, chakra } from '../tokens';
+import { C, chakra, scrim, shade } from '../tokens';
 import { PromptItem, type Prompt } from './Glyph';
 
 export function Scrim({ children, dim = 0.72, onTop = 50 }: { children: ReactNode; dim?: number; onTop?: number }) {
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: onTop, background: `rgba(7,9,15,${dim})`, animation: 'fade-in 150ms ease-out' }}>{children}</div>
+    <div style={{ position: 'absolute', inset: 0, zIndex: onTop, background: scrim(dim), animation: 'fade-in 150ms ease-out' }}>{children}</div>
   );
 }
 
@@ -27,13 +27,15 @@ export function Dialog({ title, children, prompts, width = 520 }: { title: strin
           borderRadius: 24,
           background: C.surfaceModal,
           border: `1px solid ${C.line3}`,
-          boxShadow: '0 30px 80px rgba(0,0,0,0.6)',
+          boxShadow: `0 30px 80px ${shade(0.6)}`,
           display: 'flex',
           flexDirection: 'column',
           gap: 18,
         }}
       >
-        <h2 style={{ margin: 0, font: chakra(700, 22), letterSpacing: '0.08em' }}>{title}</h2>
+        <h2 className="label" style={{ margin: 0, font: chakra(700, 22), letterSpacing: '0.08em' }}>
+          {title}
+        </h2>
         {children}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 22, marginTop: 4 }}>
           {prompts.map((p) => (
@@ -54,6 +56,8 @@ export interface MenuRow {
   tag?: boolean;
   hint?: string;
   disabled?: boolean;
+  /** The value is shown as written (a version number), not as a label. */
+  plain?: boolean;
 }
 
 export function MenuList({ rows, focused, width }: { rows: MenuRow[]; focused: string; width?: number }) {
@@ -89,7 +93,10 @@ export function MenuList({ rows, focused, width }: { rows: MenuRow[]; focused: s
               ) : null}
             </div>
             {r.value !== undefined ? (
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8, font: chakra(600, 13), letterSpacing: '0.06em', color: f ? C.cyan : C.textMuted, flex: 'none' }}>
+              <span
+                className={r.plain ? undefined : 'label'}
+                style={{ display: 'flex', alignItems: 'center', gap: 8, font: chakra(600, 13), letterSpacing: '0.06em', color: f ? C.cyan : C.textMuted, flex: 'none' }}
+              >
                 {f && !r.tag ? '‹' : ''} {r.value} {f && !r.tag ? '›' : ''}
               </span>
             ) : null}
@@ -115,14 +122,16 @@ export function Sheet({ title, children, prompts }: { title: string; children: R
           padding: '28px 20px 20px',
           background: C.surfaceModal,
           borderLeft: `1px solid ${C.line3}`,
-          boxShadow: '-20px 0 60px rgba(0,0,0,0.5)',
+          boxShadow: `-20px 0 60px ${shade(0.5)}`,
           display: 'flex',
           flexDirection: 'column',
           gap: 18,
           animation: 'sheet-in 150ms ease-out',
         }}
       >
-        <h2 style={{ margin: '0 6px', font: chakra(700, 18), letterSpacing: '0.12em' }}>{title}</h2>
+        <h2 className="label" style={{ margin: '0 6px', font: chakra(700, 18), letterSpacing: '0.12em' }}>
+          {title}
+        </h2>
         <div style={{ flex: 1, minHeight: 0 }}>{children}</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '10px 18px' }}>
           {prompts.map((p) => (

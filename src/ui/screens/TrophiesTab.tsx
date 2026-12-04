@@ -11,7 +11,7 @@ import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
 import { useApp, useBookViews, useLedgerFacts } from '../store';
 import { useGame } from '../game';
-import { C, chakra } from '../tokens';
+import { C, chakra, glow, heading } from '../tokens';
 import { PromptBar } from '../components/Glyph';
 import { Bar, Eyebrow, Hex } from '../components/Game';
 import { Dialog } from '../components/Overlay';
@@ -130,8 +130,8 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
       <>
         <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ width: 560, display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'center', alignItems: 'center' }}>
-            <Eyebrow>TROPHIES</Eyebrow>
-            <span style={{ font: chakra(600, 24) }}>Hidden in {game.intensity === 'light' ? 'Light' : 'Off'} mode</span>
+            <Eyebrow>Trophies</Eyebrow>
+            <span style={{ font: heading(600, 24) }}>Hidden in {game.intensity === 'light' ? 'Light' : 'Off'} mode</span>
             <span style={{ fontSize: 15, lineHeight: 1.5, color: C.textMuted }}>
               Tome keeps tracking quietly. Set Game layer to Full in Settings (Menu) to see your trophies again.
             </span>
@@ -161,14 +161,14 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
     <>
       <main style={{ position: 'relative', flex: 1, minHeight: 0, overflow: 'hidden', padding: '28px 40px 0' }}>
         <div style={{ transform: `translateY(${-offset}px)`, transition: 'transform 180ms ease-out' }}>
-          <SectionHeader title="GLOBAL" note={`${globalUnlocked} / ${global.length} unlocked`} />
+          <SectionHeader title="Global" note={`${globalUnlocked} / ${global.length} unlocked`} />
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`, gap: ROW_GAP }}>
             {global.map((it) => (
               <Card key={it.id} it={it} focused={it.id === focused} />
             ))}
           </div>
           <div style={{ height: SECTION_GAP }} />
-          <SectionHeader title="PER BOOK" note={books.length ? `${books.length} ${books.length === 1 ? 'book' : 'books'} opened` : ''} />
+          <SectionHeader title="Per book" note={books.length ? `${books.length} ${books.length === 1 ? 'book' : 'books'} opened` : ''} />
           {books.length ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: ROW_GAP }}>
               {books.map((b) => (
@@ -206,7 +206,9 @@ export function TrophiesTab({ cycleTab, goTab }: TabProps) {
 function SectionHeader({ title, note }: { title: string; note: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', height: 24, marginBottom: 14 }}>
-      <h2 style={{ margin: 0, font: chakra(600, 18), letterSpacing: '0.08em' }}>{title}</h2>
+      <h2 className="label" style={{ margin: 0, font: heading(600, 18), letterSpacing: '0.08em' }}>
+        {title}
+      </h2>
       <span style={{ fontSize: 13, color: C.textDim }}>{note}</span>
     </div>
   );
@@ -226,7 +228,7 @@ function Card({ it, focused }: { it: Item; focused: boolean }) {
         borderRadius: 16,
         background: done ? C.goldSurface2 : C.surface1,
         border: `1px solid ${done ? C.goldBorder2 : C.line2}`,
-        boxShadow: done && !focused ? '0 0 24px rgba(245,185,71,0.08)' : undefined,
+        boxShadow: done && !focused ? `0 0 24px ${glow(C.gold, 8)}` : undefined,
       }}
     >
       <Hex w={46} h={42} fill={done ? C.gold : C.track}>
@@ -240,7 +242,9 @@ function Card({ it, focused }: { it: Item; focused: boolean }) {
           {it.description}
         </span>
         {done ? (
-          <span style={{ font: chakra(700, 11), letterSpacing: '0.1em', color: C.gold }}>UNLOCKED · {shortDate(it.unlockedAt!).toUpperCase()}</span>
+          <span className="label" style={{ font: chakra(700, 11), letterSpacing: '0.1em', color: C.goldText }}>
+            Unlocked · {shortDate(it.unlockedAt!)}
+          </span>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ flex: 1 }}>
@@ -265,14 +269,14 @@ function TrophyDetail({ it, onClose }: { it: Item; onClose: () => void }) {
   });
   const done = !!it.unlockedAt;
   return (
-    <Dialog title={it.def.name.toUpperCase()} width={520} prompts={[{ glyphs: ['B'], label: 'Close' }]}>
+    <Dialog title={it.def.name} width={520} prompts={[{ glyphs: ['B'], label: 'Close' }]}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
         <Hex w={84} h={76} fill={done ? C.gold : C.goldBorder} {...(done ? {} : { outline: { w: 76, h: 68 } })}>
           <TrophyGlyph icon={it.def.icon} size={34} color={done ? C.goldOn : C.gold} />
         </Hex>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Eyebrow size={12} color={done ? C.gold : C.textMuted}>
-            {done ? `UNLOCKED · ${shortDate(it.unlockedAt!).toUpperCase()}` : 'LOCKED'}
+          <Eyebrow size={12} color={done ? C.goldText : C.textMuted}>
+            {done ? `Unlocked · ${shortDate(it.unlockedAt!)}` : 'Locked'}
           </Eyebrow>
           <span style={{ fontSize: 16, color: C.textSecondary }}>{it.description}</span>
           {it.bookTitle ? <span style={{ fontSize: 13, color: C.textDim }}>{it.bookTitle}</span> : null}

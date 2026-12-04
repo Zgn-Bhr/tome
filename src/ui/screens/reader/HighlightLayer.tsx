@@ -4,8 +4,9 @@
 import { forwardRef } from 'react';
 import type { Box } from '../../../core/layout/box';
 import type { PageTheme } from '../../../core/models';
+import { isDarkPage } from '../../../pdf/themes';
 import { Glyph, type Prompt } from '../../components/Glyph';
-import { C, chakra } from '../../tokens';
+import { C, chakra, shade } from '../../tokens';
 
 export type MarkKind = 'highlight' | 'hover' | 'remove' | 'selection';
 
@@ -16,7 +17,7 @@ export interface MarkBox {
   kind: MarkKind;
 }
 
-const dark = (t: PageTheme) => t === 'night' || t === 'dim';
+const dark = isDarkPage;
 
 function markStyle(kind: MarkKind, theme: PageTheme): React.CSSProperties {
   // Light pages: multiply, so the text stays black under the colour. Dark pages: a plain tint.
@@ -89,7 +90,7 @@ export function FloatingPrompts({ title, prompts, top = false }: { title?: strin
         borderRadius: 26,
         background: 'rgba(13,17,32,0.92)',
         border: `1px solid ${C.line3}`,
-        boxShadow: '0 12px 30px rgba(0,0,0,0.45)',
+        boxShadow: `0 12px 30px ${shade(0.45)}`,
         pointerEvents: 'none',
         zIndex: 6,
         whiteSpace: 'nowrap',
