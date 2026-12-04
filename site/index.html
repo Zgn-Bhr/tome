@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tome Reader — PDF and comic reader for Steam Deck</title>
-<meta name="description" content="Tome Reader is a controller-first PDF and comic reader for Steam Deck Game Mode, with stages, XP and streaks around your reading. Free, works offline, no account.">
+<meta name="description" content="Tome Reader is a controller-first PDF and comic reader for Steam Deck Game Mode, with highlights, eight themes, and stages, XP and streaks around your reading. Free, works offline, no account.">
 <!-- Link previews (Discord, Reddit, Mastodon, Bluesky, HN readers). -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tome Reader">
 <meta property="og:title" content="Tome Reader: read PDFs and comics in Game Mode, with a controller">
-<meta property="og:description" content="A free, controller-first PDF and comic reader for Steam Deck. CBZ and CBR, manga right to left, two-page view, column mode for papers, and it updates itself in Game Mode.">
+<meta property="og:description" content="A free, controller-first PDF and comic reader for Steam Deck. CBZ and CBR, manga right to left, two-page view, column mode for papers, highlights, eight themes, full-screen on a TV when docked, and it updates itself in Game Mode.">
 <meta property="og:url" content="https://zgn-bhr.github.io/tome/">
 <meta property="og:image" content="https://zgn-bhr.github.io/tome/img/card.png">
 <meta property="og:image:width" content="1200">
@@ -92,7 +92,7 @@
   .feature h3 { margin: 0 0 6px; font: 600 17px/1.25 var(--head); }
   .feature p { margin: 0; font-size: 14px; color: var(--muted); }
   .feature .bar { height: 4px; width: 36px; border-radius: 2px; background: var(--gold); margin-bottom: 14px; }
-  .feature:nth-child(2) .bar, .feature:nth-child(4) .bar { background: var(--cyan); }
+  .feature:nth-child(even) .bar { background: var(--cyan); }
 
   footer { border-top: 1px solid #1D2440; padding: 28px 0 40px; color: var(--dim); font-size: 13px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
@@ -121,6 +121,7 @@
       <nav aria-label="Page">
         <a href="#install">Install</a>
         <a href="#screens">Screens</a>
+        <a href="changelog.html">Changelog</a>
         <a href="https://github.com/Zgn-Bhr/tome">GitHub</a>
       </nav>
       <a class="support" href="https://buymeacoffee.com/zgnbhr" title="Buy me a coffee">
@@ -137,7 +138,7 @@
       <div>
         <span class="eyebrow">PDF and comic reader for Steam Deck</span>
         <h1>Read PDFs and comics in Game Mode, with a controller.</h1>
-        <p class="lede">Books and papers, page by page or column by column. Comics and manga, in two-page spreads, right to left when they should be. Stages, XP and streaks keep you going, and never get in the way of reading.</p>
+        <p class="lede">Books and papers, page by page or column by column. Comics and manga, in two-page spreads, right to left when they should be. Highlight what matters, pick one of eight themes, and dock to a TV. Stages, XP and streaks keep you going, and never get in the way of reading.</p>
         <div class="actions">
           <a class="btn primary" id="download" href="https://github.com/Zgn-Bhr/tome/releases/latest/download/Tome-x86_64.AppImage">
             <span class="g" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span>
@@ -148,7 +149,7 @@
             How to install
           </a>
         </div>
-        <p class="meta"><b id="version">Latest release</b> · Free · Works offline, no account · Updates itself in Game Mode · Early build</p>
+        <p class="meta"><b id="version">Latest release</b> (<a href="changelog.html">what's new</a>) · Free · Works offline, no account · Updates itself in Game Mode · Early build</p>
       </div>
       <img class="shot" src="img/home.jpg" width="1280" height="800" alt="Tome's Home screen: a Continue reading card, the daily quest, the next trophy, and a shelf of recently added books.">
     </div>
@@ -188,7 +189,7 @@
           <p class="small">Remove Tome with <code>curl -sL https://zgn-bhr.github.io/tome/install | bash -s -- --uninstall</code>. It's a short <a href="install">script you can read first</a>.</p>
         </div>
       </div>
-      <p class="small" style="margin-top:22px">Then bind the back grips (L4/L5/R4/R5) and trackpads in Tome's Steam controller settings: see the <a href="https://github.com/Zgn-Bhr/tome/blob/main/docs/steam-input-layout.md">Steam Input guide</a>. Trouble starting? See <a href="https://github.com/Zgn-Bhr/tome/blob/main/docs/steam-deck-install.md#troubleshooting-verify-on-device">troubleshooting</a>.</p>
+      <p class="small" style="margin-top:22px">Then bind the back grips (L4/L5/R4/R5) and trackpads in Tome's Steam controller settings: see the <a href="https://github.com/Zgn-Bhr/tome/blob/main/docs/steam-input-layout.md">Steam Input guide</a>. Trouble starting? See <a href="https://github.com/Zgn-Bhr/tome/blob/main/docs/steam-deck-install.md#troubleshooting-verify-on-device">troubleshooting</a>. Docked to a TV and the picture looks soft? In Game Mode, open Tome's <b>⚙ → Properties</b> and set the game resolution to <b>Native</b> (<a href="https://github.com/Zgn-Bhr/tome/blob/main/docs/steam-deck-install.md#docked-a-tv-or-monitor">more</a>).</p>
     </div>
   </section>
 
@@ -212,6 +213,10 @@
         <div class="feature"><div class="bar"></div><h3>Papers done right</h3><p>Margins cropped, two-column pages read column by column, scans included.</p></div>
         <div class="feature"><div class="bar"></div><h3>A light game layer</h3><p>Stages from chapters, XP for pages you really read, streaks and trophies.</p></div>
         <div class="feature"><div class="bar"></div><h3>Yours, offline</h3><p>Reads PDFs and comics (CBZ, CBR, CB7, CBT) from your folders and SD card. No account, no tracking. Once a day it asks GitHub if there's a new version; you can turn that off.</p></div>
+        <div class="feature"><div class="bar"></div><h3>Comics and manga</h3><p>Pages open whole, spreads join up in Two pages, and manga reads right to left, by itself when the comic says so.</p></div>
+        <div class="feature"><div class="bar"></div><h3>Highlights</h3><p>Click L3 for a cursor, hold R2 over the text, press A. Find them again by page, and jump straight back.</p></div>
+        <div class="feature"><div class="bar"></div><h3>Eight themes</h3><p>From the classic night look and OLED black to calm Clay, 80s neon, a green-screen terminal and 16-bit console grey. The whole app switches at once.</p></div>
+        <div class="feature"><div class="bar"></div><h3>On a TV, too</h3><p>Docked, Tome Reader uses the whole screen: more covers per row on a 16:9 TV or ultrawide monitor, and the page fills it.</p></div>
       </div>
     </div>
   </section>
@@ -219,7 +224,7 @@
 
 <footer>
   <div class="wrap">
-    <span>Tome Reader · <a href="https://github.com/Zgn-Bhr/tome/releases">Releases</a> · <a href="https://github.com/Zgn-Bhr/tome">Source</a> (<a href="https://github.com/Zgn-Bhr/tome/blob/main/LICENSE">Apache-2.0</a>) · <a href="https://github.com/Zgn-Bhr/tome/issues">Report a problem</a> · <a href="https://buymeacoffee.com/zgnbhr">Buy me a coffee</a></span>
+    <span>Tome Reader · <a href="changelog.html">Changelog</a> · <a href="https://github.com/Zgn-Bhr/tome/releases">Releases</a> · <a href="https://github.com/Zgn-Bhr/tome">Source</a> (<a href="https://github.com/Zgn-Bhr/tome/blob/main/LICENSE">Apache-2.0</a>) · <a href="https://github.com/Zgn-Bhr/tome/issues">Report a problem</a> · <a href="https://buymeacoffee.com/zgnbhr">Buy me a coffee</a></span>
     <span>Steam and Steam Deck are trademarks of Valve Corporation. Tome Reader is not affiliated with Valve.</span>
   </div>
 </footer>

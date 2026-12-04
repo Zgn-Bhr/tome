@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — Tome Reader</title>
+<meta name="description" content="What's new in each version of Tome Reader, the controller-first PDF and comic reader for Steam Deck.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tome Reader">
+<meta property="og:title" content="Tome Reader changelog">
+<meta property="og:description" content="What's new in each version of Tome Reader, the controller-first PDF and comic reader for Steam Deck.">
+<meta property="og:url" content="https://zgn-bhr.github.io/tome/changelog.html">
+<meta property="og:image" content="https://zgn-bhr.github.io/tome/img/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* The download page's look (index.html), plus the release list. */
+  @font-face { font-family: 'Chakra Petch'; font-weight: 600; font-display: swap; src: url(fonts/chakra-petch-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Chakra Petch'; font-weight: 700; font-display: swap; src: url(fonts/chakra-petch-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
+
+  :root {
+    --bg: #0D1120; --bg-deep: #07090F; --surface: #161C31; --inset: #10162A; --line: #232B4A; --line-strong: #2A3356;
+    --text: #EEF1F8; --text-2: #C5CBE0; --muted: #A6AECB; --dim: #8890AD;
+    --gold: #F5B947; --gold-on: #1A1405; --gold-surface: #2A2312; --gold-border: #5B4A22; --cyan: #58C7E6;
+    --head: 'Chakra Petch', system-ui, sans-serif; --body: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--cyan); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header.top { border-bottom: 1px solid #1D2440; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font: 700 21px/1 var(--head); letter-spacing: .18em; }
+  .top nav { display: flex; gap: 22px; font: 600 14px/1 var(--head); letter-spacing: .08em; }
+  .top nav a { color: var(--muted); text-decoration: none; }
+  .top nav a:hover, .top nav a[aria-current] { color: var(--text); }
+  .top .right { display: flex; align-items: center; gap: 24px; }
+  .support { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px 0 12px; border-radius: 18px; border: 1px solid var(--gold-border); background: var(--gold-surface); color: var(--gold); font: 600 14px/1 var(--head); letter-spacing: .08em; text-decoration: none; white-space: nowrap; }
+  .support:hover { background: #3A3018; color: #FFCF6E; }
+  .support:focus-visible, .btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+  .intro { background: radial-gradient(ellipse 60% 90% at 25% 0%, rgba(88,199,230,.10), transparent 70%); padding: 56px 0 24px; }
+  .eyebrow { font: 600 13px/1 var(--head); letter-spacing: .16em; color: var(--cyan); text-transform: uppercase; }
+  h1 { margin: 14px 0 0; font: 700 clamp(34px, 5vw, 48px)/1.05 var(--head); letter-spacing: .02em; }
+  .lede { margin: 16px 0 0; font-size: 17px; color: var(--text-2); max-width: 40em; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 44px; margin-top: 24px; padding: 0 22px 0 8px; border-radius: 22px; font: 700 15px/1 var(--head); letter-spacing: .06em; text-decoration: none; text-transform: uppercase; background: var(--gold); color: var(--gold-on); }
+  .btn .g { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--gold-on); color: var(--gold); }
+
+  .releases { padding: 16px 0 56px; }
+  .release { display: grid; grid-template-columns: 170px 1fr; gap: 28px; padding: 30px 0; border-top: 1px solid var(--line); }
+  .release:first-child { border-top: 0; }
+  .when { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .ver { font: 700 22px/1 var(--head); letter-spacing: .04em; color: var(--text); text-decoration: none; }
+  .ver:hover { color: var(--cyan); }
+  .date { font-size: 14px; color: var(--dim); }
+  .tag { padding: 4px 8px; border-radius: 6px; background: var(--gold-surface); border: 1px solid var(--gold-border); color: var(--gold); font: 700 11px/1 var(--head); letter-spacing: .12em; text-transform: uppercase; }
+  .release h2 { margin: 0 0 12px; font: 600 22px/1.2 var(--head); letter-spacing: .02em; }
+  .release ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text-2); font-size: 15px; }
+  .release li::marker { color: var(--line-strong); }
+  .release b { color: var(--text); font-weight: 600; }
+  .release .notes { margin-top: 12px; font-size: 14px; }
+
+  footer { border-top: 1px solid #1D2440; padding: 28px 0 40px; color: var(--dim); font-size: 13px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .top nav { display: none; }
+    .release { grid-template-columns: 1fr; gap: 12px; }
+    .when { flex-direction: row; align-items: baseline; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#58C7E6" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M15 8c-3-2-7-2.5-11-2v17c4-.5 8 0 11 2 3-2 7-2.5 11-2V6c-4-.5-8 0-11 2z"/><path d="M15 8v17"/></svg>
+      TOME
+    </a>
+    <div class="right">
+      <nav aria-label="Site">
+        <a href="./#install">Install</a>
+        <a href="./#screens">Screens</a>
+        <a href="changelog.html" aria-current="page">Changelog</a>
+        <a href="https://github.com/Zgn-Bhr/tome">GitHub</a>
+      </nav>
+      <a class="support" href="https://buymeacoffee.com/zgnbhr" title="Buy me a coffee">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/></svg>
+        Support me
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="wrap">
+      <span class="eyebrow">Tome Reader</span>
+      <h1>Changelog</h1>
+      <p class="lede">What's new in each version, newest first. On v0.7.0 or later, Tome Reader updates itself: look for <b>Update available</b>, or open <b>Settings → Software update</b> and press A. Full notes and every download are on <a href="https://github.com/Zgn-Bhr/tome/releases">GitHub Releases</a>.</p>
+      <a class="btn" href="https://github.com/Zgn-Bhr/tome/releases/latest/download/Tome-x86_64.AppImage">
+        <span class="g" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></span>
+        Download the latest
+      </a>
+    </div>
+  </div>
+
+  <!-- One <article> per release, newest first. Add the new one at the top and move the "Latest" tag. -->
+  <div class="releases">
+    <div class="wrap">
+
+      <article class="release" id="v0.13.0">
+        <div class="when"><a class="ver" href="#v0.13.0">v0.13.0</a><span class="date">4 Dec 2026</span><span class="tag">Latest</span></div>
+        <div>
+          <h2>Four new themes, and TV support</h2>
+          <ul>
+            <li><b>Four new themes, eight in all:</b> Ocean Drive '86 (80s neon, with a sunset and a palm on Home), Neon Noir (a cyberpunk HUD), Phosphor (an old green-screen terminal; <b>Settings → Colour</b> switches to amber) and Super 16 (16-bit console grey, with small Japanese captions you can turn off).</li>
+            <li><b>Phosphor page theme:</b> dark text glows green or amber on a dark page.</li>
+            <li><b>Docked on a TV or monitor,</b> Tome uses the whole screen: more covers per row on a 16:9 TV or an ultrawide monitor, and the reader fills the screen, so pages fitted to the width come out bigger.</li>
+            <li>If the picture looks soft when docked, set the game resolution to <b>Native</b> in Tome's Steam properties.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.13.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.12.0">
+        <div class="when"><a class="ver" href="#v0.12.0">v0.12.0</a><span class="date">4 Dec 2026</span></div>
+        <div>
+          <h2>Themes</h2>
+          <ul>
+            <li><b>Settings → Theme:</b> a grid of previews; press A and the whole app switches at once, without losing your place. Night Library (the classic look), True Black for OLED screens, and the calm Clay and Dark Clay.</li>
+            <li><b>Burn-in protection</b> for True Black: the header and button bar dim when you're not pressing anything.</li>
+            <li>New page themes to match: <b>Black</b>, <b>Ivory</b> and <b>Warm night</b>.</li>
+            <li><b>Settings → Visual effects:</b> Full, Reduced or Off.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.12.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.11.1">
+        <div class="when"><a class="ver" href="#v0.11.1">v0.11.1</a><span class="date">30 Nov 2026</span></div>
+        <div>
+          <h2>Highlight with any controller layout</h2>
+          <ul>
+            <li><b>Click L3</b> for the highlight cursor and move it with the right stick, for Steam layouts where the right trackpad acts as a stick.</li>
+            <li><b>Settings → Fit each new page</b> (off by default): every new page opens fitted, with no leftover zoom.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.11.1">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.11.0">
+        <div class="when"><a class="ver" href="#v0.11.0">v0.11.0</a><span class="date">30 Nov 2026</span></div>
+        <div>
+          <h2>Highlights</h2>
+          <ul>
+            <li><b>Highlight text in PDFs:</b> point at it with the right trackpad, hold R2 over the text, press A. Selections snap to whole words. Point at a highlight and press A to remove it.</li>
+            <li><b>Bookmarks &amp; highlights</b> lists them by page: X on Book details, or Menu → Display in the reader.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.11.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.10.0">
+        <div class="when"><a class="ver" href="#v0.10.0">v0.10.0</a><span class="date">30 Nov 2026</span></div>
+        <div>
+          <h2>Comics and manga</h2>
+          <ul>
+            <li><b>CBZ, CBR, CB7 and CBT comics</b> beside your PDFs, with a Comics filter and shelf, and titles from ComicInfo.xml.</li>
+            <li><b>Manga, right to left:</b> on by itself when the comic says so, or for any book in the Display menu.</li>
+            <li>New name: <b>Tome Reader</b>. Your library and progress are unchanged.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.10.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.9.0">
+        <div class="when"><a class="ver" href="#v0.9.0">v0.9.0</a><span class="date">28 Nov 2026</span></div>
+        <div>
+          <h2>Steam library artwork</h2>
+          <ul>
+            <li><b>Artwork set for you:</b> Tome puts its own capsule, hero banner and logo on its Steam shortcut, and only fills empty slots.</li>
+            <li><b>Open source</b> under Apache-2.0.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.9.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.8.1">
+        <div class="when"><a class="ver" href="#v0.8.1">v0.8.1</a><span class="date">28 Nov 2026</span></div>
+        <div>
+          <h2>Both sticks move both ways</h2>
+          <ul>
+            <li>Either stick scrolls and pans in the reader, at the same speed, without drifting sideways.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.8.1">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.8.0">
+        <div class="when"><a class="ver" href="#v0.8.0">v0.8.0</a><span class="date">28 Nov 2026</span></div>
+        <div>
+          <h2>Two pages</h2>
+          <ul>
+            <li><b>Two pages:</b> facing pages side by side, edge to edge, so a picture across the fold joins up.</li>
+            <li><b>Cover page alone</b>, per book, for spreads laid out like a printed book.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.8.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.7.0">
+        <div class="when"><a class="ver" href="#v0.7.0">v0.7.0</a><span class="date">28 Nov 2026</span></div>
+        <div>
+          <h2>Updates in Game Mode</h2>
+          <ul>
+            <li><b>Tome updates itself:</b> about once a day it asks GitHub for a new version, and <b>Settings → Software update</b> installs it while you keep reading.</li>
+            <li>Each download is checked against GitHub's SHA-256 checksum before anything is replaced. You can turn the daily check off.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.7.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.6.0">
+        <div class="when"><a class="ver" href="#v0.6.0">v0.6.0</a><span class="date">28 Nov 2026</span></div>
+        <div>
+          <h2>Game manuals</h2>
+          <ul>
+            <li><b>Manuals from ES-DE</b> (also with EmuDeck or RetroDECK) get a shelf per system and a Manuals filter, with clean game names.</li>
+            <li><b>Settings → Game manuals</b> hides them and stops scanning for them.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.6.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.5.1">
+        <div class="when"><a class="ver" href="#v0.5.1">v0.5.1</a><span class="date">26 Nov 2026</span></div>
+        <div>
+          <h2>Easier install, Search fix</h2>
+          <ul>
+            <li><b>This download page</b>, with point-and-click steps and a much shorter install command.</li>
+            <li>Enter on a search result opens the book.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.5.1">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.5.0">
+        <div class="when"><a class="ver" href="#v0.5.0">v0.5.0</a><span class="date">26 Nov 2026</span></div>
+        <div>
+          <h2>Search and Trophies</h2>
+          <ul>
+            <li><b>Search</b> with the on-screen keyboard. It matches title, author and file name, and forgives missing letters.</li>
+            <li><b>Trophies tab:</b> global trophies and three for every book, with how far along you are.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.5.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.4.0">
+        <div class="when"><a class="ver" href="#v0.4.0">v0.4.0</a><span class="date">26 Nov 2026</span></div>
+        <div>
+          <h2>Papers and two-column PDFs</h2>
+          <ul>
+            <li><b>Auto-crop</b> trims white margins so the text fills the screen.</li>
+            <li><b>Column mode:</b> two-column papers read down one column, then the next, scans included.</li>
+            <li><b>Stages from section headings</b> for papers without a chapter list.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.4.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.3.0">
+        <div class="when"><a class="ver" href="#v0.3.0">v0.3.0</a><span class="date">26 Nov 2026</span></div>
+        <div>
+          <h2>Collections</h2>
+          <ul>
+            <li><b>Collections tab:</b> your own shelves, plus Papers and Books shelves that fill themselves.</li>
+            <li><b>On-screen keyboard</b> for naming them.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.3.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.2.0">
+        <div class="when"><a class="ver" href="#v0.2.0">v0.2.0</a><span class="date">26 Nov 2026</span></div>
+        <div>
+          <h2>The game layer</h2>
+          <ul>
+            <li><b>Pages count when you actually read them,</b> and earn XP. Stages and books clear, with a daily quest, streaks and trophies.</li>
+            <li><b>Session complete</b> sums up what you read and earned. Turn the game layer down or off in Settings.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.2.0">Release notes</a></p>
+        </div>
+      </article>
+
+      <article class="release" id="v0.1.0">
+        <div class="when"><a class="ver" href="#v0.1.0">v0.1.0</a><span class="date">20 Nov 2026</span></div>
+        <div>
+          <h2>First build</h2>
+          <ul>
+            <li>Home, Library and Book details, with a stage map built from the PDF's chapters.</li>
+            <li>The reader: fit width or page, trigger zoom, panning, bookmarks, and Paper, Sepia, Night and Dim page themes. Your place is saved as you read.</li>
+          </ul>
+          <p class="notes"><a href="https://github.com/Zgn-Bhr/tome/releases/tag/v0.1.0">Release notes</a></p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tome Reader · <a href="./">Download</a> · <a href="https://github.com/Zgn-Bhr/tome/releases">Releases</a> · <a href="https://github.com/Zgn-Bhr/tome">Source</a> (<a href="https://github.com/Zgn-Bhr/tome/blob/main/LICENSE">Apache-2.0</a>) · <a href="https://github.com/Zgn-Bhr/tome/issues">Report a problem</a> · <a href="https://buymeacoffee.com/zgnbhr">Buy me a coffee</a></span>
+    <span>Steam and Steam Deck are trademarks of Valve Corporation. Tome Reader is not affiliated with Valve.</span>
+  </div>
+</footer>
+</body>
+</html>
