@@ -21,6 +21,7 @@ import { SettingsOverlay } from './screens/SettingsOverlay';
 import { ThemePicker } from './screens/ThemePicker';
 import { SessionComplete } from './screens/SessionComplete';
 import { SearchScreen } from './screens/SearchScreen';
+import { UpdatePrompt } from './screens/UpdatePrompt';
 
 export function App() {
   const reduceMotion = useApp((s) => s.settings.reduceMotion);
@@ -48,7 +49,7 @@ export function App() {
   );
 }
 
-type Overlay = null | 'quit' | 'settings' | 'folders' | 'themes';
+type Overlay = null | 'quit' | 'settings' | 'folders' | 'themes' | 'update';
 
 function Root() {
   useBurnInGuard();
@@ -104,6 +105,7 @@ function Root() {
   }, []);
 
   const closeOverlay = useCallback(() => setOverlay(null), []);
+  const showUpdate = useCallback(() => setOverlay('update'), []);
 
   if (!ready) return <Loading />;
 
@@ -124,30 +126,41 @@ function Root() {
       {overlay === 'settings' ? <SettingsOverlay onClose={closeOverlay} onAddFolder={() => setOverlay('folders')} onThemes={() => setOverlay('themes')} /> : null}
       {overlay === 'themes' ? <ThemePicker onClose={() => setOverlay('settings')} /> : null}
       {overlay === 'folders' && !needsFolder ? <FolderPicker onClose={closeOverlay} /> : null}
+      {overlay === 'update' ? <UpdatePrompt onClose={closeOverlay} /> : null}
       {debug ? <DebugOverlay /> : null}
-      <UpdateNotices />
+      <UpdateNotices overlay={overlay} busy={top.name === 'reader' || needsFolder} onPrompt={showUpdate} />
     </NavCtx.Provider>
   );
 }
 
-/** Toasts for in-app updates: a new version (once per version per run), installed, or a failed download. */
-function UpdateNotices() {
+/**
+ * In-app updates: the pop-up when a new version is found (once per version
+ * per launch, waiting while `busy` (reading) or another overlay is open), and
+ * toasts for an install that finished or failed while the pop-up was hidden.
+ */
+function UpdateNotices({ overlay, busy, onPrompt }: { overlay: Overlay; busy: boolean; onPrompt: () => void }) {
   const u = useApp((s) => s.update);
   const toast = useToast();
-  const announced = useRef(new Set<string>());
+  const asked = useRef(new Set<string>());
   const prev = useRef<UpdateState['kind']>(u.kind);
+  useEffect(() => {
+    if (u.kind !== 'available' || asked.current.has(u.version)) return;
+    // Found from Settings: it's on screen there already.
+    if (overlay === 'settings') return void asked.current.add(u.version);
+    if (overlay !== null || busy) return;
+    asked.current.add(u.version);
+    onPrompt();
+  }, [u, overlay, busy, onPrompt]);
   useEffect(() => {
     const was = prev.current;
     prev.current = u.kind;
-    if (u.kind === 'available' && !announced.current.has(u.version)) {
-      announced.current.add(u.version);
-      toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'Update available', line: `Tome ${u.version} · install it from Settings` });
-    } else if (u.kind === 'ready' && was !== 'ready') {
+    if (overlay === 'update') return; // the pop-up shows it
+    if (u.kind === 'ready' && was !== 'ready') {
       toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'Update installed', line: `Tome ${u.version} starts next time, or restart in Settings` });
     } else if (u.kind === 'error' && u.version && was === 'downloading') {
       toast.show({ kind: 'neutral', icon: 'update', eyebrow: 'Update failed', line: u.message });
     }
-  }, [u, toast]);
+  }, [u, toast, overlay]);
   return null;
 }
 

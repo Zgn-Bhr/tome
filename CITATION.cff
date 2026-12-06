@@ -13,8 +13,8 @@ authors:
 repository-code: "https://github.com/Zgn-Bhr/tome"
 url: "https://zgn-bhr.github.io/tome/"
 license: Apache-2.0
-version: 0.13.2
-date-released: "2026-12-04"
+version: 0.13.3
+date-released: "2026-12-06"
 keywords:
   - steam-deck
   - steamos
