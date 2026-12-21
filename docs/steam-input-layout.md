@@ -15,7 +15,7 @@ Standard gamepad input has no back grips or trackpads, so Tome listens for **key
 | **Right trackpad** | Mouse (*As Joystick Mouse* / *Mouse*) | Pointer: dragging pans, and clicking will follow links (M5). Touching it in a PDF shows the highlight cursor; while it shows, **R2** selects text instead of zooming. Left as a joystick (many templates do this), it acts as the right stick: click **L3** for the highlight cursor and move it with the trackpad or stick |
 | **Left trackpad** | **Scroll Wheel** | Scrolls the page (with momentum from Steam) |
 
-In tate (portrait) mode the prompts advertise the grips on the lower side: Tate-L shows **L4 next · L5 back**, Tate-R shows **R4 · R5** (tate arrives in M5).
+In portrait (**Menu → Display → Portrait**) the grips on the lower side turn pages, as the bar at the bottom shows: **L4** next and **L5** back with the left side down, **R4** next and **R5** back with the right side down. The bindings above stay the same.
 
 ## Setting it up (Game Mode) — verify on device
 

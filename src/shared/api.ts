@@ -78,6 +78,8 @@ export interface BookMetaUpdate {
   cropOdd?: Box;
   cropEven?: Box;
   layoutVersion: number;
+  /** Comics: the series ComicInfo.xml names. */
+  series?: NonNullable<Book['series']>;
 }
 
 export interface DirEntry {

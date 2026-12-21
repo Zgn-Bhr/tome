@@ -8,7 +8,8 @@ import { isDarkPage } from '../../../pdf/themes';
 import { Glyph, type Prompt } from '../../components/Glyph';
 import { C, chakra, shade } from '../../tokens';
 
-export type MarkKind = 'highlight' | 'hover' | 'remove' | 'selection';
+/** `match` and `found`: what a search found, and the one it's at. */
+export type MarkKind = 'highlight' | 'hover' | 'remove' | 'selection' | 'match' | 'found';
 
 export interface MarkBox {
   key: string;
@@ -29,6 +30,10 @@ function markStyle(kind: MarkKind, theme: PageTheme): React.CSSProperties {
       return { background: 'rgba(229,72,77,0.28)', boxShadow: '0 0 0 2px #E5484D' };
     case 'hover':
       return { ...blend, background: dark(theme) ? 'rgba(245,185,71,0.34)' : 'rgba(245,185,71,0.55)', boxShadow: `0 0 0 2px ${C.gold}` };
+    case 'match':
+      return { ...blend, background: dark(theme) ? 'rgba(88,199,230,0.26)' : 'rgba(88,199,230,0.34)' };
+    case 'found':
+      return { ...blend, background: dark(theme) ? 'rgba(88,199,230,0.42)' : 'rgba(88,199,230,0.6)', boxShadow: `0 0 0 2px ${C.cyan}` };
     default:
       return { ...blend, background: dark(theme) ? 'rgba(245,185,71,0.38)' : 'rgba(245,185,71,0.45)' };
   }
@@ -75,13 +80,13 @@ export const CursorMark = forwardRef<HTMLDivElement>(function CursorMark(_props,
  * A small pill: an optional question, then glyph prompts. It sits at the bottom,
  * or at the top while the cursor works on the lower half of the screen.
  */
-export function FloatingPrompts({ title, prompts, top = false }: { title?: string; prompts: Prompt[]; top?: boolean }) {
+export function FloatingPrompts({ title, prompts, top = false, bottom = 26 }: { title?: string; prompts: Prompt[]; top?: boolean; bottom?: number }) {
   return (
     <div
       style={{
         position: 'absolute',
         left: '50%',
-        ...(top ? { top: 26 } : { bottom: 26 }),
+        ...(top ? { top: 26 } : { bottom }),
         transform: 'translateX(-50%)',
         display: 'flex',
         alignItems: 'center',

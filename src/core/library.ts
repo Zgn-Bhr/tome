@@ -69,7 +69,7 @@ export function filterCounts(views: readonly BookView[]): Record<LibraryFilter, 
 }
 
 export function sortViews(views: readonly BookView[], sort: LibrarySort): BookView[] {
-  const byTitle = (a: BookView, b: BookView) => a.book.title.localeCompare(b.book.title, undefined, { sensitivity: 'base' });
+  const byTitle = (a: BookView, b: BookView) => a.book.title.localeCompare(b.book.title, undefined, { sensitivity: 'base', numeric: true });
   const arr = [...views];
   switch (sort) {
     case 'title':

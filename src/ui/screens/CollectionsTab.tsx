@@ -1,11 +1,12 @@
 // Collections tab (spec §7.8, not designed — kept in the same system as Home's
 // shelf): one row of covers per collection. Smart collections (Papers, Books,
-// and "Game manuals · <system>" for ES-DE manuals) are read-only. X on a book
+// Comics, one per series, and "Game manuals · <system>" for ES-DE manuals) are read-only. X on a book
 // adds it to a collection; Menu on a shelf renames or deletes it.
 
 import { useMemo, useState } from 'react';
 import type { Collection } from '../../core/models';
 import { cleanName, isSmart, smartCollections, visibleBooks } from '../../core/collections';
+import { refLabel, seriesOf } from '../../core/series';
 import { columnGraph, type FocusGraph } from '../../core/input/focus';
 import { createCollection, deleteCollection, renameCollection, toggleInCollection } from '../actions';
 import { useInput } from '../input/InputProvider';
@@ -27,6 +28,10 @@ const COVER_W = 148;
 const COVER_GAP = 20;
 const SHELF_PITCH = 18 + 14 + 208 + 10 + 4 + 30;
 const VIEW_H = 800 - 76 - 60 - 28;
+/** Shelves this far from the focused one draw their covers; the rest keep their place empty. */
+const NEAR_SHELVES = 4;
+/** The "Your shelves" note above the shelves, with its gap. */
+const NOTE_H = 78 + 30;
 
 interface Shelf {
   c: Collection;
@@ -115,8 +120,9 @@ export function CollectionsTab({ cycleTab, goTab }: TabProps) {
   );
 
   // Keep the focused shelf in view (with the next one peeking in), and the focused cover in its row.
-  const totalH = shelves.length * SHELF_PITCH + 60;
-  const offsetY = Math.max(0, Math.min(Math.max(0, totalH - VIEW_H), (shelfIdx < 0 ? shelves.length : shelfIdx) * SHELF_PITCH - (shelfIdx > 0 ? 40 : 0)));
+  const noteH = user.length ? 0 : NOTE_H;
+  const totalH = noteH + shelves.length * SHELF_PITCH + 84;
+  const offsetY = Math.max(0, Math.min(Math.max(0, totalH - VIEW_H), (shelfIdx === 0 ? 0 : noteH) + (shelfIdx < 0 ? shelves.length : shelfIdx) * SHELF_PITCH - (shelfIdx > 0 ? 40 : 0)));
 
   const prompts: Prompt[] =
     focused === 'new'
@@ -152,8 +158,8 @@ export function CollectionsTab({ cycleTab, goTab }: TabProps) {
               </span>
             </div>
           ) : null}
-          {shelves.map((sh) => (
-            <ShelfRow key={sh.c.id} sh={sh} focused={focused} byId={byId} onPick={setFocused} />
+          {shelves.map((sh, i) => (
+            <ShelfRow key={sh.c.id} sh={sh} near={Math.abs(i - (shelfIdx < 0 ? shelves.length : shelfIdx)) <= NEAR_SHELVES} focused={focused} byId={byId} onPick={setFocused} />
           ))}
           <div
             className={`focusable${focused === 'new' ? ' is-focused' : ''}`}
@@ -242,11 +248,14 @@ const emptyKey = (collectionId: string) => `e|${collectionId}`;
 
 function ShelfRow({
   sh,
+  near,
   focused,
   byId,
   onPick,
 }: {
   sh: Shelf;
+  /** Close enough to the focused shelf to be seen. */
+  near: boolean;
   focused: string;
   byId: Map<string, ReturnType<typeof useBookViews>[number]>;
   onPick: (id: string) => void;
@@ -258,6 +267,13 @@ function ShelfRow({
   // Keep the focused cover plus one look-ahead visible (7 covers fit on the Deck, more on a wider screen).
   const visible = shelfCovers(useStageSize().w);
   const first = Math.max(0, Math.min(sh.ids.length - visible, col - (visible - 2)));
+  const series = sh.c.smart === 'series';
+  const label = (id: string): string => {
+    const book = byId.get(id)?.book;
+    const r = book ? seriesOf(book) : null;
+    return r ? refLabel(r) : '';
+  };
+  const noun = sh.c.smart === 'manuals' ? 'manual' : sh.c.smart === 'comics' || (series && byId.get(sh.ids[0]!)?.book.kind === 'comic') ? 'comic' : 'book';
   return (
     <section aria-label={sh.c.name} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
@@ -265,12 +281,12 @@ function ShelfRow({
           {sh.c.name}
         </h2>
         <span style={{ fontSize: 13, color: C.textDim }}>
-          {sh.ids.length} {sh.c.smart === 'manuals' ? 'manual' : sh.c.smart === 'comics' ? 'comic' : 'book'}
+          {sh.ids.length} {noun}
           {sh.ids.length === 1 ? '' : 's'}
         </span>
         {smart ? (
           <span style={{ padding: '3px 7px', borderRadius: 5, border: `1px solid ${C.line4}`, font: chakra(700, 10), letterSpacing: '0.12em', color: C.textMuted }} className="label">
-            Smart
+            {series ? 'Series' : 'Smart'}
           </span>
         ) : null}
         {here ? <span style={{ marginLeft: 'auto', fontSize: 13, color: C.textDim }}>{smart ? 'Read-only · updates by itself' : 'Menu · rename or delete'}</span> : null}
@@ -279,13 +295,14 @@ function ShelfRow({
       <div style={{ position: 'relative', height: 208 + 10 + 4 + 16, margin: '-16px -16px 0', padding: '16px 16px 0', overflow: 'hidden' }}>
         {sh.ids.length ? (
           <div style={{ display: 'flex', gap: COVER_GAP, transform: `translateX(${-first * (COVER_W + COVER_GAP)}px)`, transition: 'transform 160ms ease-out' }}>
-            {sh.ids.map((id) => {
+            {sh.ids.map((id, i) => {
               const v = byId.get(id);
               if (!v) return null;
+              if (!near || i < first - 2 || i > first + visible + 1) return <div key={id} style={{ width: COVER_W, flex: 'none' }} />;
               const key = bookKey(sh.c.id, id);
               return (
                 <div key={id} style={{ width: COVER_W, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10 }} onPointerDown={() => onPick(key)}>
-                  <Cover book={v.book} height={208} focused={focused === key} isNew={v.book.lastOpenedAt === undefined} cleared={v.cleared} />
+                  <Cover book={v.book} height={208} focused={focused === key} isNew={v.book.lastOpenedAt === undefined} cleared={v.cleared} {...(series ? { tag: label(id) } : {})} />
                   <Bar fraction={v.progress} />
                 </div>
               );
@@ -408,6 +425,7 @@ function CollectionMenu({
       {smart ? (
         <span style={{ fontSize: 14, lineHeight: 1.45, color: C.textMuted }}>
           A smart collection: it fills itself and can't be renamed or deleted.
+          {shelf.c.smart === 'series' ? ' Its books are in reading order, by the numbers in ComicInfo.xml or their file names.' : ''}
           {shelf.c.smart === 'manuals' ? ' To stop scanning game manuals, turn off Game manuals in Settings.' : ''}
         </span>
       ) : null}

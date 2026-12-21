@@ -139,6 +139,9 @@ function rowToBook(r: Row): Book {
     ...(parseBox(r.crop_odd) ? { cropOdd: parseBox(r.crop_odd)! } : {}),
     ...(parseBox(r.crop_even) ? { cropEven: parseBox(r.crop_even)! } : {}),
     ...(num(r.layout_version) !== undefined ? { layoutVersion: num(r.layout_version)! } : {}),
+    ...(str(r.series)
+      ? { series: { name: str(r.series)!, ...(str(r.series_volume) ? { volume: str(r.series_volume)! } : {}), ...(str(r.series_number) ? { number: str(r.series_number)! } : {}) } }
+      : {}),
   };
 }
 
@@ -157,6 +160,9 @@ const BOOK_COLUMNS: [string, string][] = [
   ['crop_odd', 'TEXT'],
   ['crop_even', 'TEXT'],
   ['layout_version', 'INTEGER'],
+  ['series', 'TEXT'],
+  ['series_volume', 'TEXT'],
+  ['series_number', 'TEXT'],
 ];
 
 /** Reading-state columns added after the first release. */
@@ -232,7 +238,8 @@ export class TomeDb {
       this.db
         .prepare(
           `UPDATE books SET title = ?, author = ?, page_count = ?, kind = ?, has_text_layer = ?,
-           is_two_column = ?, stage_source = ?, indexed_at = ?, crop_odd = ?, crop_even = ?, layout_version = ? WHERE id = ?`,
+           is_two_column = ?, stage_source = ?, indexed_at = ?, crop_odd = ?, crop_even = ?, layout_version = ?,
+           series = ?, series_volume = ?, series_number = ? WHERE id = ?`,
         )
         .run(
           m.title,
@@ -246,6 +253,9 @@ export class TomeDb {
           m.cropOdd ? JSON.stringify(m.cropOdd) : null,
           m.cropEven ? JSON.stringify(m.cropEven) : null,
           m.layoutVersion,
+          m.series?.name ?? null,
+          m.series?.volume ?? null,
+          m.series?.number ?? null,
           id,
         );
       this.db.prepare('DELETE FROM stages WHERE book_id = ?').run(id);

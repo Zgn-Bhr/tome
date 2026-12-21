@@ -7,11 +7,12 @@ import { stageClearXp } from '../../core/gamification/levels';
 import { BOOK_TROPHIES, type BookSnapshot } from '../../core/gamification/trophies';
 import { trophyKey } from '../../core/gamification/engine';
 import { stageForPage, stageNumeral } from '../../core/stages/derive';
+import { placeLabel } from '../../core/series';
 import { formatDuration } from '../../core/time';
 import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
-import { useApp, useBookGame } from '../store';
+import { useApp, useBookGame, useSeries } from '../store';
 import { useGame } from '../game';
 import { C, chakra, heading } from '../tokens';
 import { useStageSize } from '../components/Scaler';
@@ -56,6 +57,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
   const game = useGame();
   const bookGame = useBookGame(bookId);
   const pace = usePace(bookId);
+  const { series } = useSeries(bookId);
   const [overlay, setOverlay] = useState<null | 'goto' | 'bookmarks'>(null);
 
   const opened = book?.lastOpenedAt !== undefined;
@@ -137,6 +139,7 @@ export function DetailsScreen({ bookId }: { bookId: string }) {
               <span style={{ fontSize: 13, color: C.textDim }}>
                 {book.kind === 'comic' ? (book.path.split('.').pop() ?? '').toUpperCase() : 'PDF'} · {book.pageCount || '…'} pages
               </span>
+              {series ? <span style={{ fontSize: 13, color: C.textSecondary }}>{placeLabel(series, bookId)}</span> : null}
               <div style={{ flex: 1 }} />
               <span style={{ font: chakra(700, 28), color: C.goldText }}>{pct}%</span>
               <span style={{ fontSize: 12, color: C.textDim }}>

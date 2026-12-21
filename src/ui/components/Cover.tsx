@@ -16,6 +16,7 @@ export function Cover({
   isNew = false,
   cleared = false,
   shadow = true,
+  tag,
   className = '',
 }: {
   book: Book;
@@ -27,6 +28,8 @@ export function Cover({
   isNew?: boolean;
   cleared?: boolean;
   shadow?: boolean;
+  /** Small label at the bottom, e.g. "Vol. 3" on a series shelf. */
+  tag?: string;
   className?: string;
 }) {
   const style: CSSProperties = {
@@ -106,6 +109,24 @@ export function Cover({
           }}
         >
           <Check />
+        </span>
+      ) : null}
+      {tag && book.available ? (
+        <span
+          className="label"
+          style={{
+            position: 'absolute',
+            left: 8,
+            bottom: 8,
+            padding: '4px 7px',
+            borderRadius: 5,
+            background: C.bgBase,
+            color: C.textPrimary,
+            font: chakra(700, 11),
+            letterSpacing: '0.08em',
+          }}
+        >
+          {tag}
         </span>
       ) : null}
       {!book.available ? (

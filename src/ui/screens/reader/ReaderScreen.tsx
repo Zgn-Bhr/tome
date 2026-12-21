@@ -4,17 +4,19 @@
 // canvas holding a themed bitmap; scrolling, panning and live zoom only
 // change a CSS transform, and a sharper bitmap is rendered once motion settles.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FitMode, PageTheme, ReadingState, Session, Stage } from '../../../core/models';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { FitMode, Orientation, PageTheme, ReadingState, Session, Stage } from '../../../core/models';
 import { INPUT, zoomFactor } from '../../../core/input/config';
 import { GAME } from '../../../core/gamification/config';
 import { autoFit, clamp, clampView, columnRegion, fitScale, layout, nextFit, pageBox, scrollFraction, zoomAbout, type Layout, type Size, type ViewState } from '../../../core/reader/viewport';
 import { pageLabel, spreadLayout, spreadPages, stepSpread, type SpreadPart } from '../../../core/reader/spread';
+import { ORIENTATION_LABEL, PORTRAIT_BAR, isPortrait, otherSide, portraitGrip, rotationOf, toLocal } from '../../../core/reader/orientation';
+import { rotateVector } from '../../../core/input/actions';
 import { boxH, boxW, clampBox, type Box } from '../../../core/layout/box';
 import { cropForPage } from '../../../core/layout/crop';
 import { columnSegments, type Segment } from '../../../core/layout/columns';
 import { stageForPage, stageNumeral } from '../../../core/stages/derive';
-import { GUTTER_PX } from '../../../core/settings';
+import { GUTTER_PX, PORTRAIT_GUTTER_PX } from '../../../core/settings';
 import { stageClearXp } from '../../../core/gamification/levels';
 import { streakInfo, weekDots } from '../../../core/gamification/streak';
 import { BOOK_TROPHIES, GLOBAL_TROPHIES } from '../../../core/gamification/trophies';
@@ -27,14 +29,16 @@ import { hasText, pageContentBox, readPageInk, readPageText, textColumns, type P
 import { PageRenderer, type PageSource, type Rendered } from '../../../pdf/render';
 import { ComicRenderer } from '../../../comic/render';
 import type { ComicInfo } from '../../../core/comics';
-import { highlightAt, range, selectionRects, selectionText, wordAt, type Highlight, type PageWord } from '../../../core/highlights';
+import { excerpt, highlightAt, range, selectionRects, selectionText, wordAt, type Highlight, type PageWord } from '../../../core/highlights';
 import { readPageWords } from '../../../pdf/words';
+import { BookFinder } from '../../../pdf/find';
+import { queryError, stepMatch, type FindMatch } from '../../../core/find';
 import { THEME_BG, drawThemed } from '../../../pdf/themes';
 import { addHighlight, indexComic, indexWithDoc, markOpened, removeHighlight, needsLayout, saveReadingState, saveSession, toggleBookmark, updateSettings } from '../../actions';
 import { api } from '../../api';
 import { useInput, useInputApi } from '../../input/InputProvider';
 import { useNav } from '../../nav';
-import { store, useApp, useBookGame } from '../../store';
+import { store, useApp, useBookGame, useSeries } from '../../store';
 import { useGame } from '../../game';
 import { C, STAGE_H, STAGE_W, chakra, cssColor, heading, shade } from '../../tokens';
 import { useStageScale, useStageSize } from '../../components/Scaler';
@@ -46,14 +50,19 @@ import { ReaderHud } from './ReaderHud';
 import { CursorMark, FloatingPrompts, HighlightMarks, type MarkBox } from './HighlightLayer';
 import { BookmarksOverlay } from '../BookmarksOverlay';
 import type { Prompt } from '../../components/Glyph';
+import { Keyboard } from '../../components/Keyboard';
 import { DisplaySheet } from './DisplaySheet';
+import { FindOverlay } from './FindOverlay';
+import { NextVolumeDialog } from './NextVolume';
+import { PortraitBar } from './PortraitBar';
 import { StageMapOverlay } from './StageMapOverlay';
 import { ReaderGame } from './readerGame';
 import type { SessionSummary } from '../SessionComplete';
 
 /**
  * The reader's viewport in stage px: 1280×800 on the Deck; on a docked screen
- * of another shape, the whole window (Scaler). One reader is open at a time,
+ * of another shape, the whole window (Scaler); in portrait, 800×1280 less the
+ * bar at the bottom. One reader is open at a time,
  * so it's module state, updated on each render.
  */
 const VP: Size = { w: STAGE_W, h: STAGE_H };
@@ -63,7 +72,7 @@ const PREFETCH_MS = 100;
 const SCROLL_TWEEN_MS = 140;
 const EMPTY_STAGES: Stage[] = [];
 
-type Overlay = null | 'display' | 'stagemap' | 'goto' | 'marks';
+type Overlay = null | 'display' | 'stagemap' | 'goto' | 'marks' | 'next' | 'findtext' | 'find';
 /** The trackpad cursor stays (and R2 selects) this long after it last moved. */
 const CURSOR_MS = 4000;
 const EMPTY_HIGHLIGHTS: Highlight[] = [];
@@ -75,6 +84,19 @@ interface Selection {
   anchor: number;
   focus: number;
   held: boolean;
+}
+
+/** A search in this book, from the keyboard until B ends it. */
+interface Find {
+  query: string;
+  matches: FindMatch[];
+  scanned: number;
+  done: boolean;
+  capped: boolean;
+  /** The match gone to, or null while only the list has been open. */
+  at: number | null;
+  /** Where the reader was before. */
+  from: { page: number; seg: number; v: ViewState };
 }
 type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; title: string; detail: string };
 
@@ -135,6 +157,10 @@ interface ReaderState {
   v: ViewState;
   fit: FitMode;
   fitChosen: boolean;
+  /** How this book is held; the app itself turns back to landscape as the reader closes. */
+  orientation: Orientation;
+  /** The landscape fit to go back to after portrait, if this book was open in landscape. */
+  landscapeFit: { fit: FitMode; chosen: boolean } | null;
   themeOverride: PageTheme | undefined;
   drawn: Drawn | null;
   detail: Detail | null;
@@ -157,6 +183,10 @@ interface ReaderState {
   hover: string | null;
   /** R2 was held as the selector on the last frame. */
   selectHeld: boolean;
+  /** Find in this book: the search, the pages read for it, and the matches' boxes on the shown pages. */
+  find: Find | null;
+  finder: BookFinder | null;
+  found: { i: number; page: number; rects: Box[] }[];
   /** L3 turned on the cursor that the right stick moves (for trackpads Steam maps to a joystick). */
   stickCursor: boolean;
 }
@@ -167,14 +197,18 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const toast = useToast();
   const stageScale = useStageScale();
   const stage = useStageSize();
-  VP.w = stage.w;
-  VP.h = stage.h;
   const game = useGame();
   const book = useApp((s) => s.books[bookId]);
   const stages = useApp((s) => s.stages[bookId]) ?? EMPTY_STAGES;
   const bookmarks = useApp((s) => s.bookmarks[bookId]);
   const highlights = useApp((s) => s.highlights[bookId]) ?? EMPTY_HIGHLIGHTS;
   const settings = useApp((s) => s.settings);
+  const orientation = useApp((s) => s.orientation);
+  const portrait = isPortrait(orientation);
+  const barH = portrait && !settings.zen ? PORTRAIT_BAR : 0;
+  VP.w = stage.w;
+  VP.h = stage.h - barH;
+  const nextVolume = useSeries(bookId).next;
 
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   const [hud, setHud] = useState(false);
@@ -208,6 +242,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     v: { zoom: 1, scrollY: 0, panX: 0 },
     fit: 'width',
     fitChosen: false,
+    orientation: 'landscape',
+    landscapeFit: null,
     themeOverride: undefined,
     drawn: null,
     detail: null,
@@ -225,6 +261,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     removeArm: null,
     hover: null,
     selectHeld: false,
+    find: null,
+    finder: null,
+    found: [],
     stickCursor: false,
   }).current;
 
@@ -247,7 +286,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const stagesRef = useRef(stages);
   stagesRef.current = stages;
 
-  const gutterFor = (fit: FitMode) => (fit === 'page' || fit === 'spread' ? 0 : GUTTER_PX[settingsRef.current.gutters]);
+  const inPortrait = () => isPortrait(st.orientation);
+  const gutterFor = (fit: FitMode) => (fit === 'page' || fit === 'spread' ? 0 : (inPortrait() ? PORTRAIT_GUTTER_PX : GUTTER_PX)[settingsRef.current.gutters]);
   /** Pages on screen: one, or both pages of a spread. */
   const shown = (): number[] => (st.parts ? st.parts.map((p) => p.page) : [st.page]);
   const lastShown = (): number => shown()[shown().length - 1]!;
@@ -271,6 +311,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const pixelRatio = () => scaleRef.current * (window.devicePixelRatio || 1);
   const fitFor = (size: Size): FitMode => {
     if (st.fitChosen) return st.fit;
+    if (inPortrait()) return 'page'; // the point of turning the Deck (§8.3)
     const def = settingsRef.current.defaultFit;
     // Comics: a page is a picture, so Auto shows it whole.
     if (st.comic && def === 'auto') return 'page';
@@ -468,6 +509,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     c.style.height = `${st.size.h * ds}px`;
     st.drawn = { page: r.page, key: String(r.page), scale: r.scale, ds, theme: t };
     applyTransform();
+    if (st.find) void markFound();
   }
 
   /** Draw a spread's pages side by side into the base canvas at `scale` device px per spread unit. */
@@ -491,6 +533,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     c.style.height = `${st.size.h * ds}px`;
     st.drawn = { page: st.page, key, scale, ds, theme: t };
     applyTransform();
+    if (st.find) void markFound();
   }
 
   function blank(): void {
@@ -786,8 +829,10 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     return next >= 1 && next <= st.pageCount ? next : null;
   }
 
-  function turn(d: -1 | 1): void {
+  function turn(d: -1 | 1, repeat = false): void {
     const next = neighbour(d);
+    // Past the last page: the next volume in the series, if there is one.
+    if (next === null && d > 0 && nextVolume && !repeat) return setOverlay('next');
     if (next === null) return bump(d);
     void gotoPage(next, 'top', d);
   }
@@ -820,6 +865,10 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       st.bumpArmed = null;
       void gotoPage(next, d > 0 ? 'top' : 'bottom', d);
       return;
+    }
+    if (st.bumpArmed === d && d > 0 && nextVolume) {
+      st.bumpArmed = null;
+      return setOverlay('next');
     }
     st.bumpArmed = d;
     bump(d);
@@ -896,6 +945,34 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     rerender();
   }
 
+  /**
+   * Turn the screen (§7.6). Into portrait the whole page is shown; back in
+   * landscape the book has the fit it had there.
+   */
+  function setOrientation(o: Orientation): void {
+    const from = st.orientation;
+    if (o === from) return;
+    const into = isPortrait(o) && !isPortrait(from);
+    const out = !isPortrait(o) && isPortrait(from);
+    if (into) {
+      st.landscapeFit = { fit: st.fit, chosen: st.fitChosen };
+      st.fitChosen = false;
+    } else if (out) {
+      st.fitChosen = st.landscapeFit?.chosen ?? false;
+      st.fit = st.landscapeFit?.fit ?? st.fit;
+    }
+    if (into || out) st.v = { zoom: 1, panX: 0, scrollY: 0 };
+    if (isPortrait(o)) void updateSettings({ tateHand: o === 'tate-left' ? 'left' : 'right' });
+    st.orientation = o;
+    input.setRotation(rotationOf(o));
+    store.set(() => ({ orientation: o })); // the page is laid out again once the stage has turned
+    persistNow();
+    if (into && bookRef.current?.isTwoColumn && !settingsRef.current.portraitTipSeen) {
+      void updateSettings({ portraitTipSeen: true });
+      toast.show({ kind: 'neutral', eyebrow: 'Tip', line: 'Column mode in landscape gives larger text.', wrap: true });
+    }
+  }
+
   const hasColumns = (): boolean => !!st.geom.get(st.page)?.segments?.length;
 
   /** Display menu: in Two pages, whether page 1 stands alone (per book). */
@@ -928,7 +1005,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       fitChosen: st.fitChosen,
       ...(effFit() === 'column' ? { segment: st.seg } : {}),
       ...(st.themeOverride ? { themeOverride: st.themeOverride } : {}),
-      orientation: 'landscape',
+      orientation: st.orientation,
       spreadCover: st.spreadCover,
       ...(st.rtlChosen ? { rtl: st.rtl } : {}),
     };
@@ -994,6 +1071,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       trophies: t.trophies,
       stageClears: t.stageClears,
       bookCleared: t.bookCleared,
+      rtl: st.rtl,
       questDone: t.questDone,
       dailyGoal: s.settings.dailyGoal,
       xpBefore: gameT.xpBefore,
@@ -1015,6 +1093,18 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       nav.replace({ name: 'session', summary: summary() });
     } else nav.pop();
   }
+
+  // A book opens the way it was held last; everything outside the reader is landscape.
+  useLayoutEffect(() => {
+    const o = store.get().states[bookId]?.orientation ?? 'landscape';
+    st.orientation = o;
+    input.setRotation(rotationOf(o));
+    store.set(() => ({ orientation: o }));
+    return () => {
+      input.setRotation('none');
+      store.set(() => ({ orientation: 'landscape' }));
+    };
+  }, [bookId, input, st]);
 
   // ── Open the document ───────────────────────────────────────────────────
 
@@ -1100,6 +1190,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
         gameT.flush();
         persistNow();
         saveSessionNow(true);
+        st.finder?.stop();
+        st.finder = null;
+        st.find = null;
         st.renderer = null;
         st.drawn = null;
         renderer.destroy();
@@ -1141,6 +1234,12 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
   const hudRef = useRef(hud);
   hudRef.current = hud;
 
+  // The scroll thumb and page marks come back with the HUD's closing: place them.
+  useLayoutEffect(() => {
+    if (!hud) applyTransform();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hud, settings.zen]);
+
   // Toasts move below the HUD's top bar so they don't cover its chips.
   useEffect(() => {
     toast.setOffset(hud ? 72 : 0);
@@ -1171,7 +1270,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     void ensureRender();
     rerender();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.gutters, settings.pageTheme, settings.defaultFit, settings.autoCrop, stageScale, stage, book?.cropOdd, book?.cropEven, book?.isTwoColumn]);
+  }, [settings.gutters, settings.pageTheme, settings.defaultFit, settings.autoCrop, stageScale, stage, orientation, barH, book?.cropOdd, book?.cropEven, book?.isTwoColumn]);
 
   // ── Highlights (owner's request) ─────────────────────────────────────────
   // Touch the right trackpad: a cursor appears and, while it shows, R2 selects
@@ -1378,6 +1477,12 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
         if (box) out.push({ key: `${h.id}:${i}`, box, kind });
       });
     }
+    for (const f of st.found) {
+      f.rects.forEach((r, i) => {
+        const box = toUnits(f.page, r);
+        if (box) out.push({ key: `find${f.i}:${i}`, box, kind: st.find?.at === f.i ? 'found' : 'match' });
+      });
+    }
     const s = st.sel;
     if (s) {
       const [a, b] = range(s.anchor, s.focus);
@@ -1401,15 +1506,136 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     return { prompts: [...(st.stickCursor ? [move] : []), { glyphs: ['R2'], label: 'Hold to highlight' }, ...done] };
   }
 
-  /** Jump to a page and, for a highlight, scroll it into view. */
-  async function jumpToMark(page: number, y?: number): Promise<void> {
-    await gotoPage(page, 'top', 0);
-    if (y === undefined) return;
+  /** Jump to a page and, for a highlight or a match, bring that point (page units) into view. */
+  async function jumpToMark(page: number, y?: number, x?: number): Promise<void> {
+    if (y === undefined || !shown().includes(page)) await gotoPage(page, 'top', 0);
+    if (y === undefined || !shown().includes(page)) return;
+    // Column mode: the segment that holds the point.
+    const segs = effFit() === 'column' ? (st.geom.get(st.page)?.segments ?? []) : [];
+    const inside = (b: Box) => y >= b.y0 - 2 && y <= b.y1 + 2 && (x === undefined || (x >= b.x0 - 2 && x <= b.x1 + 2));
+    const seg = segs.findIndex((s) => inside(s.box));
+    if (seg >= 0 && seg !== st.seg) changeSegment(seg, 'top', seg > st.seg ? 1 : -1);
     const L = currentLayout();
     if (!L) return;
     const part = st.parts?.find((q) => q.page === page);
-    const sy = L.oy + y * (part ? part.scale : 1) * L.ds;
-    setView({ ...st.v, scrollY: st.v.scrollY + sy - VP.h * 0.3 });
+    const k = (part?.scale ?? 1) * L.ds;
+    const sy = L.oy + y * k;
+    const v = { ...st.v };
+    // Already in view: the page stays where it is.
+    if (sy < VP.h * 0.08 || sy > VP.h * 0.8) v.scrollY += sy - VP.h * 0.3;
+    if (x !== undefined) {
+      const sx = L.ox + (part?.x ?? 0) * L.ds + x * k;
+      if (sx < 24 || sx > VP.w - 90) v.panX += sx - VP.w / 2;
+    }
+    st.tween = null;
+    setView(v);
+    rerender();
+  }
+
+  // ── Find in this book (owner's request) ──────────────────────────────────
+  // Display menu → Find in this book. The search runs on while the list is open
+  // or a match is shown; L1/R1 then go from match to match, Y is the list, B ends it.
+
+  function startFind(query: string): void {
+    const R = st.renderer;
+    if (!(R instanceof PageRenderer)) return;
+    st.finder ??= new BookFinder(R.doc);
+    const f: Find = {
+      query: query.trim(),
+      matches: [],
+      scanned: 0,
+      done: false,
+      capped: false,
+      at: null,
+      from: st.find?.from ?? { page: st.page, seg: st.seg, v: { ...st.v } },
+    };
+    st.find = f;
+    st.found = [];
+    setOverlay('find');
+    void st.finder.search(f.query, (p) => {
+      if (st.find !== f) return;
+      Object.assign(f, p);
+      void markFound();
+      rerender();
+    });
+  }
+
+  function endFind(): void {
+    st.finder?.stop();
+    st.find = null;
+    st.found = [];
+    rerender();
+  }
+
+  /** Boxes for the matches on the shown pages, once the page is drawn: until then its fonts can't be measured. */
+  async function markFound(): Promise<void> {
+    const f = st.find;
+    if (!f || !st.drawn || st.drawn.scale === 0 || st.drawn.key !== drawnKey()) return;
+    const key = drawnKey();
+    const pages = shown();
+    const words = await Promise.all(pages.map((n) => wordsFor(n)));
+    if (st.find !== f || key !== drawnKey()) return;
+    st.found = f.matches.flatMap((m, i) => {
+      const at = pages.indexOf(m.page);
+      return at < 0 ? [] : [{ i, page: m.page, rects: selectionRects(words[at]!, m.from, m.to) }];
+    });
+    rerender();
+  }
+
+  function goToMatch(i: number): void {
+    const m = st.find?.matches[i];
+    if (!st.find || !m) return;
+    st.find.at = i;
+    rerender();
+    void jumpToMark(m.page, m.y, m.x);
+  }
+
+  /** Done looking: back to the page and place the search started from. */
+  async function backToStart(): Promise<void> {
+    const from = st.find?.from;
+    endFind();
+    if (!from) return;
+    await gotoPage(from.page, 'top', 0);
+    if (!shown().includes(from.page)) return;
+    if (effFit() === 'column') st.seg = from.seg;
+    setView(from.v, true);
+  }
+
+  /** While a match is shown, L1/R1, Y and B are the search's; returns true when it used the button. */
+  function findAction(action: string, button: string): boolean {
+    const f = st.find;
+    if (!f || f.at === null || hud) return false;
+    if (button === 'L1' || button === 'R1') {
+      const i = stepMatch(f.matches, f.at, button === 'R1' ? 1 : -1, shown(), f.done);
+      if (i === null) bump(button === 'R1' ? 1 : -1);
+      else {
+        input.rumble('tick');
+        goToMatch(i);
+      }
+      return true;
+    }
+    if (action === 'tertiary') return setOverlay('find'), true;
+    if (action === 'back') return endFind(), true;
+    return false;
+  }
+
+  function findPrompt(): { title: string; prompts: Prompt[]; top: boolean } | null {
+    const f = st.find;
+    if (!f || f.at === null) return null;
+    // At the bottom, unless the match itself is down there.
+    const L = currentLayout();
+    const m = st.found.find((x) => x.i === f.at);
+    const k = (st.parts?.find((q) => q.page === m?.page)?.scale ?? 1) * (L?.ds ?? 1);
+    const low = L && m ? Math.max(...m.rects.map((r) => L.oy + r.y1 * k)) : 0;
+    return {
+      top: low > VP.h - 84 && low < VP.h + 20,
+      title: `“${excerpt(f.query, 24)}” ${f.at + 1} / ${f.matches.length}${f.done && !f.capped ? '' : '+'}`,
+      prompts: [
+        { glyphs: ['L1', 'R1'], label: 'Match' },
+        { glyphs: ['Y'], label: 'List' },
+        { glyphs: ['B'], label: 'Done' },
+      ],
+    };
   }
 
   // ── Input ───────────────────────────────────────────────────────────────
@@ -1427,12 +1653,16 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           return;
         }
         if (highlightAction(e.action)) return;
+        if (findAction(e.action, e.button)) return;
+        // Portrait: the back buttons on the lower side are Next and Back (§6.3).
+        const grip = portraitGrip(e.button, orientation);
+        if (grip) return turn(grip === 'next' ? 1 : -1, e.repeat);
         switch (e.action) {
           // Right to left (manga), ←, L1 and L4 go forward: the buttons follow the page.
           case 'page_next':
-            return turn(st.rtl ? -1 : 1);
+            return turn(st.rtl ? -1 : 1, e.repeat);
           case 'page_prev':
-            return turn(st.rtl ? 1 : -1);
+            return turn(st.rtl ? 1 : -1, e.repeat);
           case 'nav_down':
             return step(1, e.repeat);
           case 'nav_up':
@@ -1454,6 +1684,11 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           case 'tertiary':
             return setOverlay('stagemap');
           case 'view':
+            if (portrait) {
+              const o = otherSide(orientation);
+              setOrientation(o);
+              return toast.show({ kind: 'neutral', eyebrow: 'Portrait', line: ORIENTATION_LABEL[o] });
+            }
             return setFit(nextFit(effFit(), hasColumns()));
           case 'menu':
             return setOverlay('display');
@@ -1512,8 +1747,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
 
   // Trackpads: left = mouse wheel scroll, right = pointer (drag pans).
   const toStage = (clientX: number, clientY: number) => {
-    const r = viewportRef.current!.getBoundingClientRect();
-    return { x: ((clientX - r.left) * VP.w) / r.width, y: ((clientY - r.top) * VP.h) / r.height };
+    return toLocal({ x: clientX, y: clientY }, viewportRef.current!.getBoundingClientRect(), VP, st.orientation);
   };
   const onWheel = (e: React.WheelEvent) => {
     if (status.kind !== 'ready' || overlay) return;
@@ -1523,7 +1757,8 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     if (e.ctrlKey) return zoomTo(st.v.zoom * Math.exp(-e.deltaY * 0.01), st.pointer);
     st.tween = null;
     st.bumpArmed = null;
-    setView({ ...st.v, scrollY: st.v.scrollY + (e.deltaY * mult) / s, panX: st.v.panX + (e.deltaX * mult) / s });
+    const d = rotateVector(e.deltaX, e.deltaY, rotationOf(st.orientation));
+    setView({ ...st.v, scrollY: st.v.scrollY + (d.y * mult) / s, panX: st.v.panX + (d.x * mult) / s });
   };
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || overlay) return;
@@ -1557,7 +1792,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
     <div style={{ position: 'absolute', inset: 0, background: C.bgReader, overflow: 'hidden' }}>
       <div
         ref={viewportRef}
-        style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none' }}
+        style={{ position: 'absolute', inset: `0 0 ${barH}px`, overflow: 'hidden', touchAction: 'none' }}
         onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -1593,25 +1828,31 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       {status.kind === 'ready' && overlay === null && !hud
         ? (() => {
             const hp = highlightPrompt();
-            return hp ? <FloatingPrompts {...hp} top={!!st.cursor && st.cursor.y > VP.h * 0.55} /> : null;
+            if (hp) return <FloatingPrompts {...hp} top={!!st.cursor && st.cursor.y > VP.h * 0.55} bottom={26 + barH} />;
+            const fp = findPrompt();
+            return fp ? <FloatingPrompts {...fp} bottom={26 + barH} /> : null;
           })()
         : null}
 
       {showChrome ? (
         <>
-          <div aria-hidden="true" style={{ position: 'absolute', right: 46, top: (VP.h - 160) / 2, width: 4, height: 160, borderRadius: 2, background: C.readerTrack, overflow: 'hidden' }}>
+          <div aria-hidden="true" style={{ position: 'absolute', right: portrait ? 8 : 46, top: (VP.h - 160) / 2, width: 4, height: 160, borderRadius: 2, background: C.readerTrack, overflow: 'hidden' }}>
             <div ref={thumbRef} style={{ width: 4, height: 70, borderRadius: 2, background: C.glyphOutline }} />
           </div>
-          <span className="burnin" style={{ position: 'absolute', right: 28, bottom: 18, font: chakra(600, 14), letterSpacing: '0.06em', color: C.textDim }}>
-            {pageLabel(shown())} / {st.pageCount}
-          </span>
+          {portrait ? null : (
+            <span className="burnin" style={{ position: 'absolute', right: 28, bottom: 18, font: chakra(600, 14), letterSpacing: '0.06em', color: C.textDim }}>
+              {pageLabel(shown())} / {st.pageCount}
+            </span>
+          )}
         </>
       ) : null}
       {status.kind === 'ready' && !settings.zen ? (
-        <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, background: C.readerProgressTrack }}>
+        <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: barH, height: 4, background: C.readerProgressTrack }}>
           <div style={{ width: `${progress * 100}%`, height: '100%', background: C.gold }} />
         </div>
       ) : null}
+
+      {barH && status.kind === 'ready' && !hud ? <PortraitBar orientation={orientation} label={`${pageLabel(shown())} / ${st.pageCount}`} /> : null}
 
       {status.kind === 'loading' ? (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, color: C.textMuted, font: chakra(600, 15), letterSpacing: '0.12em' }}>
@@ -1636,11 +1877,14 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           sessionPages={gameT.totals.pages}
           sessionXp={gameT.totals.xp.reduce((a, e) => a + e.amount, 0)}
           cleared={bookGame.clearedStages}
+          portrait={portrait}
         />
       ) : null}
 
       {overlay === 'display' ? (
         <DisplaySheet
+          orientation={orientation}
+          onOrientation={setOrientation}
           theme={t}
           fit={effFit()}
           hasColumns={hasColumns()}
@@ -1651,6 +1895,9 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           onRtl={setRtl}
           marks={(bookmarks?.length ?? 0) + highlights.length}
           onMarks={() => setOverlay('marks')}
+          find={st.find?.query ?? null}
+          hasText={canHighlight()}
+          onFind={() => setOverlay(st.find ? 'find' : 'findtext')}
           bookOnly={st.themeOverride !== undefined}
           onTheme={(th, bookOnly) => {
             if (bookOnly) st.themeOverride = th;
@@ -1688,6 +1935,7 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
           onClose={() => setOverlay(null)}
         />
       ) : null}
+      {overlay === 'next' ? <NextVolumeDialog bookId={bookId} rtl={st.rtl} onClose={() => setOverlay(null)} /> : null}
       {overlay === 'goto' ? (
         <GoToPage
           pageCount={st.pageCount}
@@ -1703,11 +1951,50 @@ export function ReaderScreen({ bookId, jumpTo }: { bookId: string; jumpTo?: numb
       {overlay === 'marks' ? (
         <BookmarksOverlay
           bookId={bookId}
-          onJump={(p, y) => {
+          onJump={(p, y, x) => {
             setOverlay(null);
-            void jumpToMark(p, y);
+            void jumpToMark(p, y, x);
           }}
           onClose={() => setOverlay('display')}
+        />
+      ) : null}
+      {overlay === 'findtext' ? (
+        <Keyboard
+          title="Find in this book"
+          placeholder="A word or a few words"
+          max={60}
+          doneLabel="Find"
+          validate={queryError}
+          onDone={startFind}
+          onCancel={() => setOverlay(st.find ? 'find' : 'display')}
+        />
+      ) : null}
+      {overlay === 'find' && st.find ? (
+        <FindOverlay
+          key={st.find.query}
+          query={st.find.query}
+          matches={st.find.matches}
+          scanned={st.find.scanned}
+          pageCount={st.pageCount}
+          done={st.find.done}
+          capped={st.find.capped}
+          current={st.find.at}
+          page={st.page}
+          stages={stages}
+          backTo={st.find.at !== null && st.find.from.page !== st.page ? st.find.from.page : null}
+          onJump={(i) => {
+            setOverlay(null);
+            goToMatch(i);
+          }}
+          onNew={() => setOverlay('findtext')}
+          onBackTo={() => {
+            setOverlay(null);
+            void backToStart();
+          }}
+          onClose={() => {
+            setOverlay(null);
+            if (st.find?.at === null) endFind();
+          }}
         />
       ) : null}
     </div>

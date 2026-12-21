@@ -1,10 +1,11 @@
 // A small external store for app data, read with useSyncExternalStore.
 
 import { useMemo, useSyncExternalStore } from 'react';
-import type { Book, BookStats, Bookmark, Collection, ReadingState, Settings, Stage, TrophyUnlock, XpEvent } from '../core/models';
+import type { Book, BookStats, Bookmark, Collection, Orientation, ReadingState, Settings, Stage, TrophyUnlock, XpEvent } from '../core/models';
 import type { Highlight } from '../core/highlights';
 import { DEFAULT_SETTINGS } from '../core/settings';
 import { progressOf, type BookView } from '../core/library';
+import { buildSeries, nextInSeries, seriesOf, type Series, type SeriesItem } from '../core/series';
 import { ledgerFacts, type LedgerFacts } from '../core/gamification/engine';
 import type { AppEnv, UpdateState } from '../shared/api';
 
@@ -32,6 +33,8 @@ export interface AppState {
   indexing: { done: number; total: number } | null;
   /** The reader is open: background indexing pauses (§12 battery). */
   reading: boolean;
+  /** Which way the whole app is turned: portrait only while a book is open in it (§7.6). */
+  orientation: Orientation;
   /** In-app update progress, pushed by the main process. */
   update: UpdateState;
 }
@@ -56,6 +59,7 @@ let state: AppState = {
   scanning: false,
   indexing: null,
   reading: false,
+  orientation: 'landscape',
   update: { kind: 'unsupported' },
 };
 
@@ -128,4 +132,24 @@ export function useBookViews(): BookView[] {
         }),
     [books, states, stats, counted, facts, showManuals],
   );
+}
+
+let seriesFor: { books: AppState['books']; map: Map<string, Series> } | null = null;
+
+/** Every series in the library, worked out once per change to the books. */
+export function useSeriesMap(): ReadonlyMap<string, Series> {
+  const books = useApp((s) => s.books);
+  if (seriesFor?.books !== books) seriesFor = { books, map: buildSeries(Object.values(books)) };
+  return seriesFor.map;
+}
+
+/** The series a book belongs to, and the next book in it that can be opened. */
+export function useSeries(bookId: string): { series?: Series; next?: SeriesItem } {
+  const map = useSeriesMap();
+  const books = useApp((s) => s.books);
+  const book = books[bookId];
+  const ref = book ? seriesOf(book) : null;
+  const series = ref ? map.get(ref.key) : undefined;
+  const next = nextInSeries(series, bookId, (id) => !!books[id]?.available);
+  return { ...(series ? { series } : {}), ...(next ? { next } : {}) };
 }

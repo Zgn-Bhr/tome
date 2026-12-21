@@ -13,6 +13,7 @@ import { C, chakra, glow, heading, scrim, shade } from '../tokens';
 import { PromptBar } from '../components/Glyph';
 import { Hex, WeekDots } from '../components/Game';
 import { CalendarCheck, Check, Flame, Trophy } from '../components/Icons';
+import { NextVolumeCard, useNextVolume, useOpenNext } from './reader/NextVolume';
 
 export interface SessionSummary {
   bookId: string;
@@ -25,6 +26,8 @@ export interface SessionSummary {
   trophies: TrophyUnlock[];
   stageClears: Stage[];
   bookCleared: boolean;
+  /** Read right to left (carried over to the next volume). */
+  rtl: boolean;
   questDone: boolean;
   dailyGoal: number;
   xpBefore: number;
@@ -63,12 +66,18 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
   const reduce = useApp((st) => st.settings.reduceMotion);
   const full = intensity === 'full';
   const t = useProgress(reduce);
+  // Read to the last page: offer the next volume in the series.
+  const pageCount = useApp((st) => st.books[s.bookId]?.pageCount ?? 0);
+  const following = useNextVolume(s.bookId);
+  const openNext = useOpenNext(s.bookId);
+  const next = s.bookCleared || (pageCount > 0 && s.endPage >= pageCount) ? following : null;
 
   useInput({
     context: 'overlay',
     onAction: (e) => {
       if (e.action === 'confirm' || e.action === 'back') nav.pop();
       if (e.action === 'tertiary') nav.replace({ name: 'reader', bookId: s.bookId });
+      if (e.action === 'secondary' && next) openNext(next.book, s.rtl);
     },
   });
 
@@ -86,7 +95,7 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
   return (
     <div style={{ position: 'absolute', inset: 0, background: C.bgReader, overflow: 'hidden' }}>
       {s.background ? (
-        <img aria-hidden="true" src={s.background} alt="" style={{ position: 'absolute', left: 110, top: 0, width: 1060, height: 800, filter: 'blur(10px)', opacity: 0.5 }} />
+        <img aria-hidden="true" src={s.background} alt="" style={{ position: 'absolute', left: 110, top: 0, width: 1060, height: 800, objectFit: 'cover', filter: 'blur(10px)', opacity: 0.5 }} />
       ) : null}
       <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: scrim(0.86) }} />
       <section
@@ -156,6 +165,11 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
             {!full && !s.stageClears.length && !s.bookCleared ? (
               <span style={{ fontSize: 15, color: C.textSecondary }}>Every counted page moves your stages forward.</span>
             ) : null}
+            {next ? (
+              <div style={{ marginTop: 6, padding: '14px 16px', borderRadius: 16, background: C.surfaceTile, border: `1px solid ${C.lineTile}` }}>
+                <NextVolumeCard next={next} eyebrow="Next in series" />
+              </div>
+            ) : null}
           </div>
           <div style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <StreakCard s={s} />
@@ -166,6 +180,7 @@ export function SessionComplete({ s }: { s: SessionSummary }) {
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
         <PromptBar
           prompts={[
+            ...(next ? [{ glyphs: ['X' as const], label: 'Next volume' }] : []),
             { glyphs: ['Y'], label: 'Keep reading' },
             { glyphs: ['A'], label: 'Back to library', gold: true },
           ]}

@@ -149,6 +149,22 @@ describe('InputEngine', () => {
     expect(out.analog.scroll).toBeLessThan(0);
   });
 
+  it('ignores a direction held while the screen turns, until it is let go', () => {
+    const eng = new InputEngine();
+    // Right in the Display menu turns the screen; still held, it must not act as Up.
+    expect(eng.update(frame(['Right']), 0, 'overlay').events[0]?.action).toBe('nav_right');
+    expect(eng.update(frame(['Right']), 16, 'overlay', 'tate-left').events).toEqual([]);
+    expect(eng.update(frame(['Right']), 900, 'overlay', 'tate-left').events).toEqual([]);
+    eng.update(frame(), 916, 'overlay', 'tate-left');
+    expect(eng.update(frame(['Right']), 932, 'overlay', 'tate-left').events[0]?.action).toBe('nav_up');
+    // The left stick too.
+    const st = new InputEngine();
+    st.update(frame([], { lx: 1 }), 0, 'overlay');
+    expect(st.update(frame([], { lx: 1 }), 16, 'overlay', 'tate-left').events).toEqual([]);
+    st.update(frame(), 32, 'overlay', 'tate-left');
+    expect(st.update(frame([], { lx: 1 }), 48, 'overlay', 'tate-left').events[0]?.action).toBe('nav_up');
+  });
+
   it('merges keyboard and gamepad frames', () => {
     const m = mergeFrames(frame(['A'], { lx: 0.2 }), frame(['B'], { lx: -0.8, r2: 1 }));
     expect([...m.buttons].sort()).toEqual(['A', 'B']);

@@ -2,14 +2,16 @@
 
 import type { Book, BookId, Collection } from './models';
 import { gameManual, systemName } from './manuals';
+import { buildSeries } from './series';
 
 export const NAME_MAX = 40;
 
-const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' });
+const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
 
 /**
  * Smart collections are computed, never stored; their ids start with "smart:".
- * Papers, Books, Comics, then one "Game manuals · <system>" shelf per ES-DE system, by system name.
+ * Papers, Books, Comics, one shelf per series in reading order (core/series.ts), then one
+ * "Game manuals · <system>" shelf per ES-DE system. Series and systems go by name.
  */
 export function smartCollections(books: readonly Book[]): Collection[] {
   const sorted = [...books].sort((a, b) => byName(a.title, b.title));
@@ -23,6 +25,7 @@ export function smartCollections(books: readonly Book[]): Collection[] {
     { id: 'smart:papers', name: 'Papers', smart: 'papers', bookIds: sorted.filter((b) => b.kind === 'paper').map((b) => b.id) },
     { id: 'smart:books', name: 'Books', smart: 'books', bookIds: sorted.filter((b) => b.kind === 'book').map((b) => b.id) },
     { id: 'smart:comics', name: 'Comics', smart: 'comics', bookIds: sorted.filter((b) => b.kind === 'comic').map((b) => b.id) },
+    ...[...buildSeries(sorted).values()].map((s): Collection => ({ id: `smart:series:${s.key}`, name: s.name, smart: 'series', bookIds: s.items.map((x) => x.id) })),
     ...[...bySystem.keys()].sort(byName).map(
       (name): Collection => ({ id: `smart:manuals:${name}`, name: `Game manuals · ${name}`, smart: 'manuals', bookIds: bySystem.get(name)! }),
     ),

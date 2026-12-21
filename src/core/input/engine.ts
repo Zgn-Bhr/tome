@@ -100,6 +100,10 @@ export class InputEngine {
   private held = new Map<Button, HeldState>();
   private triggerDown = { L2: false, R2: false };
   private stickDir: DirButton | null = null;
+  private rotation: Rotation | null = null;
+  /** Directions held while the screen turned: ignored until let go, or they'd fire again as another direction. */
+  private muted = new Set<Button>();
+  private stickMuted = false;
 
   /** Forget held state, e.g. when the context changes under a held button. */
   reset(): void {
@@ -129,8 +133,20 @@ export class InputEngine {
       this.held.delete(r);
     }
 
+    if (rotation !== this.rotation) {
+      if (this.rotation !== null) {
+        this.muted = new Set(DIRECTION_BUTTONS.filter((b) => frame.buttons.has(b)));
+        this.stickMuted = true;
+      }
+      this.rotation = rotation;
+    }
+    this.muted.forEach((b) => {
+      if (!frame.buttons.has(b)) this.muted.delete(b);
+    });
+
     // 1. Digital buttons, with D-pad directions rotated for tate mode.
     frame.buttons.forEach((b) => {
+      if (this.muted.has(b)) return;
       if ((DIRECTION_BUTTONS as readonly string[]).includes(b)) {
         pressed.add(rotateDirection(b as DirButton, rotation));
       } else {
@@ -152,8 +168,10 @@ export class InputEngine {
     const left = rotateVector(frame.lx, frame.ly, rotation);
     if (STICK_NAV_CONTEXTS.has(context)) {
       const mag = Math.hypot(left.x, left.y);
+      if (mag < INPUT.stickNavThreshold * 0.8) this.stickMuted = false;
       let dir: DirButton | null = null;
-      if (mag >= INPUT.stickNavThreshold) {
+      if (this.stickMuted) dir = null;
+      else if (mag >= INPUT.stickNavThreshold) {
         dir = Math.abs(left.x) > Math.abs(left.y) ? (left.x > 0 ? 'Right' : 'Left') : left.y > 0 ? 'Down' : 'Up';
       } else if (this.stickDir && mag >= INPUT.stickNavThreshold * 0.8) {
         dir = this.stickDir; // small hysteresis so it doesn't chatter at the threshold

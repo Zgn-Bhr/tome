@@ -4,8 +4,12 @@
 // (useStageSize). The reader also grows downwards on a taller screen; menus
 // stay 800 high there, centred. The reader renders at s × DPR so the page
 // stays sharp on bigger screens.
+//
+// Portrait (§7.6): the whole stage, with its overlays and toasts, is turned
+// 90° and laid out 800 wide (core/reader/orientation.ts).
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { stageFrame } from '../../core/reader/orientation';
 import { C, STAGE_H, STAGE_W } from '../tokens';
 import { useApp } from '../store';
 
@@ -23,7 +27,7 @@ export function useStageScale(): number {
   return useContext(StageCtx).s;
 }
 
-/** The stage's size in stage px: 1280×800 on the Deck, wider on a wider screen. */
+/** The stage's size in stage px: 1280×800 on the Deck, wider on a wider screen; 800×1280 in portrait. */
 export function useStageSize(): { w: number; h: number } {
   const { w, h } = useContext(StageCtx);
   return useMemo(() => ({ w, h }), [w, h]);
@@ -37,10 +41,8 @@ export function Scaler({ children, reduceMotion }: { children: ReactNode; reduce
     return () => window.removeEventListener('resize', on);
   }, []);
   const fill = useApp((st) => st.reading);
-  const s = Math.min(size.w / STAGE_W, size.h / STAGE_H);
-  // Whole stage px only, so layouts never land on a half pixel.
-  const w = Math.max(STAGE_W, Math.floor(size.w / s));
-  const h = fill ? Math.max(STAGE_H, Math.floor(size.h / s)) : STAGE_H;
+  const orientation = useApp((st) => st.orientation);
+  const { s, w, h, x, y, deg } = stageFrame(size, { w: STAGE_W, h: STAGE_H }, orientation, fill);
   const info = useMemo(() => ({ s, w, h }), [s, w, h]);
   return (
     <StageCtx.Provider value={info}>
@@ -49,11 +51,11 @@ export function Scaler({ children, reduceMotion }: { children: ReactNode; reduce
           className={reduceMotion ? 'reduce-motion' : undefined}
           style={{
             position: 'absolute',
-            left: (size.w - w * s) / 2,
-            top: (size.h - h * s) / 2,
+            left: x,
+            top: y,
             width: w,
             height: h,
-            transform: `scale(${s})`,
+            transform: `${deg ? `rotate(${deg}deg) ` : ''}scale(${s})`,
             transformOrigin: '0 0',
             overflow: 'hidden',
             background: C.bgBase,

@@ -9,7 +9,8 @@ import { useFocus } from '../../focus/useFocus';
 import { C, chakra, heading, shade } from '../../tokens';
 import { PromptItem } from '../../components/Glyph';
 import { Scrim } from '../../components/Overlay';
-import { StageMap, geometry } from '../../components/StageMap';
+import { MAP_W, StageMap, geometry } from '../../components/StageMap';
+import { useStageSize } from '../../components/Scaler';
 import { StageCard } from '../DetailsScreen';
 
 export function StageMapOverlay({
@@ -33,7 +34,10 @@ export function StageMapOverlay({
 }) {
   const current = stageForPage(stages, page);
   const ids = useMemo(() => stages.map((s) => String(s.index)), [stages]);
-  const graph = useMemo(() => serpentineGraph(ids, geometry(stages.length).perRow), [ids, stages.length]);
+  // 920 wide, or the whole width in portrait.
+  const width = Math.min(MAP_W + 100, useStageSize().w);
+  const mapW = width - 100;
+  const graph = useMemo(() => serpentineGraph(ids, geometry(stages.length, mapW).perRow), [ids, stages.length, mapW]);
   // Always open on the current stage.
   const { focused, setFocused, navigate } = useFocus(`reader-map:${page}`, graph, String(current?.index ?? 0));
   const focusedStage = stages[Number(focused)];
@@ -59,7 +63,7 @@ export function StageMapOverlay({
           top: 0,
           right: 0,
           bottom: 0,
-          width: 920,
+          width,
           padding: '28px 40px 22px',
           background: C.surfaceModal,
           borderLeft: `1px solid ${C.line3}`,
@@ -76,7 +80,7 @@ export function StageMapOverlay({
           <span style={{ fontSize: 13, color: C.textDim }}>{stages.length} stages</span>
         </div>
         {stages.length ? (
-          <StageMap stages={stages} currentIndex={current?.index ?? -1} cleared={cleared} focusedIndex={Number(focused)} />
+          <StageMap stages={stages} currentIndex={current?.index ?? -1} cleared={cleared} focusedIndex={Number(focused)} width={mapW} />
         ) : (
           <span style={{ marginTop: 40, fontSize: 14, color: C.textMuted }}>Reading the outline…</span>
         )}

@@ -50,7 +50,7 @@ export function Dialog({ title, children, prompts, width = 520 }: { title: strin
 
 export interface MenuRow {
   id: string;
-  label: string;
+  label: ReactNode;
   /** Enum value shown on the right; ←/→ change it in place. */
   value?: string;
   /** The value is a plain label, not an enum (no ‹ › arrows). */

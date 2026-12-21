@@ -22,7 +22,8 @@ function measurer(fontName: string, fallback: string, size: number): (text: stri
   };
 }
 
-export async function readPageWords(page: PDFPageProxy): Promise<PageWord[]> {
+/** With `measure` off (searching), word widths are estimated: the words and their order are the same. */
+export async function readPageWords(page: PDFPageProxy, measure = true): Promise<PageWord[]> {
   const vp = page.getViewport({ scale: 1 });
   const content = await page.getTextContent();
   const words: PageWord[] = [];
@@ -35,7 +36,7 @@ export async function readPageWords(page: PDFPageProxy): Promise<PageWord[]> {
     const box = { x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) };
     // Rotated or vertical runs can't be split along x; they select as one piece.
     const upright = Math.abs(b ?? 0) < 1e-3 && Math.abs(c ?? 0) < 1e-3 && (a ?? 0) > 0;
-    if (upright) words.push(...splitRun(it.str, box, measurer(it.fontName, content.styles[it.fontName]?.fontFamily ?? '', size)));
+    if (upright) words.push(...splitRun(it.str, box, measure ? measurer(it.fontName, content.styles[it.fontName]?.fontFamily ?? '', size) : undefined));
     else words.push({ text: it.str.trim(), box });
   }
   return words;

@@ -165,6 +165,9 @@ export async function indexComic(id: string, open?: { renderer: ComicRenderer; i
         isTwoColumn: false,
         stageSource: derived.source,
         layoutVersion: LAYOUT_VERSION,
+        ...(info.series
+          ? { series: { name: info.series, ...(info.volume ? { volume: info.volume } : {}), ...(info.number ? { number: info.number } : {}) } }
+          : {}),
       };
       await api.setBookMeta(id, m, derived.stages);
       updated = { ...updated, ...m, indexedAt: Date.now() };
@@ -363,3 +366,22 @@ export function saveSession(session: Session, previousActiveMs: number): void {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * The next volume opens the way this one was read: fit, reading direction,
+ * page theme and orientation carry over. One that was opened before keeps its
+ * own view, but still opens the way the Deck is being held.
+ * `rtl`: this one read right to left, which the next file may not say.
+ */
+export function carryView(fromId: string, toId: string, rtl: boolean): void {
+  const { states } = store.get();
+  const from = states[fromId];
+  const to = states[toId];
+  if (!from) return;
+  if (to) {
+    if (to.orientation !== from.orientation) saveReadingState({ ...to, orientation: from.orientation, zoom: 1, scrollY: 0, fitChosen: false });
+    return;
+  }
+  const { segment: _segment, ...view } = from;
+  saveReadingState({ ...view, bookId: toId, page: 1, scrollY: 0, zoom: 1, ...(rtl ? { rtl } : {}) });
+}

@@ -15,11 +15,12 @@ import {
 } from '../../core/library';
 import { columnGraph, gridGraph } from '../../core/input/focus';
 import { stageForPage, stageTitle } from '../../core/stages/derive';
+import { placeLabel } from '../../core/series';
 import { compactSince, formatDuration } from '../../core/time';
 import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
-import { useApp, useBookGame, useBookViews } from '../store';
+import { useApp, useBookGame, useBookViews, useSeries } from '../store';
 import { C, FONT, cap, chakra, glow, heading } from '../tokens';
 import { useStageSize } from '../components/Scaler';
 import { libraryCols } from '../../core/layout/wide';
@@ -213,6 +214,7 @@ function SelectedPanel({ v }: { v: BookView }) {
   const stages = useApp((s) => s.stages[v.book.id]) ?? [];
   const bookmarks = useApp((s) => s.bookmarks[v.book.id]);
   const bookGame = useBookGame(v.book.id);
+  const { series } = useSeries(v.book.id);
   const { book, state, stats } = v;
   const page = state?.page ?? 1;
   const stage = stageForPage(stages, page);
@@ -230,6 +232,7 @@ function SelectedPanel({ v }: { v: BookView }) {
       <h2 className="clamp2" style={{ margin: '12px 0 0', font: heading(600, 24, 1.15) }}>
         {book.title}
       </h2>
+      {series ? <span style={{ marginTop: 8, fontSize: 13, color: C.textSecondary }}>{placeLabel(series, book.id)}</span> : null}
       <span className="ellipsis" style={{ marginTop: 8, font: `400 13px/1.3 ${FONT.mono}`, color: C.textDim }}>
         {file}
       </span>

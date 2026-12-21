@@ -15,7 +15,7 @@ The app is called **Tome Reader** (window, menu entry, new Steam shortcuts, down
 | **M2 Library**: folder scan, SQLite, cover thumbnails, Home, Library grid with filters and sort, Book details, first-run folder picker | Done |
 | **M3 Stages and game layer**: stage derivation, stage map (Book details and reader Y), page counting by dwell and coverage, XP ledger, levels, daily quest, streak, stage and book clears, trophies, toasts, Session complete, Full/Light/Off intensity | Done (the alternative "XP per minute" model is not built) |
 | **M4 Papers**: auto-crop margins, two-column detection (text layer or ink for scans), Column mode, heading-based stages, the paper heuristic and Library callout | Done |
-| M5 Tate mode, full Settings, Search, Collections, Trophies tab, links | Partly done: **Collections**, the **in-app keyboard**, **Search** and the **Trophies tab** are built, and a first Settings overlay exists. Tate mode, full Settings and links are not started. |
+| M5 Tate mode, full Settings, Search, Collections, Trophies tab, links | Partly done: **Collections**, the **in-app keyboard**, **Search** and the **Trophies tab** are built, **Tate mode** (called Portrait in the app) works, and a first Settings overlay exists. Full Settings and links are not started. |
 | M6 Ship on Deck: AppImage, install notes, Steam Input layout, artwork | AppImage, install command, install notes and Steam Input layout done. **Steam library artwork** (capsule, wide capsule, hero, logo, icon) ships in the app and goes onto the Steam shortcut by itself. Full on-device QA is still to do. |
 
 ## Run it on your Mac
@@ -183,6 +183,21 @@ scripts/      fixture generator, pdf.js asset copy
   - **Words:** from pdf.js's text runs, measured in the PDF's own font, with a justified line's extra width given to its spaces, so boxes sit on the words. Selections stay on one page (either page in Two pages). PDFs without text (scans) and comics have nothing to select, so the cursor doesn't appear and R2 keeps zooming.
   - **Drawing:** gold boxes over the page in every fit, zoom and Two pages, blended so the text stays readable (multiply on Paper and Sepia, a tint on Night and Dim). The selection is cyan; a highlight about to be removed is red.
   - **Storage and lists:** a `highlights` table (page, one box per line in page units, the text). **Bookmarks & highlights** is one list by page, from **X** on Book details or **Menu → Display** in the reader: **A** jumps (scrolling the highlight into view), **X** deletes. The PDF itself is never changed.
+- **Find in this book (owner's request):** the spec's Search covers titles, authors and file names; this looks through a PDF's text.
+  - **Where:** **Menu → Display → Find in this book**, so no button changed its meaning. Comics don't have the row; for scans it says there's no text to search.
+  - **Matching** (`src/core/find.ts`, unit-tested): capitals, accents, ligatures and punctuation don't matter, part of a word is enough, a phrase may run over a line end, and words broken by a hyphen at a line end count as whole. The list stops at 500 matches.
+  - **List:** by page with the words around each match, filling up while the book is read page by page (`src/pdf/find.ts`), starting at the nearest match from the current page. A goes there, L1/R1 move 7 rows, Y starts a new search.
+  - **On the page:** matches are marked in cyan, the current one outlined. While a match is shown, a pill says what the buttons do: **L1/R1** previous and next match, **Y** the list, **B** ends the search. The D-pad and the back grips still turn pages. In the list, **X** goes back to the page the search started from.
+  - **Limits:** a match can't run over a page break, and text in pictures isn't read.
+- **Series and next volume (owner's request):**
+  - **Grouping** (`src/core/series.ts`, unit-tested): from ComicInfo.xml's series, volume and number, otherwise from the title or file name ("Tide Blade v04 (2019) (Digital)"). PDFs join a series only when they say "Volume" or "Vol."; papers and manuals never do. A series needs two different volumes or issues in the library.
+  - **Where it shows:** a shelf per series in Collections with "VOL. 3" on the covers, and "Vol. 3 of 12" in the Library and Book details ("Vol. 3 · 2 of 5 in library" when some are missing).
+  - **Next volume:** turning past the last page offers it (A reads on, B stays), so does Session complete (X) once a volume is finished, and Home's card becomes "Next in series". It opens with the same fit, theme, reading direction and orientation; a volume read before starts again at page 1. A gap is pointed out ("Vol. 3 isn't in your library").
+- **Portrait (tate mode, §7.6):** built as designed: Display → **Portrait**, remembered per book, with View swapping the side that's down. Differences:
+  - The app says "Portrait" instead of "Tate", and the rest of the app (including Session complete) stays in landscape.
+  - The fit used in landscape comes back when Portrait is turned off.
+  - In right-to-left books the grips keep their portrait meaning (upper one next, lower one back), because they're no longer left and right of the page. L1/R1 and the D-pad still follow the page.
+  - A held direction is ignored until it's let go when the screen turns, so View doesn't also turn a page.
 - **Comics and manga, asked for by the owner (not in the spec):**
   - **Formats:** CBZ, CBR, CB7 and CBT are listed beside PDFs, as a fourth kind ("COMIC"), with a **Comics** filter in the Library (when there are any) and a **Comics** smart shelf in Collections. The real format comes from the file's first bytes, so a CBR that is really a ZIP still opens.
   - **Reading archives:** ZIP is read in place, a page at a time. RAR, 7-Zip and tar are unpacked once by libarchive into a cache (`~/.cache/tome/comics`, the last 6 comics kept), because RAR and 7-Zip are often solid. Archives over 1.5 GB and password-protected ones show an error instead.

@@ -117,6 +117,20 @@ app.whenReady().then(async () => {
     pages: 3,
     fileName: (n) => `${pad(n)}.jpg`,
   });
+  // More of the same series, named three ways: ComicInfo.xml, a file name with a gap (no Vol. 3), and issue numbers.
+  await comic(win, {
+    name: 'tide-blade-vol2.cbz',
+    format: 'zip',
+    title: 'Tide Blade 2',
+    pages: 4,
+    rtl: true,
+    fileName: (n) => `${pad(n)}.jpg`,
+    info: { Series: 'Tide Blade', Volume: '2', Writer: 'Tome Fixtures', Manga: 'YesAndRightToLeft' },
+  });
+  await comic(win, { name: 'Tide Blade v04 (2019) (Digital).cbz', format: 'zip', title: 'Tide Blade 4', pages: 3, rtl: true, fileName: (n) => `${pad(n)}.jpg` });
+  for (const i of [2, 3]) {
+    await comic(win, { name: `Harbour Patrol 0${i} (2014).cbz`, format: 'zip', title: `Harbour Patrol #${i}`, pages: 4, fileName: (n) => `${pad(n)}.jpg` });
+  }
   rmSync(join(out, '.src'), { recursive: true, force: true });
   app.quit();
 });

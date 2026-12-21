@@ -26,6 +26,7 @@ export function ReaderHud({
   sessionPages,
   sessionXp,
   cleared,
+  portrait = false,
 }: {
   book: Book;
   stages: readonly Stage[];
@@ -42,6 +43,8 @@ export function ReaderHud({
   sessionPages: number;
   sessionXp: number;
   cleared: ReadonlySet<number>;
+  /** Portrait (§7.6): 800 px wide, so fewer chips and the prompts under the mode chips. */
+  portrait?: boolean;
 }) {
   const stage = stageForPage(stages, page);
   const pct = pageCount ? pageEnd / pageCount : 0;
@@ -58,18 +61,19 @@ export function ReaderHud({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '0 28px',
+          gap: 16,
+          padding: portrait ? '0 20px' : '0 28px',
           background: C.hudBar,
           borderBottom: `1px solid ${C.line1}`,
           animation: 'hud-in-top 150ms ease-out',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 500, color: C.textSecondary }}>
+          <div style={{ display: 'flex', flex: 'none', alignItems: 'center', gap: 10, fontSize: 14, fontWeight: 500, color: C.textSecondary }}>
             <Glyph name="B" />
             Library
           </div>
-          <span aria-hidden="true" style={{ width: 1, height: 28, background: C.line4 }} />
+          <span aria-hidden="true" style={{ flex: 'none', width: 1, height: 28, background: C.line4 }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
             <span className="ellipsis" style={{ font: chakra(600, 17), maxWidth: 760 }}>
               {book.title}
@@ -81,20 +85,24 @@ export function ReaderHud({
             ) : null}
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', flex: 'none', alignItems: 'center', gap: 10 }}>
           <span style={chip}>
             <Clock />
             {formatClock(sessionMs)}
           </span>
-          {intensity !== 'off' ? <span className="label" style={chip}>
+          {intensity !== 'off' && !portrait ? <span className="label" style={chip}>
               +{sessionPages} {sessionPages === 1 ? 'page' : 'pages'}
             </span> : null}
           {intensity === 'full' ? <span style={{ ...chip, background: C.goldSurface, border: `1px solid ${C.goldBorder}`, color: C.goldText, font: chakra(700, 14) }}>+{sessionXp} XP</span> : null}
         </div>
       </header>
 
-      <EdgeHint side="left" />
-      <EdgeHint side="right" />
+      {portrait ? null : (
+        <>
+          <EdgeHint side="left" />
+          <EdgeHint side="right" />
+        </>
+      )}
 
       <section
         aria-label="Reader controls"
@@ -160,13 +168,13 @@ export function ReaderHud({
             p. {pageEnd > page ? `${page}–${pageEnd}` : page} / {pageCount}
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', flexDirection: portrait ? 'column' : 'row', alignItems: portrait ? 'flex-start' : 'center', justifyContent: 'space-between', gap: portrait ? 16 : 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <ModeChip label="Fit" value={FIT_LABEL[fit]} />
             <ModeChip label="Zoom" value={`${Math.round(zoom * 100)}%`} />
             <ModeChip label="Page" value={PAGE_THEMES[theme].label} />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ display: 'flex', flexWrap: portrait ? 'wrap' : 'nowrap', alignItems: 'center', gap: portrait ? '12px 22px' : 16 }}>
             {(
               [
                 { glyphs: ['L1', 'R1'], label: 'Page' },
@@ -174,7 +182,7 @@ export function ReaderHud({
                 { glyphs: ['X'], label: 'Bookmark' },
                 ...(book.kind === 'comic' || (book.indexedAt && !book.hasTextLayer) ? [] : [{ glyphs: ['L3'], label: 'Highlight' } as const]),
                 { glyphs: ['Y'], label: 'Stage map' },
-                { glyphs: ['View'], label: 'Fit' },
+                { glyphs: ['View'], label: portrait ? 'Rotate' : 'Fit' },
                 { glyphs: ['Menu'], label: 'Display' },
                 { glyphs: ['A'], label: 'Hide' },
               ] as const

@@ -13,6 +13,8 @@ export interface ToastSpec {
   value?: string;
   /** Neutral toasts: bookmark (default), shelf (collections, folders) or update. */
   icon?: 'bookmark' | 'shelf' | 'update';
+  /** Let a long line take two rows instead of cutting it. */
+  wrap?: boolean;
 }
 
 interface ToastApi {
@@ -130,7 +132,7 @@ function ToastView({ t, leaving, top }: { t: ToastSpec; leaving: boolean; top: n
           {t.eyebrow}
           {t.eyebrow.startsWith('Stage clear') ? <Ja k="stageClear" size={11} style={{ marginLeft: 8 }} /> : null}
         </span>
-        <span className="ellipsis" style={{ fontSize: 15, fontWeight: 600, color: C.textPrimary }}>
+        <span className={t.wrap ? 'clamp2' : 'ellipsis'} style={{ fontSize: 15, fontWeight: 600, color: C.textPrimary }}>
           {t.line}
         </span>
       </div>

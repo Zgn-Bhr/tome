@@ -131,6 +131,11 @@ export function InputProvider({ children }: { children: ReactNode }) {
     let raf: number | null = null;
     let stopped = false;
 
+    const release = (key: string) => {
+      const b = keyMap(store.get().settings.backGripKeys)[normaliseKey(key)];
+      if (b) keys.delete(b);
+    };
+
     const onKey = (down: boolean) => (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return; // leave OS / devtools shortcuts alone
       const text = stack.current[stack.current.length - 1]?.handler.current.onText;
@@ -139,7 +144,9 @@ export function InputProvider({ children }: { children: ReactNode }) {
         if (e.key.length === 1 || special) {
           e.preventDefault();
           lastInput.current = performance.now();
-          if (down) text(special ? { key: special } : e.key);
+          if (down && !(e.repeat && special === 'enter')) text(special ? { key: special } : e.key);
+          // The key that opened the text field is let go in it: it's no longer held as a button.
+          if (!down) release(e.key);
           return;
         }
       }
@@ -149,6 +156,8 @@ export function InputProvider({ children }: { children: ReactNode }) {
       e.preventDefault();
       lastInput.current = performance.now();
       if (down) {
+        // Still held from a text field that has closed: not a press of the button.
+        if (e.repeat && !keys.has(b)) return;
         if (!keys.has(b)) tapped.add(b);
         keys.add(b);
       } else keys.delete(b);

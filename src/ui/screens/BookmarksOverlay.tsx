@@ -22,6 +22,7 @@ interface Mark {
   page: number;
   /** Highlights: where on the page (page units), to scroll it into view. */
   y?: number;
+  x?: number;
   row: MenuRow;
 }
 
@@ -31,7 +32,7 @@ export function BookmarksOverlay({
   onClose,
 }: {
   bookId: string;
-  onJump: (page: number, y?: number) => void;
+  onJump: (page: number, y?: number, x?: number) => void;
   onClose: () => void;
 }) {
   const bookmarks = useApp((s) => s.bookmarks[bookId]) ?? EMPTY;
@@ -50,6 +51,7 @@ export function BookmarksOverlay({
           kind: 'highlight',
           page: h.page,
           y: h.rects[0]?.y0,
+          x: h.rects[0]?.x0,
           row: { id: h.id, label: `“${excerpt(h.text, 70)}”`, hint: `Highlight · page ${h.page}${stageHint(h.page)}` },
         }),
       ),
@@ -68,7 +70,7 @@ export function BookmarksOverlay({
     context: 'overlay',
     onAction: (e) => {
       if (navigate(e.action)) return;
-      if (e.action === 'confirm' && current) onJump(current.page, current.y);
+      if (e.action === 'confirm' && current) onJump(current.page, current.y, current.x);
       if (e.action === 'secondary' && current) void (current.kind === 'bookmark' ? removeBookmark(bookId, current.id) : removeHighlight(bookId, current.id));
       if (e.action === 'back') onClose();
     },

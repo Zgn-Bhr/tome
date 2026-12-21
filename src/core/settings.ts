@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pageTransition: 'slide',
   zen: false,
   tateHand: 'left',
+  portraitTipSeen: false,
   gameIntensity: 'full',
   dailyGoal: GAME.dailyGoalDefault,
   xpModel: 'pages',
@@ -29,6 +30,9 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 export const GUTTER_PX: Record<Settings['gutters'], number> = { wide: 110, narrow: 40, none: 0 };
+
+/** Portrait is 800 px wide, so its gutters are narrower (0 = to the edge). */
+export const PORTRAIT_GUTTER_PX: Record<Settings['gutters'], number> = { wide: 40, narrow: 20, none: 0 };
 
 export function withDefaults(partial: Partial<Settings> | undefined): Settings {
   return {

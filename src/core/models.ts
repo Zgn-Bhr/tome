@@ -40,6 +40,8 @@ export interface Book {
   cropEven?: Box;
   /** Version of the layout analysis this book was indexed with. */
   layoutVersion?: number;
+  /** Comics: the series ComicInfo.xml names, as written there (core/series.ts). */
+  series?: { name: string; volume?: string; number?: string };
 }
 
 export interface Stage {
@@ -119,7 +121,7 @@ export interface TrophyUnlock {
 export interface Collection {
   id: string;
   name: string;
-  smart?: 'papers' | 'books' | 'comics' | 'manuals';
+  smart?: 'papers' | 'books' | 'comics' | 'series' | 'manuals';
   bookIds: BookId[];
 }
 
@@ -167,6 +169,8 @@ export interface Settings {
   pageTransition: PageTransition;
   zen: boolean;
   tateHand: 'left' | 'right';
+  /** The "Column mode in landscape gives larger text" tip has been shown. */
+  portraitTipSeen: boolean;
   gameIntensity: GameIntensity;
   dailyGoal: number;
   xpModel: 'pages' | 'time';

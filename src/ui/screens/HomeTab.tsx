@@ -3,13 +3,14 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { continueCandidate, recentlyAdded, sortViews, startCandidate, type BookView } from '../../core/library';
+import { nextUp, placeLabel, startOfSeries } from '../../core/series';
 import { link, mergeGraphs, rowGraph, type FocusGraph } from '../../core/input/focus';
 import { stageForPage, stageTitle } from '../../core/stages/derive';
 import { formatDuration, relativeDay } from '../../core/time';
 import { useInput } from '../input/InputProvider';
 import { useFocus } from '../focus/useFocus';
 import { useNav } from '../nav';
-import { useApp, useBookGame, useBookViews } from '../store';
+import { useApp, useBookGame, useBookViews, useSeries, useSeriesMap } from '../store';
 import { useGame } from '../game';
 import { C, chakra, heading } from '../tokens';
 import { useStageSize } from '../components/Scaler';
@@ -28,10 +29,14 @@ export function HomeTab({ cycleTab, goTab }: TabProps) {
   const indexing = useApp((s) => s.indexing);
   const scanning = useApp((s) => s.scanning);
 
-  const continuing = continueCandidate(views);
-  const hero: BookView | undefined = continuing ?? startCandidate(views) ?? sortViews(views, 'last_read')[0];
+  // Just finished a volume: the next one in its series comes first.
+  const series = useSeriesMap();
+  const next = useMemo(() => nextUp(views, series), [views, series]);
+  const continuing = next ? (next.book.lastOpenedAt !== undefined ? next : undefined) : continueCandidate(views);
+  const fresh = startCandidate(views);
+  const hero: BookView | undefined = next ?? continuing ?? (fresh && startOfSeries(fresh, views, series)) ?? sortViews(views, 'last_read')[0];
   // A cleared book can still be the hero when nothing else is in progress or unread.
-  const mode: HeroMode = continuing ? 'continue' : hero?.cleared ? 'again' : 'start';
+  const mode: HeroMode = continuing ? 'continue' : next ? 'next' : hero?.cleared ? 'again' : 'start';
   // 7 covers on the Deck; more on a wider screen.
   const shelfN = shelfCovers(useStageSize().w);
   const shelf = useMemo(() => recentlyAdded(views, shelfN), [views, shelfN]);
@@ -142,18 +147,21 @@ export function HomeTab({ cycleTab, goTab }: TabProps) {
   );
 }
 
-type HeroMode = 'continue' | 'start' | 'again';
+type HeroMode = 'continue' | 'next' | 'start' | 'again';
 
 function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused: boolean }) {
   const stages = useApp((s) => s.stages[view.book.id]) ?? [];
   const bookmarks = useApp((s) => s.bookmarks[view.book.id]);
   const bookGame = useBookGame(view.book.id);
+  const { series } = useSeries(view.book.id);
   const { book, state, stats } = view;
   const page = state?.page ?? 1;
   const stage = stageForPage(stages, page);
   const pct = Math.floor(view.progress * 100);
+  const unread = mode === 'start' || mode === 'next';
+  const place = placeLabel(series, book.id);
   const meta =
-    mode !== 'start'
+    !unread
       ? [
           stats ? `${formatDuration(stats.activeMs)} read` : null,
           stats?.lastSessionAt ? `last session ${relativeDay(stats.lastSessionAt, Date.now())}` : null,
@@ -172,14 +180,14 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
       <Cover book={book} width={180} height={254} lift={false} />
       <div className="hero-text" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <Eyebrow hero color={mode === 'again' ? C.goldText : C.cyan}>
-          {mode === 'continue' ? 'Continue reading' : mode === 'again' ? 'Cleared · read again' : 'Start reading'}
+          {mode === 'continue' ? 'Continue reading' : mode === 'again' ? 'Cleared · read again' : mode === 'next' ? 'Next in series' : 'Start reading'}
           <Ja k="continue" style={{ marginLeft: 10 }} />
         </Eyebrow>
         <h1 className="clamp2" style={{ margin: '10px 0 0', font: heading(600, 32, 1.1), color: C.textPrimary }}>
           {book.title}
         </h1>
         {book.author ? <span style={{ marginTop: 6, fontSize: 16, color: C.textMuted }}>{book.author}</span> : null}
-        <span style={{ marginTop: 12, fontSize: 14, color: C.textDim }}>{meta.filter(Boolean).join(' · ')}</span>
+        <span style={{ marginTop: 12, fontSize: 14, color: C.textDim }}>{[place, ...meta].filter(Boolean).join(' · ')}</span>
         <div style={{ flex: 1 }} />
         {stages.length && stage ? (
           <>
@@ -195,7 +203,7 @@ function Hero({ view, mode, focused }: { view: BookView; mode: HeroMode; focused
               </span>
             </div>
             <div style={{ marginTop: 8 }}>
-              <SegmentedProgress segments={stageSegments(stages, mode === 'start' ? 0 : page, bookGame.clearedStages)} />
+              <SegmentedProgress segments={stageSegments(stages, unread ? 0 : page, bookGame.clearedStages)} />
             </div>
           </>
         ) : (
