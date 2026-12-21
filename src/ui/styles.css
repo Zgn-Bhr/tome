@@ -436,6 +436,11 @@ body.pointer-hidden * {
   background-position: bottom;
   background-repeat: no-repeat;
 }
+/* A gold underline would get lost in the stripe: the open tab is a darker box standing on it (owner's request). */
+:root[data-chrome] .tab-active {
+  box-shadow: none !important;
+  background: linear-gradient(var(--chrome-shoulder), var(--chrome-shoulder)) top / 100% calc(100% - 5px) no-repeat; /* 4 px stripe + 1 px border */
+}
 
 /* Motion presets (§2.7). */
 :root[data-motion='stepped'] .focusable {
